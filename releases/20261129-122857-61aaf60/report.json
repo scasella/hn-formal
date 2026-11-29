@@ -1,0 +1,38 @@
+{
+  "id": "20261129-122857-61aaf60",
+  "runId": "20261129-120849",
+  "specVersion": 3,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.46,
+    "reflowWidth": 375,
+    "csp": "ok"
+  },
+  "judge": {
+    "score": 83,
+    "notes": "The front page follows the minimal reader brief closely: no list markup visible, each story is a short block with a serif title, a grey metadata line, and no borders or rules, on a warm cream background. The 1280px measure is comfortable and the 375px view reflows cleanly without overflow. The thread page nests comments with indentation and keeps the same grammar, though deep nesting shrinks the measure quickly and the metadata lines are slightly quiet relative to titles. Story numbers and a gutter are absent as required, which makes the page a genuinely different shape from the live table.",
+    "adherence": 88,
+    "novelty": 80,
+    "craft": 78
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 0,
+  "costUsd": 0.0576,
+  "previousRelease": "20261128-121758-a2f7387",
+  "diffStat": "+251 -223",
+  "candidate": 1,
+  "brief": "minimal reader",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1795955337
+}
