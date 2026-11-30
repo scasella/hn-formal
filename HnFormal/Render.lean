@@ -1,10 +1,9 @@
 import HnFormal.Lemmas
 /-!
-# Renderer: a minimal reader
-
-One column of prose. The front page is a run of `article`s, each a bold `h2` title over one muted line of metadata. A thread is its story, then its comments as nested `div`s. No list anywhere in `main`; no borders, rules or numbers. Hierarchy is size and weight. Proofs: the worked example's block lemmas, one `hn_auto` per block; only the constructors changed.
+# Renderer v2: cards on a grid
+Stories are `article` cards with an `h2` title and a metadata line at the bottom. Comments are nested cards with an indent. Markers and data fields are as the spec requires.
+THIS FILE AND `site/style.css` ARE THE ONLY FILES THE LOOP MAY EDIT.
 -/
--- Renderer proofs are large case splits; these limits are part of the contract.
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
 
@@ -18,7 +17,6 @@ def a (href label : String) : Dom := .el "a" [("href", href)] [.text label]
 
 def field (name txt : String) : Dom := .el "span" [("data-hn", name)] [.text txt]
 
-/-- Title parts are separate text nodes: the content gate checks each one. -/
 def frontTitle : List String :=
   ["HN, formally", " | ", "Hacker News", " ", "front page", ". ", "Every page is proven in Lean 4"]
 
@@ -38,45 +36,35 @@ def pageHead (titleParts : List String) : Dom :=
     .el "title" [] (titleParts.map Dom.text),
     .el "link" [("rel", "stylesheet"), ("href", styleHref)] []]
 
-/-- Masthead: the name, the one-sentence explanation, the section links. -/
 def topNav : Dom :=
   .el "header" [] [
     .el "h1" [] [a homeHref "HN, formally"],
-    .el "p" [("data-hn", "about"), ("class", "dek")] [.text aboutText],
-    .el "nav" [("aria-label", "Sections")] [
-      a (hnBase ++ "newest") "new", .text " · ",
-      a (hnBase ++ "front") "past", .text " · ",
-      a (hnBase ++ "newcomments") "comments", .text " · ",
-      a (hnBase ++ "ask") "ask", .text " · ",
-      a (hnBase ++ "show") "show", .text " · ",
-      a (hnBase ++ "jobs") "jobs", .text " · ",
+    .el "nav" [] [
+      a (hnBase ++ "newest") "new", a (hnBase ++ "front") "past",
+      a (hnBase ++ "newcomments") "comments", a (hnBase ++ "ask") "ask",
+      a (hnBase ++ "show") "show", a (hnBase ++ "jobs") "jobs",
       a (hnBase ++ "submit") "submit"]]
 
 def footer : Dom :=
   .el "footer" [] [
-    .el "p" [] [
-      .text "Unofficial. Not affiliated with Y Combinator. ",
-      a hnBase "The original is at", .text " ", a hnBase "news.ycombinator.com", .text ". ",
-      a loopHref "how this works"]]
+    .el "p" [("data-hn", "about")] [.text aboutText],
+    .text "Unofficial. Not affiliated with Y Combinator. ",
+    a hnBase "The original is at", .text " ", a hnBase "news.ycombinator.com", .text ". ",
+    a loopHref "how this works"]
 
-/-! ## Story line and titles -/
-
-/-- Score, author, age and comments, separated by middots. Each optional field appears iff the API had it. -/
+/-- Score, author, age, comments. Each optional field appears iff the API had it. -/
 def subline (now : Nat) (s : Item) : List Dom :=
-  (s.score.toList.flatMap fun n => [field "score" (toString n), .text " points"]) ++
-  (s.author.toList.flatMap fun u => [.text " · ", .text "by ",
-    .el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)]]) ++
-  (s.time.toList.flatMap fun t => [.text " · ", field "age" (ageString now t)]) ++
-  (s.descendants.toList.flatMap fun n => [.text " · ", field "descendants" (toString n), .text " "]) ++
+  (s.score.toList.flatMap fun n => [field "score" (toString n), .text " points "]) ++
+  (s.author.toList.flatMap fun u => [.text "by ", .el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
+  (s.time.toList.map fun t => field "age" (ageString now t)) ++
+  (s.descendants.toList.flatMap fun n => [.text " | ", field "descendants" (toString n), .text " "]) ++
   (if s.type = .job then [] else
     [.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [.text "comments"]])
 
-/-- The title as a heading; the domain follows, small and muted. -/
+/-- The card heading: the title link, then the domain as a small tag. -/
 def titleLine (s : Item) : Dom :=
-  .el "h2" [("class", "title")]
-    ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
-     (s.url.toList.flatMap fun u =>
-       [.el "span" [("class", "src")] [.text " (", field "domain" (domainOf u), .text ")"]]))
+  .el "h2" [] ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
+    (s.url.toList.flatMap fun u => [.text " ", field "domain" (domainOf u)]))
 
 def storyRow (now : Nat) (s : Item) : Dom :=
   .el "article" [("data-hn-story", toString s.id)] [
@@ -102,16 +90,15 @@ def storyHeader (now : Nat) (s : Item) : Dom :=
     ([titleLine s, .el "div" [("class", "subline")] (subline now s)] ++
      (s.text.toList.map fun t => .el "div" [("data-hn", "text")] (Sanitize.body t)))
 
-/-- One comment: a header line, the body, then the replies. -/
+/-- One comment card: header, body, nested kids. -/
 def wrap (now : Nat) (c : Item) (kids : List Dom) : Dom :=
-  .el "div" [("data-hn-comment", toString c.id)] [
+  .el "li" [("data-hn-comment", toString c.id)] [
     .el "div" [("class", "chead")]
-      ((c.author.toList.flatMap fun u =>
-          [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " · "]) ++
+      ((c.author.toList.flatMap fun u => [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
        (c.time.toList.map fun t => field "age" (ageString now t)) ++
        (if c.deleted || c.dead then [.text " [deleted]"] else [])),
     .el "div" [("data-hn", "text")] (commentBody c),
-    .el "div" [("class", "kids")] kids]
+    .el "ol" [("class", "kids")] kids]
 
 mutual
 def renderComment (now : Nat) : CTree → Dom
@@ -128,7 +115,7 @@ def renderThread (t : Thread) : Dom :=
       topNav,
       .el "main" [] [
         storyHeader t.fetchedAt t.story,
-        .el "div" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
+        .el "ol" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
       footer]]
 
 /-- THE RENDERER. -/

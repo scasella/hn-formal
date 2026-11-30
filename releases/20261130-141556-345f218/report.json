@@ -1,0 +1,38 @@
+{
+  "id": "20261130-141556-345f218",
+  "runId": "20261130-135643",
+  "specVersion": 3,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 5.85,
+    "reflowWidth": 375,
+    "csp": "ok"
+  },
+  "judge": {
+    "score": 81,
+    "notes": "The front page at 1280px is a true card grid, three across, with bordered rounded cards, title as bold heading, domain as a small tag, and metadata along the bottom, which matches the brief closely. At 375px the grid collapses to one column as requested. Thread comments are nested cards with a visible left indent, though the brief's card treatment is weaker on the thread page where the story header is a single card and metadata sits beside the title. Metadata wraps awkwardly in several cards (comment counts break onto a second line), and the card bottoms are not consistently aligned, so the grid feels slightly ragged.",
+    "adherence": 88,
+    "novelty": 80,
+    "craft": 74
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0823,
+  "previousRelease": "20261129-122857-61aaf60",
+  "diffStat": "+147 -131",
+  "candidate": 15,
+  "brief": "cards on a grid",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796048156
+}

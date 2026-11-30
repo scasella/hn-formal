@@ -1,0 +1,157 @@
+/* hn-formal v2: cards on a grid. Styles the DOM from HnFormal/Render.lean.
+   No @import, no url(), no generated text, no backslashes. */
+
+:root {
+  --bg: #dde3ea;
+  --card: #ffffff;
+  --ink: #15191f;
+  --muted: #4b5563;
+  --link: #1e40af;
+  --visited: #5b21b6;
+  --accent: #c2410c;
+  --edge: #c5ced9;
+  --navy: #13294b;
+  --pill: #e7ecf3;
+  --code: #eef2f6;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { margin: 0; min-height: 100vh; overflow-wrap: anywhere; }
+
+a { color: var(--link); text-decoration: underline; }
+a:visited { color: var(--visited); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.5rem;
+  padding: 0.7rem 1rem;
+  background: var(--navy);
+  color: #ffffff;
+}
+header h1 { margin: 0; font-size: 1.15rem; }
+header a, header a:visited { color: #ffffff; text-decoration: none; }
+header a:hover { text-decoration: underline; }
+header h1 a { font-weight: 800; }
+header nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.9rem; }
+header nav a { font-weight: 600; }
+
+main { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 1rem; }
+
+.stories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@media (min-width: 40rem) { .stories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .stories { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 86rem) { .stories { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+article[data-hn-story] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+article h2 { margin: 0 0 0.5rem; font-size: 1.1rem; line-height: 1.3; overflow-wrap: anywhere; }
+article h2 a[data-hn="title"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+article h2 a[data-hn="title"]:visited { color: var(--visited); }
+article h2 a[data-hn="title"]:hover { text-decoration: underline; }
+
+[data-hn="domain"] {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.subline {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.subline a { color: var(--ink); }
+
+main > article[data-hn-story] { margin-bottom: 1.25rem; }
+main > article h2 { font-size: 1.35rem; }
+
+[data-hn="text"] { margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+[data-hn="text"] p { margin: 0.4rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0; }
+
+code, pre {
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.85rem;
+  background: var(--code);
+}
+code { padding: 0 0.25em; border-radius: 4px; }
+pre {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.6rem;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+}
+pre code { padding: 0; background: none; }
+
+ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
+ol.comments { display: grid; gap: 0.75rem; }
+ol.comments > li, ol.kids > li {
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+ol.kids {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid #aab6c6;
+}
+ol.kids:empty { display: none; }
+ol.kids > li { background: #f4f6f9; }
+
+/* Deep replies drop their cards and indent so every thread still fits 375px. */
+ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+li[data-hn-comment] li[data-hn-comment] li[data-hn-comment] { padding: 0.4rem 0 0; border: 0; background: none; }
+
+.chead { color: var(--muted); font-size: 0.82rem; }
+.chead a { color: var(--ink); font-weight: 600; }
+
+.more { margin-top: 1.25rem; text-align: center; }
+.more a { font-weight: 700; }
+
+footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+footer p { margin: 0 0 0.4rem; color: var(--ink); }
