@@ -1,0 +1,191 @@
+/* hn-formal: warm paper, a printed broadside. Styles the DOM from HnFormal/Render.lean.
+   One narrow column at book measure under a double-ruled masthead, two columns on wide
+   screens. Serif headlines, small-caps running datelines. */
+
+:root {
+  --paper: #f3ead6;
+  --paper-deep: #e9dcc0;
+  --ink: #2b1d12;
+  --muted: #5e4a36;
+  --link: #7a2e12;
+  --visited: #5e2f5a;
+  --rule: #b9a88a;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+body > * { max-width: 100%; }
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+a:visited { color: var(--visited); }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+header.masthead {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 1.6rem 1rem 0.6rem;
+  text-align: center;
+  border-bottom: 4px double var(--ink);
+}
+header.masthead h1 {
+  margin: 0;
+  font-size: 2.3rem;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+header.masthead h1 a,
+header.masthead h1 a:visited { color: var(--ink); }
+
+nav.sections {
+  margin: 0.55rem 0 0.7rem;
+  font-size: 0.95rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+}
+nav.sections a,
+nav.sections a:visited { color: var(--ink); }
+
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0 1rem 2.5rem;
+}
+
+article.story {
+  padding: 1.1rem 0 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+article.story:last-child { border-bottom: 0; }
+
+article h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 1.25;
+}
+article h2 a { color: var(--ink); }
+article h2 a:visited { color: var(--visited); }
+
+.site {
+  font-size: 0.85rem;
+  font-weight: normal;
+  font-style: italic;
+  color: var(--muted);
+}
+
+p.dateline {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: var(--muted);
+}
+p.dateline a { color: var(--link); }
+
+article.lead h2 { font-size: 1.7rem; }
+
+[data-hn="text"] { margin-top: 0.6rem; overflow-wrap: anywhere; }
+[data-hn="text"] p { margin: 0.6rem 0; }
+[data-hn="text"] > p:first-child { margin-top: 0; }
+article.lead > [data-hn="text"] > p:first-child::first-letter {
+  float: left;
+  font-size: 3.2em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  font-weight: bold;
+}
+
+code, pre {
+  font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85em;
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+code { padding: 0 0.2em; }
+pre {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.6rem;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { padding: 0; background: none; }
+
+div.comments { margin-top: 1.2rem; }
+div.comments > [data-hn-comment] {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--ink);
+}
+[data-hn-comment] { margin-top: 0.7rem; }
+
+p.chead {
+  margin: 0;
+  font-size: 0.9rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+p.chead a { color: var(--link); }
+
+div.ctext { margin-top: 0.3rem; }
+div.ctext p { margin: 0.45rem 0; }
+div.ctext > p:first-child { margin-top: 0; }
+
+div.kids {
+  margin-top: 0.4rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+div.kids div.kids div.kids div.kids div.kids { padding-left: 0; border-left: 0; }
+div.kids:empty { display: none; }
+
+footer {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  border-top: 1px solid var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+footer p { margin: 0 0 0.5rem; }
+footer [data-hn="about"] { color: var(--ink); font-size: 0.98rem; font-style: italic; }
+footer a { color: var(--link); }
+
+@media (min-width: 60rem) {
+  header.masthead, footer { max-width: 60rem; }
+  main { max-width: 60rem; }
+  div.stories { column-count: 2; column-gap: 3.5rem; column-rule: 1px solid var(--rule); }
+  article.story { break-inside: avoid; }
+  main > article.lead, main > div.comments { max-width: 40rem; margin-left: auto; margin-right: auto; }
+}

@@ -1,9 +1,14 @@
 import HnFormal.Lemmas
 /-!
-# Renderer v2: cards on a grid
-Stories are `article` cards with an `h2` title and a metadata line at the bottom. Comments are nested cards with an indent. Markers and data fields are as the spec requires.
+# Renderer: warm paper, a printed broadside
+
 THIS FILE AND `site/style.css` ARE THE ONLY FILES THE LOOP MAY EDIT.
+
+One column at book measure under a double-ruled masthead, two columns on wide
+screens. Each front-page story is an `article` with a serif headline and a
+small-caps running dateline. Comments are nested `div`s. Nothing in `main` is a list.
 -/
+-- Renderer proofs are large case splits; these limits are part of the contract.
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
 
@@ -17,9 +22,11 @@ def a (href label : String) : Dom := .el "a" [("href", href)] [.text label]
 
 def field (name txt : String) : Dom := .el "span" [("data-hn", name)] [.text txt]
 
+/-- The front title as separate text nodes (the content gate checks each one). -/
 def frontTitle : List String :=
   ["HN, formally", " | ", "Hacker News", " ", "front page", ". ", "Every page is proven in Lean 4"]
 
+/-- Copied verbatim from the worked example: it satisfies every head rule. -/
 def pageHead (titleParts : List String) : Dom :=
   .el "head" [] [
     .el "meta" [("charset", "utf-8")] [],
@@ -36,13 +43,17 @@ def pageHead (titleParts : List String) : Dom :=
     .el "title" [] (titleParts.map Dom.text),
     .el "link" [("rel", "stylesheet"), ("href", styleHref)] []]
 
+/-- Masthead: the paper's name, then the section links. -/
 def topNav : Dom :=
-  .el "header" [] [
+  .el "header" [("class", "masthead")] [
     .el "h1" [] [a homeHref "HN, formally"],
-    .el "nav" [] [
-      a (hnBase ++ "newest") "new", a (hnBase ++ "front") "past",
-      a (hnBase ++ "newcomments") "comments", a (hnBase ++ "ask") "ask",
-      a (hnBase ++ "show") "show", a (hnBase ++ "jobs") "jobs",
+    .el "nav" [("class", "sections")] [
+      a (hnBase ++ "newest") "new", .text " | ",
+      a (hnBase ++ "front") "past", .text " | ",
+      a (hnBase ++ "newcomments") "comments", .text " | ",
+      a (hnBase ++ "ask") "ask", .text " | ",
+      a (hnBase ++ "show") "show", .text " | ",
+      a (hnBase ++ "jobs") "jobs", .text " | ",
       a (hnBase ++ "submit") "submit"]]
 
 def footer : Dom :=
@@ -52,7 +63,7 @@ def footer : Dom :=
     a hnBase "The original is at", .text " ", a hnBase "news.ycombinator.com", .text ". ",
     a loopHref "how this works"]
 
-/-- Score, author, age, comments. Each optional field appears iff the API had it. -/
+/-- The dateline: score, author, age, comments. Each field appears iff the API had it. -/
 def subline (now : Nat) (s : Item) : List Dom :=
   (s.score.toList.flatMap fun n => [field "score" (toString n), .text " points "]) ++
   (s.author.toList.flatMap fun u => [.text "by ", .el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
@@ -61,15 +72,16 @@ def subline (now : Nat) (s : Item) : List Dom :=
   (if s.type = .job then [] else
     [.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [.text "comments"]])
 
-/-- The card heading: the title link, then the domain as a small tag. -/
+/-- Headline: the title link, then the domain in italics. -/
 def titleLine (s : Item) : Dom :=
-  .el "h2" [] ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
-    (s.url.toList.flatMap fun u => [.text " ", field "domain" (domainOf u)]))
+  .el "h2" [("class", "headline")]
+    ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
+     (s.url.toList.flatMap fun u => [.text " ", .el "span" [("class", "site")] [.text "(", field "domain" (domainOf u), .text ")"]]))
 
 def storyRow (now : Nat) (s : Item) : Dom :=
-  .el "article" [("data-hn-story", toString s.id)] [
+  .el "article" [("data-hn-story", toString s.id), ("class", "story")] [
     titleLine s,
-    .el "div" [("class", "subline")] (subline now s)]
+    .el "p" [("class", "dateline")] (subline now s)]
 
 /-! ## Front page -/
 
@@ -86,19 +98,19 @@ def renderFront (f : Front) : Dom :=
 /-! ## Thread page -/
 
 def storyHeader (now : Nat) (s : Item) : Dom :=
-  .el "article" [("data-hn-story", toString s.id)]
-    ([titleLine s, .el "div" [("class", "subline")] (subline now s)] ++
+  .el "article" [("data-hn-story", toString s.id), ("class", "story lead")]
+    ([titleLine s, .el "p" [("class", "dateline")] (subline now s)] ++
      (s.text.toList.map fun t => .el "div" [("data-hn", "text")] (Sanitize.body t)))
 
-/-- One comment card: header, body, nested kids. -/
+/-- One comment: byline, body, nested replies. -/
 def wrap (now : Nat) (c : Item) (kids : List Dom) : Dom :=
-  .el "li" [("data-hn-comment", toString c.id)] [
-    .el "div" [("class", "chead")]
+  .el "div" [("data-hn-comment", toString c.id), ("class", "comment")] [
+    .el "p" [("class", "chead")]
       ((c.author.toList.flatMap fun u => [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
        (c.time.toList.map fun t => field "age" (ageString now t)) ++
        (if c.deleted || c.dead then [.text " [deleted]"] else [])),
-    .el "div" [("data-hn", "text")] (commentBody c),
-    .el "ol" [("class", "kids")] kids]
+    .el "div" [("data-hn", "text"), ("class", "ctext")] (commentBody c),
+    .el "div" [("class", "kids")] kids]
 
 mutual
 def renderComment (now : Nat) : CTree → Dom
@@ -115,7 +127,7 @@ def renderThread (t : Thread) : Dom :=
       topNav,
       .el "main" [] [
         storyHeader t.fetchedAt t.story,
-        .el "ol" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
+        .el "div" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
       footer]]
 
 /-- THE RENDERER. -/

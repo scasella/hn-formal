@@ -1,0 +1,38 @@
+{
+  "id": "20261201-215747-e983ac1",
+  "runId": "20261201-212825",
+  "specVersion": 3,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7,
+    "reflowWidth": 375,
+    "csp": "ok"
+  },
+  "judge": {
+    "score": 81,
+    "notes": "The candidate closely follows the warm paper brief: cream ground, dark brown ink, a text serif for titles, and small-caps metadata running under each title, with no list numbering. The front page uses a two-column broadside-style flow rather than the live card grid, a genuinely different page shape. Thread page nests comments with left rules and reads well with clear hierarchy, though the brief's structure requirements (article elements, no ol/ul in main) are not visible in the screenshots, and the 375px view runs long with metadata wrapping awkwardly.",
+    "adherence": 85,
+    "novelty": 80,
+    "craft": 78
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 0,
+  "costUsd": 0.0581,
+  "previousRelease": "20261130-141556-345f218",
+  "diffStat": "+188 -142",
+  "candidate": 6,
+  "brief": "warm paper",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796162267
+}
