@@ -1,0 +1,38 @@
+{
+  "id": "20261203-032032-b16f8e8",
+  "runId": "20261203-023633",
+  "specVersion": 3,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7.94,
+    "reflowWidth": 375,
+    "csp": "ok"
+  },
+  "judge": {
+    "score": 81,
+    "notes": "The front page follows the brief closely: every story is a bordered card with the title as a heading, a domain tag, and metadata along the bottom, arranged in a 4-across grid at 1280px that collapses to one column at 375px. Thread comments are nested cards with a visible left indent, and the grid is a genuinely different page shape from the live list. Weaknesses: the 1280px grid leaves ragged empty space in the last row, and the metadata lines wrap awkwardly inside narrow cards, though the 375px reflow is clean and scannable.",
+    "adherence": 88,
+    "novelty": 78,
+    "craft": 74
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 5,
+  "costUsd": 0.189,
+  "previousRelease": "20261201-215747-e983ac1",
+  "diffStat": "+271 -227",
+  "candidate": 12,
+  "brief": "cards on a grid",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796268032
+}

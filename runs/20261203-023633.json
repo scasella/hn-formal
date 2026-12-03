@@ -1,0 +1,190 @@
+{
+  "runId": "20261203-023633",
+  "startedAt": 1796265443,
+  "finishedAt": 1796268032,
+  "candidates": 16,
+  "passedTier1": 16,
+  "passedTier2": 1,
+  "released": "20261203-032032-b16f8e8",
+  "costUsd": 2.9761,
+  "calls": 157,
+  "stopReason": "released",
+  "perCandidate": [
+    {
+      "n": 0,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":8.8,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 1,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":5.93,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 2,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":21,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 3,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":11.86,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 4,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":7.46,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 5,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":7.96,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 6,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":7.85,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 7,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":7.46,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 8,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":8.03,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 9,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":4.94,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 10,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":7.09,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 11,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":6.76,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 12,
+      "rounds": 6,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 81,
+      "novelty": 78,
+      "briefOk": true,
+      "domChanged": true,
+      "lastError": ""
+    },
+    {
+      "n": 13,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":6.76,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 14,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":5.52,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    },
+    {
+      "n": 15,
+      "rounds": 10,
+      "tier1": "ok",
+      "tier2": "fail:vnu",
+      "judge": null,
+      "novelty": null,
+      "briefOk": null,
+      "domChanged": null,
+      "lastError": "tier2 summary: {\"vnu\":1,\"axe\":0,\"contrastMin\":8.43,\"reflowWidth\":375,\"csp\":\"ok\"}\n[vnu] item/50735572.html: Forbidden code point U+0008. (line 15)"
+    }
+  ]
+}
