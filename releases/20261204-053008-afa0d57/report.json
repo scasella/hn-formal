@@ -1,0 +1,38 @@
+{
+  "id": "20261204-053008-afa0d57",
+  "runId": "20261204-043140",
+  "specVersion": 3,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 21,
+    "reflowWidth": 375,
+    "csp": "ok"
+  },
+  "judge": {
+    "score": 80,
+    "notes": "The candidate delivers the brutalist brief well: system sans fonts, thick black borders, square corners, oversized rank numbers and plain black metadata, with stories as bordered blocks separated by heavy rules. The 375px view holds up without overflow, though the title and metadata wrap somewhat awkwardly and the domain text breaks mid-word (axel-labs.com). Page shape is a genuinely different list of bordered blocks rather than the live card grid, and the thread page shows nested comment rules that make depth visible. The header nav is a bit small and the thread page's comments lack strong differentiation between levels beyond thin left borders.",
+    "adherence": 84,
+    "novelty": 82,
+    "craft": 72
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0805,
+  "previousRelease": "20261203-032032-b16f8e8",
+  "diffStat": "+113 -324",
+  "candidate": 1,
+  "brief": "brutalist",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796362208
+}

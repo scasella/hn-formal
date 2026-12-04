@@ -1,0 +1,41 @@
+/* hn-formal: brutalist. System fonts, hard black rules, square corners, white ground. */
+* { box-sizing: border-box; border-radius: 0; }
+html { background: #fff; color: #000; font: 16px/1.4 Arial, Helvetica, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #000; overflow-wrap: anywhere; min-height: 100vh; }
+body > * { max-width: 100%; }
+a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+a:visited { color: #000; }
+a:hover { background: #000; color: #fff; }
+a:focus-visible { outline: 4px solid #000; outline-offset: 2px; }
+header { background: #fff; border-bottom: 8px solid #000; }
+header nav { max-width: 64rem; margin: 0 auto; padding: 0.5rem 0.75rem; font-weight: bold; text-transform: uppercase; font-size: 0.95rem; }
+main { max-width: 64rem; margin: 0 auto; padding: 0 0.75rem 2rem; }
+ol.stories { margin: 0; padding: 0 0 0 3.25rem; list-style: decimal; }
+ol.stories > li { padding: 0.4rem 0 0; }
+ol.stories > li::marker { font-size: 2rem; font-weight: 900; }
+ol.stories > li > hr { margin: 0.9rem 0 0; border: 0; height: 8px; background: #000; }
+.titleline { font-size: 1.2rem; line-height: 1.15; font-weight: 900; }
+a[data-hn=title] { font-weight: 900; font-size: 1.3rem; }
+.subline { font-size: 0.95rem; font-weight: bold; margin-top: 0.3rem; }
+.subline a { font-weight: bold; }
+.more { padding: 0.75rem 0 0 3.25rem; font-size: 1.2rem; font-weight: 900; }
+article[data-hn-story] { border: 8px solid #000; padding: 1rem; margin: 1rem 0; }
+article[data-hn-story] a[data-hn=title] { font-size: 1.5rem; }
+[data-hn=text] { overflow-wrap: anywhere; margin: 0.5rem 0; font-size: 1rem; }
+[data-hn=text] p { margin: 0.5em 0; }
+code, pre { font-family: Courier, monospace; font-size: 0.9rem; background: #fff; }
+code { padding: 0 0.2em; border: 1px solid #000; }
+pre { margin: 0.5rem 0; padding: 0.5rem; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; border: 2px solid #000; }
+pre code { border: 0; padding: 0; }
+ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
+ol.comments > li { border-top: 6px solid #000; padding: 0.6rem 0 0.4rem; }
+ol.comments > li:first-child { border-top: 0; }
+.chead { font-size: 0.9rem; font-weight: bold; }
+ol.kids { margin: 0.5rem 0 0; padding: 0 0 0 0.75rem; border-left: 6px solid #000; }
+ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+footer { border-top: 8px solid #000; padding: 0.75rem; font-size: 0.9rem; margin-top: 1rem; }
+footer p { margin: 0 0 0.5rem; }
+@media (min-width: 48rem) {
+  a[data-hn=title] { font-size: 1.6rem; }
+  ol.stories { padding-left: 4.5rem; }
+}
