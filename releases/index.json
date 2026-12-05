@@ -1,5 +1,43 @@
 [
   {
+    "id": "20261205-123215-cd4c18a",
+    "runId": "20261205-121313",
+    "specVersion": 3,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.96,
+      "reflowWidth": 375,
+      "csp": "ok"
+    },
+    "judge": {
+      "score": 73,
+      "notes": "The front page is a real table with zebra striping, right-aligned score and comment columns, monospace dense rows and truncating titles, closely matching the compact console brief and the trading-terminal feel. Missing pieces: the brief asks for generous horizontal rules between rows, but the rows show only faint or no dividers, and the 13px-14px scale is hard to confirm, with the title column truncating heavily at 1280px. At 375px the domain and author columns disappear and titles are cut to a few characters, so the rows become hard to scan and the table loses meaning. The thread page is a single lonely row over a huge empty dark area, which leaves the layout feeling unfinished.",
+      "adherence": 80,
+      "novelty": 74,
+      "craft": 62
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 0,
+    "costUsd": 0.0574,
+    "previousRelease": "20261204-053008-afa0d57",
+    "diffStat": "+253 -75",
+    "candidate": 9,
+    "brief": "compact dashboard",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1796473935
+  },
+  {
     "id": "20261204-053008-afa0d57",
     "runId": "20261204-043140",
     "specVersion": 3,

@@ -5,19 +5,19 @@
 <!-- generation:start -->
 ## Current generation
 
-[![Front page of generation 20261204-053008-afa0d57 at 1280px](releases/20261204-053008-afa0d57/index-1280.png)](https://scasella.github.io/hn-formal/)
+[![Front page of generation 20261205-123215-cd4c18a at 1280px](releases/20261205-123215-cd4c18a/index-1280.png)](https://scasella.github.io/hn-formal/)
 
-Generation `20261204-053008-afa0d57` (2026-12-04 05:30 UTC) · brief "brutalist" · judge 80/100 · novelty 82 · spec v3 · new DOM · 1 repair round · $0.08 · [report](releases/20261204-053008-afa0d57/report.json)
+Generation `20261205-123215-cd4c18a` (2026-12-05 12:32 UTC) · brief "compact dashboard" · judge 73/100 · novelty 74 · spec v3 · new DOM · 0 repair rounds · $0.06 · [report](releases/20261205-123215-cd4c18a/report.json)
 
 ### Previous generations
 
 <p>
+<a href="releases/20261204-053008-afa0d57/"><img src="releases/20261204-053008-afa0d57/index-375.png" width="120" alt="Generation 20261204-053008-afa0d57, judge 80"></a>
 <a href="releases/20261203-032032-b16f8e8/"><img src="releases/20261203-032032-b16f8e8/index-375.png" width="120" alt="Generation 20261203-032032-b16f8e8, judge 81"></a>
 <a href="releases/20261201-215747-e983ac1/"><img src="releases/20261201-215747-e983ac1/index-375.png" width="120" alt="Generation 20261201-215747-e983ac1, judge 81"></a>
 <a href="releases/20261130-141556-345f218/"><img src="releases/20261130-141556-345f218/index-375.png" width="120" alt="Generation 20261130-141556-345f218, judge 81"></a>
 <a href="releases/20261129-122857-61aaf60/"><img src="releases/20261129-122857-61aaf60/index-375.png" width="120" alt="Generation 20261129-122857-61aaf60, judge 83"></a>
 <a href="releases/20261128-121758-a2f7387/"><img src="releases/20261128-121758-a2f7387/index-375.png" width="120" alt="Generation 20261128-121758-a2f7387, judge 83"></a>
-<a href="releases/20261127-125743-51a665c/"><img src="releases/20261127-125743-51a665c/index-375.png" width="120" alt="Generation 20261127-125743-51a665c, judge 78"></a>
 </p>
 
 Every generation, with its proof, stylesheet, report and screenshots, is under [releases/](releases/). Run history is on the [dashboard](https://scasella.github.io/hn-formal/loop/). This section is rewritten by the release step; see CONTRACT.md.
