@@ -12,6 +12,7 @@ import { ensureDir, envStr, exists, log, nowSec, runShell, writeJsonAtomic } fro
 const BROWSER_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "browser");
 const CONTRAST_JS = fs.readFileSync(path.join(BROWSER_DIR, "contrast.js"), "utf8");
 const CSP_JS = fs.readFileSync(path.join(BROWSER_DIR, "csp.js"), "utf8");
+const LAYOUT_JS = fs.readFileSync(path.join(BROWSER_DIR, "layout.js"), "utf8");
 
 interface ContrastResult {
   checked: number;
@@ -21,6 +22,10 @@ interface ContrastResult {
 interface CspResult {
   problems: string[];
   warnings: string[];
+}
+interface LayoutResult {
+  checked: number;
+  failures: string[];
 }
 
 const VNU_URL = envStr("VNU_URL", "https://github.com/validator/validator/releases/download/latest/vnu.jar");
@@ -106,7 +111,7 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
   if (!pages.includes("index.html")) {
     return {
       ok: false,
-      tier2: { vnu: 1, axe: 0, contrastMin: 0, reflowWidth: 0, csp: "fail" },
+      tier2: { vnu: 1, axe: 0, contrastMin: 0, reflowWidth: 0, csp: "fail", layout: "fail" },
       failures: [{ check: "internal", message: "index.html missing" }],
       pages,
       checkedAt: nowSec(),
@@ -119,7 +124,7 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
   const vnu = await runVnu(siteDir, pages);
   failures.push(...vnu.failures);
 
-  // 2-5. Browser checks.
+  // 2-6. Browser checks.
   const server = await serveStatic(siteDir);
   const browser = opts.browser ?? (await chromium.launch());
   let axeCount = 0;
@@ -127,6 +132,7 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
   let contrastFailures = 0;
   let reflowWidth = 0;
   let cspOk = true;
+  let layoutOk = true;
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const narrow = await browser.newContext({ viewport: { width: 375, height: 800 }, isMobile: false });
@@ -171,13 +177,24 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
         for (const p of csp.problems) failures.push({ check: "csp", page: rel, message: p });
       }
       for (const w of csp.warnings.slice(0, 5)) log(`csp warning (${rel}): ${w}`);
+      // layout at 1280px
+      const lay1280 = (await page.evaluate(LAYOUT_JS)) as LayoutResult;
+      for (const m of lay1280.failures) {
+        layoutOk = false;
+        failures.push({ check: "layout", page: rel, message: `[1280px] ${m}` });
+      }
       await page.close();
-      // reflow
+      // reflow & layout at 375px
       const np = await narrow.newPage();
       await np.goto(url, { waitUntil: "load" });
       const w = await np.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
       reflowWidth = Math.max(reflowWidth, w);
       if (w > 375) failures.push({ check: "reflow", page: rel, message: `scrollWidth ${w} > 375 at a 375px viewport` });
+      const lay375 = (await np.evaluate(LAYOUT_JS)) as LayoutResult;
+      for (const m of lay375.failures) {
+        layoutOk = false;
+        failures.push({ check: "layout", page: rel, message: `[375px] ${m}` });
+      }
       await np.close();
     }
     await ctx.close();
@@ -192,15 +209,16 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
     contrastMin: contrastMin ?? 0,
     reflowWidth,
     csp: cspOk ? ("ok" as const) : ("fail" as const),
+    layout: layoutOk ? ("ok" as const) : ("fail" as const),
   };
-  const ok = tier2.vnu === 0 && tier2.axe === 0 && contrastFailures === 0 && reflowWidth <= 375 && cspOk && !failures.some((f) => f.check === "internal");
+  const ok = tier2.vnu === 0 && tier2.axe === 0 && contrastFailures === 0 && reflowWidth <= 375 && cspOk && layoutOk && !failures.some((f) => f.check === "internal");
   return { ok, tier2, failures, pages: sample, checkedAt: nowSec() };
 }
 
 /** Name of the first failing check, in CONTRACT order. */
 export function firstFailingCheck(r: Tier2Report): string | null {
   if (r.ok) return null;
-  for (const c of ["vnu", "axe", "contrast", "reflow", "csp", "internal"] as const) {
+  for (const c of ["vnu", "axe", "contrast", "reflow", "csp", "layout", "internal"] as const) {
     if (r.failures.some((f) => f.check === c)) return c;
   }
   return "unknown";
@@ -209,6 +227,6 @@ export function firstFailingCheck(r: Tier2Report): string | null {
 export async function cmdTier2(args: { site: string; out: string; allPages?: boolean }): Promise<Tier2Report> {
   const report = await runTier2({ siteDir: args.site, allPages: args.allPages });
   await writeJsonAtomic(args.out, report);
-  log(`tier2: ${report.ok ? "ok" : "FAIL"} vnu=${report.tier2.vnu} axe=${report.tier2.axe} contrastMin=${report.tier2.contrastMin} reflow=${report.tier2.reflowWidth} csp=${report.tier2.csp} (${report.failures.length} failures) -> ${args.out}`);
+  log(`tier2: ${report.ok ? "ok" : "FAIL"} vnu=${report.tier2.vnu} axe=${report.tier2.axe} contrastMin=${report.tier2.contrastMin} reflow=${report.tier2.reflowWidth} csp=${report.tier2.csp} layout=${report.tier2.layout ?? "ok"} (${report.failures.length} failures) -> ${args.out}`);
   return report;
 }

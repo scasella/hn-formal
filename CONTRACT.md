@@ -6,8 +6,8 @@ Change it only with a commit that touches all affected parts.
 ## Repo layout
 
 ```
-HnFormal/            Lean library: Item, Dom, Html (serializer), Sanitize,
-                     Spec, Lemmas (+ hn_auto), Check (Bool mirror), Fixtures
+HnFormal/            Lean library: Item, Tree (verified tree builder), Dom, Html (serializer),
+                     Sanitize, Spec, Lemmas (+ hn_auto), Check (Bool mirror), Fixtures
 HnFormal/Render.lean LLM-EDITABLE: the renderer + its proof
 Main.lean            Lean executable entry (`hnformal`)
 lakefile.toml, lean-toolchain
@@ -115,7 +115,9 @@ begin with `set_option maxHeartbeats 2000000` and `set_option maxRecDepth
    rows of a `<table>`", "no `<ol>`/`<ul>` inside main"). A missing move is
    handled exactly like step 7 (stage `brief`, same rounds, same fallback)
    and recorded as `briefOk`. Briefs rotate across candidate slots by day
-   (`briefFor(n, runId)`), so a slot does not get the same brief every run.
+   and exclude up to 4 distinct recent winning briefs on cooldown
+   (`briefFor(n, runId, cooldownBriefs)`), so a slot does not repeat recent
+   winners.
 
 The prompt's worked example is fixed: `orchestrator/examples/Render.v0.lean`
 and `style.v0.css`, the plain human-written renderer, not the last release.
@@ -131,6 +133,11 @@ Tier 2 (orchestrator, Playwright + Chromium):
 - reflow: at 375px viewport, document.scrollWidth <= 375.
 - CSP header simulated: no inline script, no <script>, no external origins
   in computed stylesheet (belt and braces over css-lint).
+- layout: at both 1280px and 375px on sampled pages, every `[data-hn-story]`,
+  `[data-hn="title"]`, `[data-hn="about"]`, and `[data-hn-comment]` is
+  visible (`display !== "none"`, `visibility !== "hidden"`, effective
+  `opacity > 0.1`, bounding box >= 2x2px); on `index.html`, stories in DOM
+  order flow in monotonic visual reading order with <= 25% bounding-box overlap.
 
 Judge (orchestrator): `claude-haiku-5-5` with the candidate's brief, a
 screenshot of the current live site (the novelty reference), and the
@@ -138,8 +145,12 @@ candidate's screenshots (1280px and 375px of index.html, 1280px of one item
 page; a fourth, index.html in a 1280x670 viewport, is the social-card crop
 and is not shown to the judge). Returns `{ adherence, novelty, craft: 0-100, notes }`; the composite
 `score` is `round(0.4 adherence + 0.3 novelty + 0.3 craft)`. Never blocks.
-The winner among passers is the highest score; ties go to higher novelty,
-then `domChanged: true`, then the lowest `n`.
+When at least 2 passers have screenshots on disk (and `JUDGE_FINALS !== "0"`),
+`aggregate` runs a single-elimination pairwise comparative finals bracket
+(`judgePairwise`) among the top `min(4, passers.length)` scalar-ranked passers
+using `FINALS_CAP_USD`, and crowns the bracket winner; otherwise the scalar
+winner ships (ties go to higher novelty, then `domChanged: true`, then the
+lowest `n`).
 
 ## Release record
 
@@ -150,9 +161,9 @@ Render.lean  style.css  report.json  index-1280.png  index-375.png  item-1280.pn
 (`preview.png`, the 1280x670 social-card crop, exists from 2026-10-10 on.)
 `report.json`:
 ```json
-{ "id": "20261009-031500-ab12cd3", "runId": "...", "specVersion": 3,
+{ "id": "20261009-031500-ab12cd3", "runId": "...", "specVersion": 4,
   "tier1": { "lakeBuild": "ok", "axioms": ["propext","Classical.choice","Quot.sound"], "selftest": "ok" },
-  "tier2": { "vnu": 0, "axe": 0, "contrastMin": 4.7, "reflowWidth": 375, "csp": "ok" },
+  "tier2": { "vnu": 0, "axe": 0, "contrastMin": 4.7, "reflowWidth": 375, "csp": "ok", "layout": "ok" },
   "judge": { "score": 71, "adherence": 80, "novelty": 65, "craft": 66, "notes": "..." },
   "model": "claude-haiku-5-5", "repairRounds": 3, "costUsd": 0.42,
   "previousRelease": "...", "diffStat": "+120 -84", "candidate": 9,
@@ -180,11 +191,14 @@ which re-copies that release's two files and commits.
 
 - `KILL_SWITCH` file at repo root on main: if present, every workflow exits 0
   immediately with "paused".
-- Spend: per-run cap `RUN_CAP_USD` (default 25) and monthly cap
-  `MONTH_CAP_USD` (default 400); costs computed from `usage` on every
-  response at Haiku 5.5 list prices; month total persisted in
-  `runs/spend-<YYYY-MM>.json`. Exceeding either => stopReason cap-hit.
-- Max calls per run `MAX_CALLS` (default 200).
+- Spend: per-run cap `RUN_CAP_USD` (default 3) and monthly cap
+  `MONTH_CAP_USD` (default 90); `FINALS_CAP_USD` (default `min(0.20, 0.08 * RUN_CAP_USD)`)
+  is reserved for pairwise finals and the remainder splits across candidates
+  (`$0.175` each at 16 candidates), with pre-call spend reserves and dynamic
+  `max_tokens` clamping preventing in-flight overshoots. Costs are computed
+  from `usage` on every response at Haiku 5.5 list prices; month total
+  persisted in `runs/spend-<YYYY-MM>.json`. Exceeding either => stopReason cap-hit.
+- Max calls per run `MAX_CALLS` (default 128); default repair rounds 6.
 - Auth: in CI, Workload Identity Federation from the job's GitHub OIDC
   token (no stored key); locally, the SDK's usual chain. Never logged.
 

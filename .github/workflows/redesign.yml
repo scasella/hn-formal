@@ -18,7 +18,7 @@ on:
       rounds:
         description: Repair rounds per candidate
         type: number
-        default: 10
+        default: 6
 
 concurrency:
   group: redesign
@@ -28,9 +28,9 @@ permissions:
   contents: read
 
 env:
-  RUN_CAP_USD: ${{ vars.RUN_CAP_USD || 25 }}
-  MONTH_CAP_USD: ${{ vars.MONTH_CAP_USD || 400 }}
-  MAX_CALLS: ${{ vars.MAX_CALLS || 200 }}
+  RUN_CAP_USD: ${{ vars.RUN_CAP_USD || 3 }}
+  MONTH_CAP_USD: ${{ vars.MONTH_CAP_USD || 90 }}
+  MAX_CALLS: ${{ vars.MAX_CALLS || 128 }}
   # Structure check rounds (CONTRACT step 7); 0 disables.
   STRUCTURE_ROUNDS: ${{ vars.STRUCTURE_ROUNDS || 2 }}
   # Output cap per generation call; adaptive thinking counts against it.
@@ -127,7 +127,7 @@ jobs:
             exit 0
           fi
           n="${{ inputs.candidates || 16 }}"
-          r="${{ inputs.rounds || 10 }}"
+          r="${{ inputs.rounds || 6 }}"
           runId="$(date -u +%Y%m%d-%H%M%S)"
           {
             echo "proceed=true"

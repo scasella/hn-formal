@@ -237,17 +237,43 @@ export const BRIEFS: Brief[] = [
   },
 ];
 
+/** Collect up to `max` distinct recent winning briefs (preserving newest-first order). */
+export function recentCooldownBriefs(releases: Array<{ brief?: string }>, max = 4): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const r of releases) {
+    if (!r.brief) continue;
+    const matched = BRIEFS.find((b) => b.key === r.brief || b.title === r.brief);
+    const canon = matched ? matched.key : r.brief;
+    if (seen.has(canon)) continue;
+    seen.add(canon);
+    out.push(r.brief);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 /** Day offset so the same slot does not get the same brief every run (slot 1 won three ties in a row as "broadsheet"). */
-export function briefOffset(runId: string): number {
+export function briefOffset(runId: string, mod = BRIEFS.length): number {
   const m = runId.match(/^(\d{4})(\d{2})(\d{2})/);
   if (!m) return 0;
   const days = Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000);
-  return ((days % BRIEFS.length) + BRIEFS.length) % BRIEFS.length;
+  return ((days % mod) + mod) % mod;
 }
 
-export function briefFor(n: number, runId = ""): Brief {
-  const i = (((n + briefOffset(runId)) % BRIEFS.length) + BRIEFS.length) % BRIEFS.length;
-  return BRIEFS[i]!;
+export function briefFor(n: number, runId = "", cooldownBriefs: string[] = []): Brief {
+  const cooldownKeys = new Set<string>();
+  for (const raw of cooldownBriefs) {
+    const matched = BRIEFS.find((b) => b.key === raw || b.title === raw);
+    if (matched && !cooldownKeys.has(matched.key)) {
+      cooldownKeys.add(matched.key);
+      if (cooldownKeys.size >= 4) break;
+    }
+  }
+  const pool = BRIEFS.filter((b) => !cooldownKeys.has(b.key));
+  const active = pool.length > 0 ? pool : BRIEFS;
+  const i = (((n + briefOffset(runId, active.length)) % active.length) + active.length) % active.length;
+  return active[i]!;
 }
 
 const LIB_DIR = "HnFormal";
@@ -325,17 +351,23 @@ Both files are written verbatim. Output the whole file every time, never a diff 
 ## Hard requirements for style.css (tier 2, checked in a browser)
 
 - No \`content:\` with text (empty \`content: ""\` is allowed). No \`url(\` except under \`/hn-formal/fonts/\` (self-hosted fonts only; none exist yet, so in practice no \`url(\` at all). No \`@import\`. No external origins of any kind.
+- Curated cross-platform font stacks (no external font loads):
+  - Editorial / Serif / Broadside: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
+  - Swiss / Grotesque / Modernist: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
+  - Terminal / Spreadsheet / Catalog / BBS Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
+  - High-contrast / Large-type / Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
 - Every text node must have contrast >= 4.5:1 against its effective background (3:1 for text >= 24px, or bold >= 18.66px). Avoid text over gradients or images: the checker cannot compute contrast there and fails it.
 - At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words, URLs and code must wrap or be clipped with overflow-wrap / overflow-x on the element.
+- Tier-2 \`layout\` visibility & order check (at both 1280px and 375px): every \`[data-hn-story]\`, \`[data-hn="title"]\`, \`[data-hn="about"]\`, and \`[data-hn-comment]\` must remain visible (\`display !== none\`, \`visibility !== hidden\`, effective \`opacity > 0.1\`, bounding box \`>= 2x2px\`). On \`index.html\`, stories in DOM order must flow in monotonic top-to-bottom (and left-to-right within a row) visual reading order with <= 25% bounding-box overlap; never use CSS \`order\`, \`flex-direction: *-reverse\`, \`column-count\`, or overlapping \`position: absolute\` story boxes.
 - vnu (the W3C validator) must report zero errors; axe-core must report zero serious/critical violations.
 - Links inside running text (comment bodies and story text under \`[data-hn="text"]\`, and any \`a\` inside a \`p\`) must be distinguishable without color: keep \`text-decoration: underline\` on them. axe rule link-in-text-block fails otherwise; removing those underlines cost several candidates a repair round.
 - No JavaScript at all. The site ships with CSP script-src 'none'.
 
 ## What is fixed and what is free
 
-Fixed: the data (30 items in API order, title/url/domain/points/author/age/comments link, the "More" link, the full comment tree with nesting preserved), the link targets, the landmark/heading/link-name structure required by Spec.lean, and the nav/footer strings allowlisted there. Every text node must be a substring of the API data or one of those allowlisted strings; you cannot add copy, labels, icons via text, or emoji.
+Fixed: the data (30 items in API order, title/url/domain/points/author/age/comments link, the "More" link, the full comment tree with nesting preserved), the link targets, the landmark/heading/link-name structure required by Spec.lean, and the nav/footer strings allowlisted there. Every text node must be a substring of the API data or one of those allowlisted strings; you cannot add copy, labels, icons via text, or emoji. \`Spec.fixedText\` includes explicit ranks \`"1"\`..\`"30"\`, \`"01"\`..\`"30"\`, \`"#1"\`..\`"#30"\` plus \`"collapse"\`, \`"expand"\`, \`"toggle"\`, and \`"replies"\` (when rendering explicit ranks from list indices, guard \`if r <= 30\` so the theorem holds for any list length).
 
-Free: everything else. Layout, typography, color, spacing, ordering of metadata within an item, whether it looks like a list at all. Interactive affordances (vote, reply, login, collapse) are plain links to news.ycombinator.com. Be bold in the design brief's direction, but accessibility and the proof come first.
+Free: everything else. Layout, typography, color, spacing, ordering of metadata within an item, whether it looks like a list at all. Interactive affordances (vote, reply, login, collapse) are plain links to news.ycombinator.com, or zero-JS \`<details open><summary>...</summary>...</details>\` collapsible comment threads. Be bold in the design brief's direction, but accessibility and the proof come first.
 
 ## How the spec is stated (read Spec.lean; this is the summary)
 
@@ -343,18 +375,24 @@ Free: everything else. Layout, typography, color, spacing, ordering of metadata 
 - The title field is an \`a\` with href \`titleHref s\` and text exactly \`displayTitle s\`; the by field is an \`a\` with href \`userHref u\` and text \`displayUser u\`; score/descendants/age/domain fields have text \`toString n\`, \`ageString now t\`, \`domainOf u\` respectively; the comments field is an \`a\` to \`itemHref s.id\` (absent for jobs, see \`commentsExpected\`); the text field's children are exactly \`Sanitize.body txt\` (story) or \`commentBody c\` (comment).
 - Content gate: every text node, after trimming, must be whitespace, a string in \`Spec.fixedText\`, or a value in \`Spec.derivedText\` for an item on the page. NEVER concatenate strings in a text node: write \`[.text (displayTitle s), .text " | ", .text "HN, formally"]\` as adjacent text nodes (same bytes, each node checkable).
 - About sentence: every page carries an element with \`data-hn="about"\` whose only text node is exactly \`Spec.aboutText\` (placement and styling are free; keep it as one text node).
+- Spec v4 HTML5 structural rules (\`Spec.nodeOk\`):
+  - Void tags (\`br\`, \`meta\`, \`link\`, \`hr\`, \`img\`, \`input\`, \`wbr\`) must have empty children \`[]\`.
+  - \`<p>\` must have NO block-level direct children (\`div\`, \`p\`, \`section\`, \`article\`, \`aside\`, \`header\`, \`footer\`, \`main\`, \`nav\`, \`ol\`, \`ul\`, \`li\`, \`table\`, \`thead\`, \`tbody\`, \`tr\`, \`th\`, \`td\`, \`blockquote\`, \`pre\`, \`dl\`, \`dt\`, \`dd\`, \`hr\`, \`details\`, \`summary\`, \`h1\`..\`h6\`).
+  - \`<a>\` must have NO direct \`<a>\` or \`<details>\` child.
+  - \`<details>\` MUST carry \`("open", "")\` (so zero data is hidden on initial render) and its FIRST child MUST be \`<summary>\`. Never put \`<a>\` inside \`<summary>\` (axe \`nested-interactive\` fails); place the author \`<a>\` outside \`<summary>\` and put allowlisted non-interactive labels (\`"toggle"\`, \`"collapse"\`, \`"replies"\`, or age/deleted spans) in \`<summary>\`.
 - Links: every \`a\` href must be in \`Spec.fixedHrefs\` or \`Spec.itemHrefs i\` for an item on the page; every \`a\` must have non-blank text (or aria-label). Only tags in \`Spec.allowedTags\`; attribute names per \`attrNameOk\` (no \`style\`, no \`on*\`); the one stylesheet link; the CSP meta with \`cspContent\`; the description, \`og:image\` and \`twitter:card\` metas exactly as \`isDescriptionMeta\`/\`isPreviewMeta\`/\`isCardMeta\` require (copy the worked example's \`pageHead\` verbatim; it satisfies all of them); \`html[lang=en]\`; a \`main\`; a non-empty \`title\`.
 
 ## The worked example is the proof pattern, not the design
 
 The Render.lean below is a deliberately plain human-written renderer. It shows how a renderer is proved; it is not what the live site looks like and not what you should produce. The brief decides the DOM: it names a required structural move (a table, cards, a definition list, headings, a timeline, no list at all) and the orchestrator verifies that move in the rendered HTML. Build the tree the brief asks for and re-prove it with the recipe below. The proof for a different tree is the same work: the same block lemmas, the same case splits, one \`hn_auto\` per block; only the constructors between the markers change.
 
-How a release is chosen: among candidates that pass the kernel and the browser suite, a judge scores adherence to the brief (40%), novelty against the current live site (30%) and craft (30%). A restyle of the plain list shape scores near zero on the first two. Be bold in the brief's direction; keep the markers and field attributes the spec requires; everything else about the tree is yours. The orchestrator checks this: after a candidate passes both tiers it renders the current site and the candidate on the same data and compares the \`main\` element's HTML with class attributes removed (header, nav and footer do not count). If they are identical, the first rounds are sent back with a "structure" failure (the restyle is kept as a fallback), and a changed DOM wins ties in the final ranking.
+How a release is chosen: among candidates that pass the kernel and the browser suite, a judge scores adherence to the brief (40%), novelty against the current live site (30%) and craft (30%), and the top finalists face a pairwise vision playoff. A restyle of the plain list shape scores near zero on the first two. Be bold in the brief's direction; keep the markers and field attributes the spec requires; everything else about the tree is yours. The orchestrator checks this: after a candidate passes both tiers it renders the current site and the candidate on the same data and compares the \`main\` element's HTML with class attributes removed (header, nav and footer do not count). If they are identical, the first rounds are sent back with a "structure" failure (the restyle is kept as a fallback), and a changed DOM wins ties in the final ranking.
 
 ## Proof recipe (this is how the worked example does it; copy the shape of the proof, not the design)
 
 - Start Render.lean with \`set_option maxHeartbeats 2000000\` and \`set_option maxRecDepth 4096\` (the proofs are big case splits; these lines are required).
-- All-nodes properties (allowed tags, link targets, anchor names, text gate) are proved per block with the library tactic \`hn_auto\` after \`unfold\`-ing the block and doing \`cases h : s.field\` on every optional field it uses (score, author, time, descendants, url, text) and \`rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]\` where the block branches on jobs. \`hn_auto\` needs a hypothesis \`hi : s ∈ p.items\` in context. Blocks are assembled with \`have\` + \`hn_auto\` (it closes sub-goals by \`assumption\`), lists of stories with \`all_nodesList_map\`, and the page-level facts come from \`all_commonP\`.
+- All-nodes properties (allowed tags, link targets, anchor names, text gate, Spec v4 HTML5 rules) are proved per block with the library tactic \`hn_auto\` after \`unfold\`-ing the block and doing \`cases h : s.field\` on every optional field it uses (score, author, time, descendants, url, text) and \`rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]\` where the block branches on jobs. \`hn_auto\` needs a hypothesis \`hi : s ∈ p.items\` in context. Blocks are assembled with \`have\` + \`hn_auto\` (it closes sub-goals by \`assumption\`), lists of stories with \`all_nodesList_map\`, and the page-level facts come from \`all_commonP\`.
+- Multi-tier story layouts (such as \`editorial magazine\` with lead + secondary + wire sections): slice \`f.stories\` with \`f.stories.take 1\`, \`(f.stories.drop 1).take 4\`, \`f.stories.drop 5\` and discharge \`front_ok\` with \`Lemmas\`'s \`storiesOk_take_drop\` / \`storiesOk_take_drop3\`, \`storyMarkers_take_drop\` / \`storyMarkers_take_drop3\`, \`all_nodesList_take\`, \`all_nodesList_drop\`, \`mem_of_mem_take\`, \`mem_of_mem_drop\`.
 - Fidelity (\`StoryOk\`, \`CommentOk\`) is proved by \`unfold\` + the same case splits + \`simp [findOwn, ownNodes, ownNodesList, isMarker, hasAttr, List.lookup, textContent, texts, textsList, concat, titleHref, byExpected, *]\`. Keep each marker's own fields outside nested markers; \`findOwn\` does not look inside nested markers.
 - Comments: define \`wrap now c kids : Dom\` and the mutual pair \`renderComment\`/\`renderComments\` exactly as the example, then use \`CTree.nodes_all_of_wrap\`, \`CTree.treesOk_of_wrap\`, \`storyMarkersList_eq_nil\` with \`WrapShape\`; those lemmas do the induction. Sanitized bodies have lemmas \`body_commonP\`, \`sbody_findOwn\`, \`sbody_commentTree\`, \`sbody_storyMarkers\`; never unfold \`Sanitize.body\`.
 - Literal goals close with \`hn_decide\` (kernel \`decide\`; refuses goals with free variables), never \`native_decide\`.
@@ -469,3 +507,14 @@ Return three integer sub-scores, 0-100 each:
 - craft: readability, hierarchy (titles, then metadata, then comments; nesting depth visible), scannability of 30 stories, coherent palette and spacing, and whether it holds up at 375px. Penalize overflow, walls of undifferentiated text, huge empty areas, broken alignment, metadata louder than titles.
 
 A safe generic news-list look is not a virtue here: reward bold, specific choices that still read. Be calibrated within each sub-score (50 competent, 70 good, 85+ rare). Give two to five sentences of concrete notes, including what the brief asked for that is missing.`;
+
+export const PAIRWISE_RUBRIC = `You judge the pairwise finals of "HN, formally", choosing which of two passing candidate redesigns (Finalist A or Finalist B) should ship as today's release. Both finalists already passed Lean 4 formal verification and all Tier-2 browser checks (vnu, axe, contrast, 375px reflow, CSP, and layout).
+
+You receive: an optional screenshot of the CURRENT LIVE SITE (novelty reference only; do not pick it), the brief and three screenshots for Finalist A (index 1280px, index 375px, item 1280px), and the brief and three screenshots for Finalist B.
+
+Choose "A" or "B" weighing:
+1. Brief adherence: which finalist realizes its own design brief and structural grammar more authentically rather than looking generic.
+2. Visual novelty against the current live site: prefer the finalist that gives readers a genuinely fresh front-page shape and typographic/spatial voice.
+3. Craft and scannability: clear hierarchy (titles lead, metadata supports, comments nest legibly), cohesive color/typography, and clean 375px mobile presentation without cramped truncation or dead empty space.
+
+Return { winner: "A" | "B", reason: string } with 2-4 crisp comparative sentences.`;

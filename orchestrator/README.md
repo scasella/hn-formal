@@ -33,7 +33,7 @@ TTL is one request). Comments older than 24h use a longer TTL. Concurrency 16,
 retries with backoff on 429/5xx/network errors. Output is exactly the CONTRACT
 data JSON (`fetchedAt`, `top`, `items`), items passed through unchanged.
 
-### `candidate --n <i> --run <runId> [--data data/latest.json] [--rounds 10] [--out runs/<runId>/cand-<i>.json] [--candidates 16]`
+### `candidate --n <i> --run <runId> [--data data/latest.json] [--rounds 6] [--out runs/<runId>/cand-<i>.json] [--candidates 16]`
 
 One candidate's generate + repair loop, CONTRACT "Candidate protocol":
 
@@ -58,7 +58,7 @@ check on thinking blocks. The stable prefix (instructions + `HnFormal/*.lean`
 + the current `Render.lean` and `style.css` as the worked example) is one
 `cache_control` system block, byte-identical for every candidate and round of
 a run; the per-candidate design brief is a second, uncached system block.
-Briefs: `briefs[n % 24]` in `src/prompts.ts`.
+Briefs: `BRIEFS` (20 briefs) in `src/prompts.ts`, with `briefFor(n, runId, cooldownBriefs)` rotating by day and excluding up to 4 distinct recent winners from `releases/index.json`.
 
 Writes `runs/<runId>/cand-<i>.json` (CONTRACT `perCandidate` fields plus
 `roundLog`, `tier1Detail`, `tier2Report`, `renderLean`, `styleCss`,
@@ -88,8 +88,13 @@ links such as `/hn-formal/style.css` resolve, and every page is opened at
   no foreign-origin resources (`<link>`, `<img>`, media), no foreign `url()`
   or `url()` outside `/fonts/` or `@import` in any stylesheet. Inline `style`
   attributes and `<style>` elements are logged as warnings only.
+- layout: at both 1280px and 375px, every `[data-hn-story]`, `[data-hn="title"]`,
+  `[data-hn="about"]`, and `[data-hn-comment]` must be visible (`display !== none`,
+  `visibility !== hidden`, effective `opacity > 0.1`, bounding box `>= 2x2px`);
+  on `index.html`, stories in DOM order must flow monotonically top-to-bottom
+  (and left-to-right within a row) with <= 25% bounding-box overlap.
 
-Output: `{ ok, tier2: {vnu, axe, contrastMin, reflowWidth, csp}, failures: [{check, page, message}], pages }`.
+Output: `{ ok, tier2: {vnu, axe, contrastMin, reflowWidth, csp, layout}, failures: [{check, page, message}], pages }`.
 Exit 0 when ok, 1 otherwise.
 
 ### `judge --site out/ --out judge.json [--shots <dir>]`
@@ -100,10 +105,13 @@ Screenshots index.html at 1280 and 375 and the first item page at 1280 (viewport
 
 Reads `cand-*.json`, writes the CONTRACT run record `runs/<runId>.json`,
 updates `runs/index.json` (array of run summaries, newest first), records the
-run's spend in the month ledger, picks the tier1+tier2 passer with the
-highest judge score (null scores last, ties to the lowest `n`), and calls
-release for it. `stopReason`: `released`, else `cap-hit` if any candidate hit
-a cap, else `killed`, else `no-passer`.
+run's spend (including pairwise finals spend) in the month ledger, picks the
+winning tier1+tier2 passer (running a single-elimination `judgePairwise` finals
+bracket among up to the top 4 scalar-ranked passers using `Budget.forFinals()`
+when >= 2 passers have screenshots on disk and `JUDGE_FINALS !== "0"`,
+otherwise taking the highest scalar score with null last and ties to lowest `n`),
+and calls release for it. `stopReason`: `released`, else `cap-hit` if any
+candidate hit a cap, else `killed`, else `no-passer`.
 
 ### `release --from runs/<runId>/cand-<i>.json`
 
@@ -113,13 +121,13 @@ Creates `releases/<YYYYMMDD-HHMMSS>-<shortsha>/` with `Render.lean`,
 `HnFormal/Render.lean` and `site/style.css`. Prints the paths. Does not
 commit. `repairRounds` is rounds minus one; `diffStat` is `git diff --numstat`
 of both files against what was in place; `previousRelease` is the previous
-head of `releases/index.json`; `specVersion` from `SPEC_VERSION` (default 1).
+head of `releases/index.json`; `specVersion` from `HnFormal/Spec.lean` (or `SPEC_VERSION`).
 
 ### `rollback <releaseId>`
 
 Copies that release's two files into place and prints the paths. No commit.
 
-### `redesign [--run <runId>] [--candidates 16] [--rounds 10] [--parallel 1] [--data data/latest.json]`
+### `redesign [--run <runId>] [--candidates 16] [--rounds 6] [--parallel 1] [--data data/latest.json]`
 
 Local all-in-one: fetches if the data file is missing, runs the candidates
 in-process (sequentially or `--parallel N`), then `aggregate`.
@@ -132,12 +140,16 @@ Prints month-to-date spend from `runs/spend-YYYY-MM.json`.
 
 - `KILL_SWITCH` at the repo root: every command exits 0 with `paused`;
   a running candidate checks it between rounds and stops with `killed`.
-- Spend caps: `RUN_CAP_USD` (25), `MONTH_CAP_USD` (400), `MAX_CALLS` (200).
-  In CI the 16 candidates are separate jobs with no shared state, so each
-  candidate enforces its share: `CANDIDATE_CAP_USD` (default
-  `RUN_CAP_USD / --candidates`) and `MAX_CALLS_PER_CANDIDATE` (default
-  `ceil(MAX_CALLS / --candidates)`). The month cap is checked against the
-  committed ledger at start and against ledger + own spend before every call.
+- Spend caps: `RUN_CAP_USD` (3), `MONTH_CAP_USD` (90), `MAX_CALLS` (128).
+  `FINALS_CAP_USD` (default `min(0.20, 0.08 * RUN_CAP_USD)`) is reserved for
+  pairwise finals judging (`Budget.forFinals()`). In CI the 16 candidates are
+  separate jobs with no shared state, so each candidate enforces its share:
+  `CANDIDATE_CAP_USD` (default `(RUN_CAP_USD - FINALS_CAP_USD) / --candidates`,
+  i.e. `$0.175` at 16 candidates) and `MAX_CALLS_PER_CANDIDATE` (default
+  `ceil(MAX_CALLS / --candidates)`). `Budget.beforeCall(reserveUsd)` and
+  dynamic `max_tokens` clamping prevent in-flight calls from overshooting the
+  cap. The month cap is checked against the committed ledger at start and
+  against ledger + own spend before every call.
 - Cost is computed from `usage` on every response at Claude Haiku 5.5 list
   prices: $0.10/$0.50 per MTok in/out for prompts <= 100K tokens, $0.50/$2.50
   above; cache reads 0.1x input, 5-minute cache writes 1.25x, 1-hour writes
@@ -179,8 +191,11 @@ Prints month-to-date spend from `runs/spend-YYYY-MM.json`.
 | `CACHE_TTL` | `1h` | `5m` or `1h` cache_control TTL on the prefix |
 | `PREFIX_MAX_TOKENS`, `PREFIX_WARN_TOKENS` | `90000`, `60000` | prefix size guard |
 | `ALLOW_OVER_100K` | – | `1` sends rounds estimated above the price cliff |
-| `RUN_CAP_USD`, `MONTH_CAP_USD`, `MAX_CALLS` | `25`, `400`, `200` | caps |
-| `CANDIDATE_CAP_USD`, `MAX_CALLS_PER_CANDIDATE` | run cap / candidates | per-candidate share |
+| `RUN_CAP_USD`, `MONTH_CAP_USD`, `MAX_CALLS` | `3`, `90`, `128` | caps |
+| `FINALS_CAP_USD`, `FINALS_MAX_CALLS` | `min(0.20, 0.08*RUN_CAP_USD)`, `min(8, remaining)` | pairwise finals budget |
+| `GENERATE_RESERVE_USD`, `JUDGE_RESERVE_USD` | `0.025`, `0.005` | pre-call in-flight reserves |
+| `JUDGE_FINALS` | enabled | `0` disables pairwise finals bracket in `aggregate` |
+| `CANDIDATE_CAP_USD`, `MAX_CALLS_PER_CANDIDATE` | `(RUN_CAP_USD - FINALS_CAP_USD) / candidates`, `ceil(MAX_CALLS / candidates)` | per-candidate share |
 | `CANDIDATES` | `16` | default `--candidates` (also for `judge`) |
 | `REPO_ROOT` | parent of `orchestrator/` | where `KILL_SWITCH`, `runs/`, `releases/`, `HnFormal/`, `site/` live |
 | `ORCH_CACHE_DIR` | `orchestrator/.cache` | item cache and vnu.jar |
@@ -211,7 +226,7 @@ src/guardrails.ts  kill switch, caps, Budget, spend ledger, redaction
 src/hn.ts          Firebase client with disk cache and BFS
 src/fetch.ts       fetch command + data shape validation
 src/candidate.ts   candidate loop, tier-1 pipeline, built-in css lint
-src/tier2.ts       vnu / axe / contrast / reflow / csp
+src/tier2.ts       vnu / axe / contrast / reflow / csp / layout
 src/browser/*.js   scripts evaluated inside the page (plain JS on purpose)
 src/judge.ts       screenshots + vision judge
 src/aggregate.ts   run record, winner selection

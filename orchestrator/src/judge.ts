@@ -1,10 +1,11 @@
 import path from "node:path";
 import { chromium, type Browser } from "playwright";
 import fs from "node:fs";
-import type { JudgeDetail, JudgeResult, Screenshots } from "./types.js";
-import { judgeScreens, type JudgeImage } from "./anthropic.js";
+import type { CandidateRecord, JudgeDetail, JudgeResult, Screenshots } from "./types.js";
+import { judgePairwise, judgeScreens, type JudgeImage } from "./anthropic.js";
 import { Budget } from "./guardrails.js";
-import { JUDGE_RUBRIC, type Brief } from "./prompts.js";
+import { fromRepo } from "./paths.js";
+import { JUDGE_RUBRIC, PAIRWISE_RUBRIC, type Brief } from "./prompts.js";
 import { serveStatic } from "./server.js";
 import { listHtml } from "./tier2.js";
 import { ensureDir, envInt, log, writeJsonAtomic } from "./util.js";
@@ -86,6 +87,50 @@ export async function judgeSite(shots: Screenshots, budget: Budget, ctx: JudgeCo
     log(`judge error (non-blocking): ${msg}`);
     return { score: null, notes: `judge failed: ${msg}`, costUsd: 0, calls: 0, screenshots: shots };
   }
+}
+
+export async function compareFinalists(
+  a: CandidateRecord,
+  b: CandidateRecord,
+  budget: Budget,
+  ctx: { currentSitePng?: string } = {},
+): Promise<{ winner: CandidateRecord; choice: "A" | "B"; reason: string; costUsd: number; calls: number }> {
+  const resolveShot = (p: string) => (path.isAbsolute(p) ? p : fromRepo(p));
+  const images: JudgeImage[] = [];
+  if (ctx.currentSitePng && fs.existsSync(ctx.currentSitePng)) {
+    images.push({ label: "THE CURRENT LIVE SITE, front page at 1280px (novelty reference only; do not pick)", pngPath: ctx.currentSitePng });
+  }
+  const sa = a.screenshots!;
+  const sb = b.screenshots!;
+  images.push(
+    { label: `FINALIST A (cand-${a.n}, brief "${a.brief}"): index.html at 1280px`, pngPath: resolveShot(sa.index1280) },
+    { label: `FINALIST A (cand-${a.n}, brief "${a.brief}"): index.html at 375px`, pngPath: resolveShot(sa.index375) },
+    { label: `FINALIST A (cand-${a.n}, brief "${a.brief}"): item page at 1280px`, pngPath: resolveShot(sa.item1280) },
+    { label: `FINALIST B (cand-${b.n}, brief "${b.brief}"): index.html at 1280px`, pngPath: resolveShot(sb.index1280) },
+    { label: `FINALIST B (cand-${b.n}, brief "${b.brief}"): index.html at 375px`, pngPath: resolveShot(sb.index375) },
+    { label: `FINALIST B (cand-${b.n}, brief "${b.brief}"): item page at 1280px`, pngPath: resolveShot(sb.item1280) },
+  );
+  const desc = (label: string, c: CandidateRecord) =>
+    `${label}: candidate #${c.n}, brief "${c.brief}"${c.briefText ? ` (${c.briefText})` : ""}, scalar judge ${c.judge ?? "n/a"}/100`;
+  const preface = `${desc("Finalist A", a)}\n${desc("Finalist B", b)}`;
+  const r = await judgePairwise(PAIRWISE_RUBRIC, images, budget, preface);
+  if (!r.ok || !r.parsed) {
+    return {
+      winner: a,
+      choice: "A",
+      reason: `pairwise fallback to scalar seed: ${r.error ?? r.stopReason}`,
+      costUsd: r.cost.usd,
+      calls: r.cost.usd > 0 || r.stopReason ? 1 : 0,
+    };
+  }
+  const choice = r.parsed.winner;
+  return {
+    winner: choice === "B" ? b : a,
+    choice,
+    reason: r.parsed.reason,
+    costUsd: r.cost.usd,
+    calls: 1,
+  };
 }
 
 export async function cmdJudge(args: { site: string; out: string; shots?: string; runId?: string }): Promise<JudgeResult> {

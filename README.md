@@ -35,7 +35,7 @@ trusted base; [CONTRACT.md](CONTRACT.md) for how the pieces fit.
 
 ## Status
 
-- `HnFormal/Spec.lean` is the spec (version 2). `HnFormal/Render.lean` is
+- `HnFormal/Spec.lean` is the spec (version 4). `HnFormal/Render.lean` is
   whatever the loop last released, with its proof `render_ok`, which depends
   only on `propext`, `Classical.choice`, `Quot.sound`.
 - The front page and all 30 threads render from live API data every 15

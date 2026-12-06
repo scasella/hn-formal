@@ -218,7 +218,7 @@ test("roundMessages: a structure failure asks for a new tree, not a fix", () => 
 
 test("specVersion comes from Spec.lean", async () => {
   const { specVersion } = await import("../src/release.js");
-  assert.ok((await specVersion()) >= 2);
+  assert.equal(await specVersion(), 4);
 });
 
 test("README generation section: current screenshot, previous thumbnails, no judge notes", async () => {
@@ -441,4 +441,223 @@ test("commentTtl: comments under a day refresh often, 1-7 days every few hours, 
   assert.equal(commentTtl({ id: 1, type: "comment", time: now - 8 * 86_400 }, now, opts), 86_400);
   assert.equal(commentTtl({ id: 1, type: "story", time: now - 8 * 86_400 }, now, opts), 900);
   assert.equal(commentTtl({ id: 1, type: "comment" }, now, opts), 900);
+});
+
+test("budget: strict <= $3.00/day across 16 parallel candidates + finals, float caps, and reserveUsd", async () => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const { Budget, CapHit, caps, recordRunSpend } = await import("../src/guardrails.js");
+  const { envNum, envInt } = await import("../src/util.js");
+  const prevRepo = process.env.REPO_ROOT;
+  const prevEnv = {
+    RUN_CAP_USD: process.env.RUN_CAP_USD,
+    MONTH_CAP_USD: process.env.MONTH_CAP_USD,
+    MAX_CALLS: process.env.MAX_CALLS,
+    CANDIDATE_CAP_USD: process.env.CANDIDATE_CAP_USD,
+    FINALS_CAP_USD: process.env.FINALS_CAP_USD,
+    FLOAT_TEST: process.env.FLOAT_TEST,
+  };
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "hn-budget-"));
+  process.env.REPO_ROOT = tmp;
+  delete process.env.RUN_CAP_USD;
+  delete process.env.MONTH_CAP_USD;
+  delete process.env.MAX_CALLS;
+  delete process.env.CANDIDATE_CAP_USD;
+  delete process.env.FINALS_CAP_USD;
+  try {
+    const c = caps();
+    assert.equal(c.runCapUsd, 3);
+    assert.equal(c.monthCapUsd, 90);
+    assert.equal(c.maxCalls, 128);
+    assert.equal(c.finalsCapUsd, 0.20);
+
+    process.env.FLOAT_TEST = "2.75";
+    assert.equal(envNum("FLOAT_TEST", 1), 2.75);
+    assert.equal(envInt("FLOAT_TEST", 1), 2.75);
+
+    // Reserve blocks an in-flight call at $0.17 when candidate cap is $0.175.
+    const bSingle = await Budget.forCandidate(16, "cand-0");
+    assert.ok(Math.abs(bSingle.limits.capUsd - 0.175) < 1e-9);
+    assert.equal(bSingle.limits.maxCalls, 8);
+    bSingle.record(0.17);
+    assert.throws(() => bSingle.beforeCall(0.025), CapHit);
+
+    // Simulate 16 parallel candidates each trying to spend as much as allowed with $0.025 reserve.
+    const budgets = await Promise.all(
+      Array.from({ length: 16 }, (_, n) => Budget.forCandidate(16, `cand-${n}`)),
+    );
+    for (const b of budgets) {
+      while (true) {
+        try {
+          b.beforeCall(0.025);
+          b.record(0.025);
+        } catch (e) {
+          assert.ok(e instanceof CapHit);
+          break;
+        }
+      }
+      assert.ok(b.costUsd <= 0.175 + 1e-9, `candidate overspent: ${b.costUsd}`);
+    }
+    const totalCandUsd = budgets.reduce((s, b) => s + b.costUsd, 0);
+    const totalCandCalls = budgets.reduce((s, b) => s + b.calls, 0);
+    assert.ok(totalCandUsd <= 2.80 + 1e-9);
+
+    await recordRunSpend(
+      "R-3USD",
+      budgets.map((b, n) => ({ n, costUsd: b.costUsd, calls: b.calls })),
+    );
+    const fBudget = await Budget.forFinals({ runSpentUsd: totalCandUsd, runCalls: totalCandCalls });
+    assert.ok(fBudget.limits.capUsd <= 0.20 + 1e-9);
+    while (true) {
+      try {
+        fBudget.beforeCall(0.005);
+        fBudget.record(0.005);
+      } catch (e) {
+        assert.ok(e instanceof CapHit);
+        break;
+      }
+    }
+    const grandTotal = totalCandUsd + fBudget.costUsd;
+    assert.ok(grandTotal <= 3.0 + 1e-9, `16 candidates + finals exceeded $3.00: ${grandTotal}`);
+  } finally {
+    if (prevRepo === undefined) delete process.env.REPO_ROOT;
+    else process.env.REPO_ROOT = prevRepo;
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await fs.rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("briefs: cooldown excludes up to 4 recent winners and rotates remaining 16 1-to-1", async () => {
+  const { recentCooldownBriefs } = await import("../src/prompts.js");
+  const releases = [
+    { brief: "cards on a grid" },
+    { brief: "compact dashboard" },
+    { brief: "cards on a grid" }, // duplicate should not consume a cooldown slot
+    { brief: "editorial magazine" },
+    { brief: "warm paper" },
+    { brief: "swiss grid" }, // 5th distinct should not be in top-4 cooldown
+  ];
+  const cooldown = recentCooldownBriefs(releases, 4);
+  assert.deepEqual(cooldown, ["cards on a grid", "compact dashboard", "editorial magazine", "warm paper"]);
+
+  const assigned = Array.from({ length: 16 }, (_, n) => briefFor(n, "20261207-031700", cooldown));
+  const keys = new Set(assigned.map((b) => b.key));
+  assert.equal(keys.size, 16, "all 16 candidates get distinct briefs");
+  for (const excluded of ["cards", "dashboard", "magazine", "paper"]) {
+    assert.ok(!keys.has(excluded), `cooldown brief ${excluded} must be excluded`);
+  }
+  assert.ok(keys.has("swiss"), "5th distinct brief remains active");
+});
+
+test("tier2 firstFailingCheck recognizes layout check", async () => {
+  const { firstFailingCheck } = await import("../src/tier2.js");
+  const r = {
+    ok: false,
+    tier2: { vnu: 0, axe: 0, contrastMin: 7, reflowWidth: 375, csp: "ok" as const, layout: "fail" as const },
+    failures: [{ check: "layout" as const, page: "index.html", message: "story reading order violated" }],
+    pages: ["index.html"],
+    checkedAt: 1,
+  };
+  assert.equal(firstFailingCheck(r), "layout");
+});
+
+test("aggregate: pairwise finals bracket runs with mock screenshots and records finals spend", async () => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const { cmdAggregate } = await import("../src/aggregate.js");
+  const { readLedger } = await import("../src/guardrails.js");
+  const { monthKey } = await import("../src/util.js");
+
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "hn-finals-"));
+  const prevRepo = process.env.REPO_ROOT;
+  const prevMock = process.env.ANTHROPIC_MOCK;
+  const prevPairwise = process.env.ANTHROPIC_MOCK_PAIRWISE;
+  const prevFinals = process.env.JUDGE_FINALS;
+  process.env.REPO_ROOT = tmp;
+  process.env.ANTHROPIC_MOCK = "1";
+  delete process.env.JUDGE_FINALS;
+
+  try {
+    const runId = "20261207-000001";
+    const runDir = path.join(tmp, "runs", runId);
+    await fs.mkdir(runDir, { recursive: true });
+    // Minimal valid Spec.lean for releaseFromCandidate -> specVersion()
+    await fs.mkdir(path.join(tmp, "HnFormal"), { recursive: true });
+    await fs.writeFile(path.join(tmp, "HnFormal", "Spec.lean"), "def version : Nat := 4\n");
+
+    const mkCand = async (n: number, score: number) => {
+      const cdir = path.join(runDir, `cand-${n}`);
+      await fs.mkdir(cdir, { recursive: true });
+      const shots = {
+        index1280: path.join("runs", runId, `cand-${n}`, "index-1280.png"),
+        index375: path.join("runs", runId, `cand-${n}`, "index-375.png"),
+        item1280: path.join("runs", runId, `cand-${n}`, "item-1280.png"),
+      };
+      for (const p of Object.values(shots)) await fs.writeFile(path.join(tmp, p), "PNG");
+      const rec = cand(n, {
+        runId,
+        judge: score,
+        judgeDetail: { adherence: score, novelty: score, craft: score },
+        tier1Detail: { lakeBuild: "ok", axioms: ["propext", "Classical.choice", "Quot.sound"], selftest: "ok" },
+        tier2Report: {
+          ok: true,
+          tier2: { vnu: 0, axe: 0, contrastMin: 7, reflowWidth: 375, csp: "ok", layout: "ok" },
+          failures: [],
+          pages: ["index.html"],
+          checkedAt: 1,
+        },
+        screenshots: shots,
+        costUsd: 0.05,
+        calls: 2,
+      });
+      await fs.writeFile(path.join(runDir, `cand-${n}.json`), JSON.stringify(rec));
+    };
+    await mkCand(0, 90);
+    await mkCand(1, 85);
+    await mkCand(2, 80);
+    await mkCand(3, 75);
+
+    // Bracket: (0 vs 3), (1 vs 2), then final -> pick B every match => cand-2 wins!
+    const pairwisePath = path.join(tmp, "pairwise.json");
+    await fs.writeFile(pairwisePath, JSON.stringify({ winner: "B", reason: "Challenger B has cleaner hierarchy." }));
+    process.env.ANTHROPIC_MOCK_PAIRWISE = pairwisePath;
+
+    const runRec = await cmdAggregate({ run: runId, dir: runDir });
+    assert.ok(runRec.released, "should release bracket winner");
+    const releases = JSON.parse(await fs.readFile(path.join(tmp, "releases", "index.json"), "utf8")) as Array<{ candidate: number }>;
+    assert.equal(releases[0]!.candidate, 2);
+    // 4 candidates * 2 calls + 3 bracket matches = 11 calls
+    assert.equal(runRec.calls, 11);
+    assert.ok(runRec.costUsd > 0.20);
+
+    const ledger = await readLedger(monthKey());
+    assert.ok(ledger.runs[runId]?.finals);
+    assert.equal(ledger.runs[runId]!.finals!.calls, 3);
+    assert.equal(ledger.runs[runId]!.calls, 11);
+
+    // With JUDGE_FINALS=0, falls back to scalar winner (cand-0) and makes 0 finals calls.
+    const runId2 = "20261207-000002";
+    const runDir2 = path.join(tmp, "runs", runId2);
+    await fs.mkdir(runDir2, { recursive: true });
+    await fs.writeFile(path.join(runDir2, "cand-0.json"), JSON.stringify(cand(0, { runId: runId2, judge: 90, costUsd: 0.04, calls: 1 })));
+    await fs.writeFile(path.join(runDir2, "cand-1.json"), JSON.stringify(cand(1, { runId: runId2, judge: 80, costUsd: 0.04, calls: 1 })));
+    process.env.JUDGE_FINALS = "0";
+    const r2 = await cmdAggregate({ run: runId2, dir: runDir2, noRelease: true });
+    assert.equal(r2.calls, 2);
+  } finally {
+    if (prevRepo === undefined) delete process.env.REPO_ROOT;
+    else process.env.REPO_ROOT = prevRepo;
+    if (prevMock === undefined) delete process.env.ANTHROPIC_MOCK;
+    else process.env.ANTHROPIC_MOCK = prevMock;
+    if (prevPairwise === undefined) delete process.env.ANTHROPIC_MOCK_PAIRWISE;
+    else process.env.ANTHROPIC_MOCK_PAIRWISE = prevPairwise;
+    if (prevFinals === undefined) delete process.env.JUDGE_FINALS;
+    else process.env.JUDGE_FINALS = prevFinals;
+    await fs.rm(tmp, { recursive: true, force: true });
+  }
 });

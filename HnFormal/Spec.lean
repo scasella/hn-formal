@@ -1,6 +1,7 @@
+import HnFormal.Html
 import HnFormal.Sanitize
 /-!
-# The specification (version 3)
+# The specification (version 4)
 
 Human-authored. The loop may not edit this file. `Spec p d` is what
 `Render.render_ok` proves for every page `p`.
@@ -23,7 +24,7 @@ else about the DOM is free, subject to the structural rules below.
 namespace HnFormal
 namespace Spec
 
-def version : Nat := 3
+def version : Nat := 4
 
 def hnBase : String := "https://news.ycombinator.com/"
 
@@ -52,11 +53,13 @@ def specHref : String := sitePrefix ++ "/spec/Spec.lean"
 @[irreducible] def hnItemHref (id : Nat) : String := hnBase ++ "item?id=" ++ toString id
 
 /-- Story links are the API url, percent-encoded where the URL standard
-requires it (see `Sanitize.encodeHref`); text-only items link to their
-page. -/
+requires it (see `Sanitize.encodeHref`) and validated by `Sanitize.hrefOk`;
+text-only items and invalid-host URLs link to their item page. -/
 @[irreducible] def titleHref (s : Item) : String :=
   match s.url with
-  | some u => Sanitize.encodeHref u
+  | some u =>
+    let eu := Sanitize.encodeHref u
+    if Sanitize.hrefOk eu then eu else itemHref s.id
   | none => itemHref s.id
 
 @[irreducible] def plainTitle (s : Item) : String := Sanitize.plain (s.title.getD "")
@@ -89,14 +92,16 @@ def cspContent : String :=
   "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
 
 /-- Elements the renderer may emit. No script, style, img, svg, iframe,
-form, details, or anything that executes, loads, or hides content. -/
+form, or anything that executes or loads external resources. `details` and
+`summary` are allowed for zero-JS collapsible threads, provided `details`
+carries `open` so no data is hidden on initial render. -/
 def allowedTags : List String :=
   ["html", "head", "meta", "title", "link", "body", "header", "nav", "main",
    "footer", "section", "article", "aside", "div", "span", "p", "a", "ol",
    "ul", "li", "h1", "h2", "h3", "h4", "h5", "h6", "time", "small", "strong",
    "em", "b", "i", "code", "pre", "br", "hr", "table", "thead", "tbody", "tr",
    "th", "td", "blockquote", "abbr", "address", "dl", "dt", "dd", "sup",
-   "sub", "mark", "kbd", "cite", "q", "s", "u"]
+   "sub", "mark", "kbd", "cite", "q", "s", "u", "details", "summary"]
 
 /-- Text the renderer may emit that is not API data (compared after trim). -/
 def fixedText : List String :=
@@ -122,6 +127,13 @@ def fixedText : List String :=
    "Open", "open", "Visit", "visit", "Go", "go", "→", "←", "↗", "»", "«",
    "›", "‹", "…", "...", "~", "+", "=", "?", "!", "@", "&", "%", "$",
    "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "0", "00", "30",
+   "11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
+   "21", "22", "23", "24", "25", "26", "27", "28", "29",
+   "01", "02", "03", "04", "05", "06", "07", "08", "09",
+   "#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10",
+   "#11", "#12", "#13", "#14", "#15", "#16", "#17", "#18", "#19", "#20",
+   "#21", "#22", "#23", "#24", "#25", "#26", "#27", "#28", "#29", "#30",
+   "collapse", "expand", "toggle", "replies",
    "updated", "Updated", "fetched", "Fetched", "as of", "As of",
    "This page is static. Interactions open the original site.",
    "Interactions open the original site", "static", "Static"]
@@ -140,9 +152,42 @@ def attrNameOk (k : String) : Bool :=
 checked separately by `linkOk`). -/
 def attrOk (p : String × String) : Bool := attrNameOk p.1
 
+def blockTags : List String :=
+  ["div", "p", "section", "article", "aside", "header", "footer", "main", "nav",
+   "ol", "ul", "li", "table", "thead", "tbody", "tr", "th", "td", "blockquote",
+   "pre", "dl", "dt", "dd", "hr", "details", "summary",
+   "h1", "h2", "h3", "h4", "h5", "h6"]
+
+def isBlockTag : Dom → Bool
+  | .text _ => false
+  | .el t _ _ => blockTags.contains t
+
+def noNestedAnchor : Dom → Bool
+  | .text _ => false
+  | .el t _ _ => t == "a" || t == "details"
+
+def detailsOk (a : List (String × String)) (cs : List Dom) : Bool :=
+  (a.lookup "open").isSome &&
+  match cs with
+  | d :: _ => d.isEl "summary"
+  | [] => false
+
 def nodeOk : Dom → Bool
   | .text _ => true
-  | .el t a _ => allowedTags.contains t && a.all attrOk
+  | .el t a cs =>
+    allowedTags.contains t &&
+    a.all attrOk &&
+    (!Html.voidTags.contains t || cs.isEmpty) &&
+    (!(t == "p") || !(cs.any isBlockTag)) &&
+    (!(t == "a") || !(cs.any noNestedAnchor)) &&
+    (!(t == "details") || detailsOk a cs)
+
+theorem nodeOk_voidOk (d : Dom) (h : nodeOk d = true) : Html.voidOk d = true := by
+  cases d with
+  | text _ => rfl
+  | el t a cs =>
+    simp only [nodeOk, Bool.and_eq_true] at h
+    exact h.1.1.1.2
 
 def linkTagOk (l : Dom) : Bool :=
   l.attr "rel" == some "stylesheet" && l.attr "href" == some styleHref

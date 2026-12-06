@@ -7,7 +7,7 @@ import { MOCK, MODEL, countPrefixTokens, generateCandidate, generateEffort, step
 import { Budget, CapHit, killSwitchPresent, recordCandidateSpend, redact } from "./guardrails.js";
 import { judgeSite, takeScreenshots } from "./judge.js";
 import { EDITABLE_FILES, fromRepo, repoRoot } from "./paths.js";
-import { ALLOWED_AXIOMS, briefBlock, briefFor, buildSystemPrefix, roundMessages, type Brief, type RoundContext } from "./prompts.js";
+import { ALLOWED_AXIOMS, briefBlock, briefFor, buildSystemPrefix, recentCooldownBriefs, roundMessages, type Brief, type RoundContext } from "./prompts.js";
 import { readReleasesIndex } from "./release.js";
 import { firstFailingCheck, runTier2 } from "./tier2.js";
 import { copyDir, ensureDir, envInt, envStr, exists, log, nowSec, runShell, tail, writeFileAtomic, writeJsonAtomic } from "./util.js";
@@ -308,7 +308,8 @@ export async function cmdCandidate(args: CandidateArgs): Promise<CandidateRecord
   const outPath = path.isAbsolute(args.out) ? args.out : fromRepo(args.out);
   const artifactDir = path.join(path.dirname(outPath), `cand-${args.n}`);
   await ensureDir(artifactDir);
-  const brief = briefFor(args.n, args.run);
+  const releases = await readReleasesIndex();
+  const brief = briefFor(args.n, args.run, recentCooldownBriefs(releases));
   const rec: CandidateRecord = {
     runId: args.run,
     n: args.n,
@@ -349,7 +350,6 @@ export async function cmdCandidate(args: CandidateArgs): Promise<CandidateRecord
   log(`cand-${args.n}: brief="${brief.title}" (${brief.key}) library files=${found.join(",") || "(none)"}`);
   // The live site (the newest release) is the novelty reference for the model and the judge;
   // the recent releases' briefs are the do-not-repeat list.
-  const releases = await readReleasesIndex();
   const recent = releases.slice(0, 5).map((r) => r.brief).filter((b): b is string => !!b);
   const currentSitePng = releases[0] ? fromRepo("releases", releases[0].id, "index-1280.png") : "";
   const currentSiteB64 = exists(currentSitePng) ? (await fsp.readFile(currentSitePng)).toString("base64") : undefined;

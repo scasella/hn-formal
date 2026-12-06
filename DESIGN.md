@@ -16,23 +16,29 @@ Two tiers, labeled honestly on the site:
 - **Tier 1, proven (Lean kernel, no `native_decide`, no extra axioms):**
   structure (30 items, API rank order, each item's title/url/domain/points/
   author/age/comments link, "More" link), full comment tree at any depth with
-  parent/child nesting preserved, data fidelity to the API, landmark/heading/
-  link-name structure, no injection (verified allowlist parser for the API's
-  HTML fragment: p, a, i, code, pre, br, entities), **content gate** (every
-  text node in the rendered tree is a substring of the API payload or a member
-  of the fixed allowlist of nav/footer strings), and a proven DOM-to-HTML
-  serializer so the bytes encode exactly the proven tree.
+  parent/child nesting preserved (and total, cycle-cutting comment-tree
+  assembly proven in `HnFormal/Tree.lean`), data fidelity to the API,
+  landmark/heading/link-name structure, void-element childlessness and HTML5
+  nesting rules (`<p>`, `<a>`, `<details open><summary>`), valid URL gating
+  (`Sanitize.validUrl` + `Spec.titleHref` fallback), no injection (verified
+  allowlist parser for the API's HTML fragment: p, a, i, code, pre, br,
+  entities, unwrapping nested `<a>`), **content gate** (every text node in the
+  rendered tree is a substring of the API payload or a member of the fixed
+  allowlist of nav/footer strings), and a proven DOM-to-HTML serializer so
+  the bytes encode exactly the proven tree.
 - The Item type covers all five API types (job, story, comment, poll,
   pollopt) with optional fields; `topstories` includes jobs (no `by`, `score`,
   `descendants`) and occasionally polls (`parts`). The proof quantifies over
   all of them.
 - **Tier 2, checked per release in a browser:** contrast ratio, reflow at
-  375px, vnu validation, axe. Never called "proven".
+  375px, vnu validation, axe, CSP simulation, layout visibility and reading
+  order (`layout.js`). Never called "proven".
 
 Trusted base, published on the site: the Lean kernel (checks the proof), the
 Lean compiler and runtime (the kernel checks the proof about the source; the
 compiled binary is what produces the bytes), Lean's JSON decoder into the
-Item type, the fetcher, GitHub Actions, the OS. Everything else is proven.
+Item type and `Std.HashMap`, the fetcher, GitHub Actions, the OS. Everything
+else is proven.
 
 Public fidelity claim: faithful to `topstories[0:30]` and `item/{id}` at render
 time. Not a claim about matching HN's displayed order (it drifts).
@@ -56,29 +62,35 @@ time. Not a claim about matching HN's displayed order (it drifts).
 - Model: `claude-haiku-5-5` via the Anthropic SDK (TypeScript orchestrator).
   Keep the cached prefix (spec + library + instructions) under 100K tokens.
   No server-side refusal fallback exists on Haiku; handle `stop_reason`.
-- Per run: 16 candidates in parallel (a 16-job Actions matrix), each up to 10
-  repair rounds fed by Lean error output. Hard call cap per run so no run
-  exceeds $25. At Haiku prices 160 calls is a few dollars; the binding
-  constraint is Lean build time inside the 6-hour job limit, not money.
-- Cadence: one redesign run per day. Spend caps: $25/run, $400/month,
+- Per run: 16 candidates in parallel (a 16-job Actions matrix), each up to 6
+  repair rounds fed by Lean and Tier-2 error output. Strict $3.00/day run cap
+  ($0.20 reserved in `FINALS_CAP_USD` for pairwise finals judging, leaving
+  $0.175/candidate across 16 candidates; `MAX_CALLS = 128`, pre-call reserves
+  and dynamic `max_tokens` clamping prevent in-flight overshoots).
+- Cadence: one redesign run per day. Spend caps: $3/run, $90/month,
   enforced in the orchestrator and again by a dedicated Console workspace
   limit. Auth: Workload Identity Federation from GitHub Actions OIDC (was
   an `ANTHROPIC_API_KEY` secret until 2026-10-23).
 - Release: among tier-1 and tier-2 passers, a vision judge
   (`claude-haiku-5-5`, scoring Playwright screenshots from the same tier-2
-  run) ranks; the top one ships. The judge never blocks. All passers go in
+  run) scores each passer, and when >= 2 passers have screenshots, a
+  single-elimination pairwise comparative finals bracket (`judgePairwise`, top
+  `min(4, passers.length)` finalists) selects the release winner; otherwise
+  the top scalar score ships. The judge never blocks. All passers go in
   the gallery. The judge scores adherence to the brief (40%), novelty
   against the current live site (30%) and craft (30%); ties go to novelty,
   then to a changed DOM. This replaced a restraint-rewarding rubric after
   three identical broadsheet releases in a row (2026-10-09).
-- Creativity levers (2026-10-09): briefs are paragraphs with one required
-  structural move that the orchestrator verifies in the rendered HTML, and
-  rotate across slots by day; a candidate that passes with an unchanged DOM
-  or without its brief's move is sent back during its first two rounds, with
-  the passing version kept as a fallback; the prompt's worked example is the
-  fixed plain human renderer, not the last winner; the brief block lists the
-  last five releases as designs not to repeat and round 1 shows the live
-  site's screenshot; generation runs at effort xhigh.
+- Creativity levers: briefs are paragraphs with one required structural move
+  that the orchestrator verifies in the rendered HTML, and rotate across slots
+  by day with cooldown exclusion of up to 4 recent distinct winners (20 briefs
+  minus 4 on cooldown = 16 active briefs, 1-to-1 across the 16 slots); a
+  candidate that passes with an unchanged DOM or without its brief's move is
+  sent back during its first two rounds, with the passing version kept as a
+  fallback; the prompt's worked example is the fixed plain human renderer, not
+  the last winner; the brief block lists the last five releases as designs
+  not to repeat and round 1 shows the live site's screenshot; generation runs
+  at effort xhigh.
 - Failure: cap exhausted with no passer means no release, prior build stays,
   run logged publicly as failed.
 - Guardrails: spend cap, iteration cap, kill switch, one-command rollback to
@@ -184,4 +196,51 @@ multi-user hosts (`twitter.com/user`); left as is, since HN's rule needs a
 host list and the spec's rule is stated and proven.
 Like v2, this went to main directly as a `[human]` commit with the full
 local check (both renderers build, selftest, axiom check).
+
+## Spec version 4 and Loop v2 (2026-12-06)
+
+Spec v4 closes the remaining formal soundness holes, moves comment-tree
+assembly into Tier 1, and unlocks collapsible threads and multi-tier front-page
+slicing:
+
+- **Void-element soundness & HTML5 nesting (`Html.lean`, `Spec.lean`, `Sanitize.lean`):**
+  `Spec.nodeOk` enforces `Html.voidOk` (void tags carry empty child lists, with
+  `Html.render_no_discard` proving `Html.render` never drops a child list),
+  forbids block-level direct children inside `<p>`, forbids `<a>` or
+  `<details>` directly inside `<a>` (with `Sanitize.Frag.toDomAt` unwrapping
+  any nested `Frag.a` into `<span>`), and requires every `<details>` element to
+  carry `open` with `<summary>` as its first child.
+- **Malformed upstream URL validation (`Sanitize.lean`, `Spec.lean`):**
+  a total, kernel-decidable `Sanitize.validUrl` check replaces the earlier
+  prefix-only `hrefOk`, validating `http://`/`https://` hosts (IPv4 octets,
+  bracketed IPv6, valid DNS/IDN labels with non-numeric TLD, ports `1..65535`)
+  and `mailto:local@domain`. `Spec.titleHref` falls back to `itemHref s.id`
+  when an upstream story URL fails `Sanitize.hrefOk` (closing the `https://1234.5`
+  and `http://%5C*.localhost:8080` `fail:vnu` hole from the four historical
+  `no-passer` runs).
+- **Collapsible threads, ranks, and multi-tier slicing (`Spec.lean`, `Lemmas.lean`):**
+  `<details>` and `<summary>` are allowlisted (`<details open><summary>` is
+  showcased by the live renderer), `Spec.fixedText` adds `"1".."30"`,
+  `"01".."30"`, `"#1".."#30"`, `"collapse"`, `"expand"`, `"toggle"`, and
+  `"replies"`, and `Lemmas.lean` provides `storiesOk_take_drop` /
+  `storiesOk_take_drop3` and `storyMarkers_take_drop` / `storyMarkers_take_drop3`
+  for multi-section layouts such as `editorial magazine`.
+- **Verified comment-tree assembly (`HnFormal/Tree.lean`):** replaces the
+  trusted `partial def tree` in `Main.lean` with total, fuel-bounded
+  `Tree.buildTree` / `Tree.buildForest`, proving every assembled item comes
+  from `lookup` with `.type = .comment`, `visited` grows monotonically, and
+  no ancestor or duplicate id is ever re-entered.
+- **Tier-2 `layout` check (`orchestrator/src/browser/layout.js`):** checks at
+  both 1280px and 375px that every `[data-hn-story]`, `[data-hn="title"]`,
+  `[data-hn="about"]`, and `[data-hn-comment]` is visible (not `display: none`
+  or `visibility: hidden`, effective `opacity > 0.1`, box `>= 2x2px`) and
+  that front-page stories flow in monotonic visual reading order with `<= 25%`
+  bounding-box overlap.
+- **Loop v2 (`$3/day` budget, cooldown briefs, pairwise finals):** lowers
+  defaults to `RUN_CAP_USD=3`, `MONTH_CAP_USD=90`, `MAX_CALLS=128`,
+  `--rounds 6` with `$0.20` `FINALS_CAP_USD` reserve, `$0.175` per candidate,
+  pre-call spend reserves, and dynamic `max_tokens` clamping; excludes up to
+  4 distinct recent winning briefs on cooldown (`briefFor`); and runs a
+  single-elimination pairwise finals bracket (`judgePairwise`) among up to the
+  top 4 passers.
 

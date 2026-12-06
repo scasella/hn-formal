@@ -30,6 +30,11 @@ def poll4 : Item :=
   { id := 4, type := .poll, author := some "voter", time := some now, title := some "Poll?",
     score := some 7, descendants := some 0, parts := [40, 41] }
 
+def badUrl5 : Item :=
+  { id := 5, type := .story, author := some "mallory", time := some (now - 120),
+    title := some "Invalid URL story", url := some "https://1234.5", score := some 4, descendants := some 1,
+    kids := [13] }
+
 def c10 : Item :=
   { id := 10, type := .comment, author := some "alice", time := some (now - 100), parent := some 1,
     text := some "First &#x27;comment&#x27; <script>alert(1)</script> &amp; <img src=x onerror=alert(1)>",
@@ -42,6 +47,10 @@ def c12 : Item :=
   { id := 12, type := .comment, author := some "bob", time := some (now - 50), parent := some 10,
     dead := true, text := some "dead reply" }
 
+def c13 : Item :=
+  { id := 13, type := .comment, author := some "carol", time := some (now - 30), parent := some 5,
+    text := some "<a href=\"https://1234.5\">bad-host</a> <a href=\"https://a.example\">outer <a href=\"https://b.example\">inner</a></a>" }
+
 def deepItem (id : Nat) (txt : String) : Item :=
   { id := id, type := .comment, author := some "d", time := some now, text := some txt }
 
@@ -50,7 +59,7 @@ def deep : Nat → Nat → CTree
   | 0, id => .node (deepItem id "leaf") []
   | n + 1, id => .node (deepItem id ("depth " ++ toString n)) [deep n (id + 1)]
 
-def front : Page := .front { fetchedAt := now, stories := [story1, job2, ask3, poll4, story1] }
+def front : Page := .front { fetchedAt := now, stories := [story1, job2, ask3, poll4, badUrl5, story1] }
 
 def thread1Comments : List CTree := [.node c10 [.node c12 []], .node c11 []]
 
@@ -58,13 +67,15 @@ def thread1 : Page := .thread { fetchedAt := now, story := story1, comments := t
 
 def thread3 : Page := .thread { fetchedAt := now, story := ask3, comments := [] }
 
+def thread5 : Page := .thread { fetchedAt := now, story := badUrl5, comments := [.node c13 []] }
+
 def threadDeep : Page := .thread { fetchedAt := now, story := job2, comments := [deep 60 1000] }
 
 def emptyFront : Page := .front { fetchedAt := now, stories := [] }
 
 def all : List (String × Page) :=
-  [("front", front), ("thread1", thread1), ("thread3", thread3), ("threadDeep", threadDeep),
-   ("emptyFront", emptyFront)]
+  [("front", front), ("thread1", thread1), ("thread3", thread3), ("thread5", thread5),
+   ("threadDeep", threadDeep), ("emptyFront", emptyFront)]
 
 end Fixtures
 end HnFormal

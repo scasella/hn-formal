@@ -47,11 +47,12 @@
         emits encode a page with the right structure, the right data, and no
         injected content; that theorem, and nothing beyond it, is what "proven"
         means here. Each passer is then checked in a browser for contrast,
-        reflow at 375px, HTML validity and accessibility violations (run per
-        release, never proven), and a vision model ranks what is left on
-        adherence to the brief, novelty against the live site, and craft. The
-        winner ships without human review. Every generation is below, with its
-        proof, screenshots, scores and cost; new ones appear in the
+        reflow at 375px, HTML validity, accessibility violations, and layout
+        visibility/reading order (run per release, never proven), and a vision
+        judge scores what is left and settles the top finalists in a pairwise
+        bracket on adherence to the brief, novelty against the live site, and
+        craft. The winner ships without human review. Every generation is below,
+        with its proof, screenshots, scores and cost; new ones appear in the
         <a href="../feed.xml">Atom feed</a>.
       </p>
       <dl class="stats" id="stats" aria-label="Loop status">
@@ -115,12 +116,12 @@
         <p class="claim-sub">Checked by the Lean kernel. No <code>native_decide</code>, no axioms beyond <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>; CI verifies the axiom set of <code>render_ok</code> on every build.</p>
         <ul>
           <li>Structure: 30 items in API rank order; each item's title, url, domain, points, author, age and comments link; the "More" link.</li>
-          <li>The full comment tree at any depth, with parent/child nesting preserved.</li>
+          <li>The full comment tree at any depth, with parent/child nesting preserved, plus total cycle-cutting comment-tree assembly in <code>Tree.lean</code> (every node came from lookup as a comment with no ancestor re-entry).</li>
           <li>Data fidelity to the API: every rendered value comes from the item it belongs to.</li>
-          <li>Landmark, heading and link-name structure.</li>
-          <li>No injection: the API's HTML fragments pass through a verified allowlist parser (<code>p</code>, <code>a</code>, <code>i</code>, <code>code</code>, <code>pre</code>, <code>br</code>, entities).</li>
+          <li>Landmark, heading, void-element childlessness, and HTML5 nesting structure (<code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, and zero-JS <code>&lt;details open&gt;&lt;summary&gt;</code> threads).</li>
+          <li>No injection &amp; URL safety: the API's HTML fragments pass through a verified allowlist parser (<code>p</code>, <code>a</code>, <code>i</code>, <code>code</code>, <code>pre</code>, <code>br</code>, entities, unwrapping nested <code>a</code>), and links pass kernel-decidable URL validation (<code>validUrl</code> / <code>titleHref</code> fallback).</li>
           <li>Content gate: every text node in the rendered tree is a substring of the API payload or a member of a fixed allowlist of nav/footer strings.</li>
-          <li>A proven DOM-to-HTML serializer, so the bytes on disk encode exactly the proven tree.</li>
+          <li>A proven DOM-to-HTML serializer (<code>Html.render_no_discard</code>), so the bytes on disk encode exactly the proven tree.</li>
           <li>The Item type covers all five API types (job, story, comment, poll, pollopt) with optional fields; the theorem quantifies over all of them, including deleted and dead items.</li>
         </ul>
       </div>
@@ -133,17 +134,18 @@
           <li>HTML validity: <code>vnu.jar</code> reports zero errors on every page.</li>
           <li>Accessibility: axe-core reports zero serious or critical violations on the front page and three item pages.</li>
           <li>Content-Security-Policy simulation: no scripts, no inline styles, no external origins in the computed stylesheet.</li>
+          <li>Layout &amp; reading order: at 1280px and 375px, every story, title, about sentence, and comment is visible (&ge; 2&times;2px, opacity &gt; 0.1), and front-page stories flow in monotonic reading order without overlapping boxes &gt; 25%.</li>
         </ul>
         <h3 class="mt"><span class="tag tag-trusted">Trusted</span> Not proven, assumed correct</h3>
         <ul>
           <li>The Lean 4 kernel (checks the proof).</li>
           <li>The Lean compiler and runtime (the proof is about the source; the compiled binary produces the bytes).</li>
-          <li>Lean's JSON decoder into the Item type.</li>
+          <li>Lean's JSON decoder into the Item type and <code>Std.HashMap</code> lookup.</li>
           <li>The fetcher (HN Firebase API to data JSON).</li>
           <li>GitHub Actions.</li>
           <li>The operating system.</li>
         </ul>
-        <p class="claim-sub">Everything else in the pipeline is covered by the theorem. The judge (a vision model scoring screenshots) ranks passers and never blocks a release.</p>
+        <p class="claim-sub">Everything else in the pipeline is covered by the theorem. The vision judge (scalar scoring plus a pairwise comparative finals bracket among up to four passers) ranks passers and never blocks a release.</p>
       </div>
     </section>
   </main>

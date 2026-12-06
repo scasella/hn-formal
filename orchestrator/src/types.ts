@@ -41,10 +41,11 @@ export interface Tier2Record {
   contrastMin: number;
   reflowWidth: number;
   csp: "ok" | "fail";
+  layout?: "ok" | "fail";
 }
 
 export interface Tier2Failure {
-  check: "vnu" | "axe" | "contrast" | "reflow" | "csp" | "internal";
+  check: "vnu" | "axe" | "contrast" | "reflow" | "csp" | "layout" | "internal";
   page?: string;
   message: string;
 }
@@ -191,7 +192,12 @@ export interface SpendLedger {
   calls: number;
   runs: Record<
     string,
-    { costUsd: number; calls: number; perCandidate: Record<string, { costUsd: number; calls: number }> }
+    {
+      costUsd: number;
+      calls: number;
+      perCandidate: Record<string, { costUsd: number; calls: number }>;
+      finals?: { costUsd: number; calls: number };
+    }
   >;
   updatedAt: number;
 }

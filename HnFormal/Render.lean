@@ -1,8 +1,8 @@
 import HnFormal.Lemmas
 /-!
-# Renderer v2: cards on a grid
+# Renderer v2 (Spec v4): cards on a grid with collapsible comment threads
 
-Stories are `article` cards with an `h2` title, a domain chip and a meta line at the foot. Comments are nested cards. The proofs are the v0 proofs with the card constructors swapped in.
+Stories are `article` cards with an `h2` title, a domain chip and a meta line at the foot. Comments are nested cards wrapped in zero-JS `<details open><summary>` threads. The proofs are the v0 proofs with the card and `<details>` constructors swapped in.
 -/
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
@@ -93,8 +93,10 @@ def wrap (now : Nat) (c : Item) (kids : List Dom) : Dom :=
       ((c.author.toList.flatMap fun u => [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
        (c.time.toList.map fun t => field "age" (ageString now t)) ++
        (if c.deleted || c.dead then [.text " [deleted]"] else [])),
-    .el "div" [("data-hn", "text")] (commentBody c),
-    .el "ol" [("class", "kids")] kids]
+    .el "details" [("open", ""), ("class", "cthread")] [
+      .el "summary" [("class", "ctoggle")] [.text "toggle"],
+      .el "div" [("data-hn", "text")] (commentBody c),
+      .el "ol" [("class", "kids")] kids]]
 
 mutual
 def renderComment (now : Nat) : CTree → Dom

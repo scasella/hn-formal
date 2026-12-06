@@ -1,4 +1,5 @@
 import HnFormal.Item
+import HnFormal.Tree
 import HnFormal.Dom
 import HnFormal.Html
 import HnFormal.Sanitize

@@ -284,6 +284,44 @@ theorem storiesOk_map (b : Bool) (now : Nat) (l : List Item) (g : Item → Dom)
   | cons s ss ih =>
     exact ⟨h s (by simp), ih fun x hx => h x (by simp [hx])⟩
 
+theorem mem_of_mem_take {α} {x : α} {n : Nat} {l : List α} (h : x ∈ l.take n) : x ∈ l :=
+  List.mem_of_mem_take h
+
+theorem mem_of_mem_drop {α} {x : α} {n : Nat} {l : List α} (h : x ∈ l.drop n) : x ∈ l :=
+  List.mem_of_mem_drop h
+
+theorem storiesOk_append (b : Bool) (now : Nat) (l1 l2 : List Item) (d1 d2 : List Dom)
+    (h1 : StoriesOk b now l1 d1) (h2 : StoriesOk b now l2 d2) :
+    StoriesOk b now (l1 ++ l2) (d1 ++ d2) := by
+  induction l1 generalizing d1 with
+  | nil =>
+    cases d1 with
+    | nil => simpa using h2
+    | cons _ _ => cases h1
+  | cons s ss ih =>
+    cases d1 with
+    | nil => cases h1
+    | cons m ms => exact ⟨h1.1, ih ms h1.2⟩
+
+theorem storiesOk_take_drop (b : Bool) (now k : Nat) (l : List Item) (g1 g2 : Item → Dom)
+    (h1 : ∀ s ∈ l.take k, StoryOk b now s (g1 s))
+    (h2 : ∀ s ∈ l.drop k, StoryOk b now s (g2 s)) :
+    StoriesOk b now l ((l.take k).map g1 ++ (l.drop k).map g2) := by
+  simpa [List.take_append_drop] using
+    storiesOk_append b now (l.take k) (l.drop k) _ _ (storiesOk_map b now _ g1 h1) (storiesOk_map b now _ g2 h2)
+
+theorem storiesOk_take_drop3 (b : Bool) (now k1 k2 : Nat) (l : List Item) (g1 g2 g3 : Item → Dom)
+    (h1 : ∀ s ∈ l.take k1, StoryOk b now s (g1 s))
+    (h2 : ∀ s ∈ (l.drop k1).take k2, StoryOk b now s (g2 s))
+    (h3 : ∀ s ∈ l.drop (k1 + k2), StoryOk b now s (g3 s)) :
+    StoriesOk b now l ((l.take k1).map g1 ++ ((l.drop k1).take k2).map g2 ++ (l.drop (k1 + k2)).map g3) := by
+  have hdrop : (l.drop k1).drop k2 = l.drop (k1 + k2) := by
+    rw [List.drop_drop, Nat.add_comm]
+  have h23 : StoriesOk b now (l.drop k1) (((l.drop k1).take k2).map g2 ++ (l.drop (k1 + k2)).map g3) := by
+    simpa [hdrop] using storiesOk_take_drop b now k2 (l.drop k1) g2 g3 h2 (fun s hs => h3 s (hdrop ▸ hs))
+  simpa [List.take_append_drop, List.append_assoc] using
+    storiesOk_append b now (l.take k1) (l.drop k1) _ _ (storiesOk_map b now _ g1 h1) h23
+
 theorem concat_single (s : String) : concat [s] = s := by simp [concat]
 
 theorem concat_nil : concat [] = "" := rfl
@@ -420,7 +458,9 @@ theorem itemHrefs_title (s : Item) : (itemHrefs s).contains (titleHref s) = true
   unfold titleHref
   cases h : s.url with
   | none => simp [itemHrefs]
-  | some u => simp [itemHrefs, h]
+  | some u =>
+    dsimp only
+    split <;> simp [itemHrefs, h]
 theorem itemHrefs_body (s : Item) (u : String) (h : u ∈ hrefsIn (itemBody s)) :
     (itemHrefs s).contains u = true := by simp [itemHrefs, h]
 
@@ -455,11 +495,36 @@ theorem all_commonP (p : Page) (d : Dom) (h : (nodes d).all (commonP p) = true) 
       have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.2)
 
 @[simp] theorem nodeOk_el_eq (t : String) (at_ : List (String × String)) (cs : List Dom) :
-    nodeOk (.el t at_ cs) = (allowedTags.contains t && at_.all attrOk) := rfl
+    nodeOk (.el t at_ cs) =
+      (allowedTags.contains t && at_.all attrOk &&
+       (!Html.voidTags.contains t || cs.isEmpty) &&
+       (!(t == "p") || !(cs.any isBlockTag)) &&
+       (!(t == "a") || !(cs.any noNestedAnchor)) &&
+       (!(t == "details") || detailsOk at_ cs)) := rfl
 
 @[simp] theorem nodeOk_text_eq (s : String) : nodeOk (.text s) = true := rfl
 
 @[simp] theorem attrOk_mk (k v : String) : attrOk (k, v) = attrNameOk k := rfl
+
+@[simp] theorem isBlockTag_text (s : String) : isBlockTag (.text s) = false := rfl
+@[simp] theorem isBlockTag_el (t : String) (a : List (String × String)) (cs : List Dom) :
+    isBlockTag (.el t a cs) = blockTags.contains t := rfl
+@[simp] theorem noNestedAnchor_text (s : String) : noNestedAnchor (.text s) = false := rfl
+@[simp] theorem noNestedAnchor_el (t : String) (a : List (String × String)) (cs : List Dom) :
+    noNestedAnchor (.el t a cs) = (t == "a" || t == "details") := rfl
+@[simp] theorem detailsOk_nil (a : List (String × String)) : detailsOk a [] = false := by
+  simp [detailsOk]
+@[simp] theorem detailsOk_cons (a : List (String × String)) (d : Dom) (cs : List Dom) :
+    detailsOk a (d :: cs) = ((a.lookup "open").isSome && d.isEl "summary") := rfl
+theorem isEl_text (k s : String) : isEl k (.text s) = false := rfl
+theorem isEl_el (k t : String) (a : List (String × String)) (cs : List Dom) :
+    isEl k (.el t a cs) = (t == k) := by simp [isEl, tag]
+
+@[simp] theorem any_isBlockTag_map_text (xs : List String) : (xs.map Dom.text).any isBlockTag = false := by
+  induction xs <;> simp [*]
+
+@[simp] theorem any_noNestedAnchor_map_text (xs : List String) : (xs.map Dom.text).any noNestedAnchor = false := by
+  induction xs <;> simp [*]
 
 @[simp] theorem commonP_text (p : Page) (s : String) : commonP p (.text s) = textOk p s := by
   simp [commonP, nodeOk, isEl, tag, textNodeOk]
@@ -475,6 +540,39 @@ theorem all_commonP (p : Page) (d : Dom) (h : (nodes d).all (commonP p) = true) 
 theorem all_nodesList_map {α} (P : Dom → Bool) (l : List α) (g : α → Dom)
     (h : ∀ x ∈ l, (nodes (g x)).all P = true) : (nodesList (l.map g)).all P = true := by
   rw [nodesList_map]; exact all_flatMap l _ P h
+
+theorem all_nodesList_take {α} (P : Dom → Bool) (k : Nat) (l : List α) (g : α → Dom)
+    (h : ∀ x ∈ l.take k, (nodes (g x)).all P = true) :
+    (nodesList ((l.take k).map g)).all P = true :=
+  all_nodesList_map P (l.take k) g h
+
+theorem all_nodesList_drop {α} (P : Dom → Bool) (k : Nat) (l : List α) (g : α → Dom)
+    (h : ∀ x ∈ l.drop k, (nodes (g x)).all P = true) :
+    (nodesList ((l.drop k).map g)).all P = true :=
+  all_nodesList_map P (l.drop k) g h
+
+theorem storyMarkersList_map_of {α} (l : List α) (g : α → Dom)
+    (hg : ∀ x, storyMarkers (g x) = [g x]) :
+    storyMarkersList (l.map g) = l.map g := by
+  rw [storyMarkersList_map]
+  simp only [hg]
+  exact flatMap_singleton_eq_map l g
+
+theorem storyMarkers_take_drop (k : Nat) (l : List Item) (g1 g2 : Item → Dom)
+    (hg1 : ∀ s, storyMarkers (g1 s) = [g1 s])
+    (hg2 : ∀ s, storyMarkers (g2 s) = [g2 s]) :
+    storyMarkersList ((l.take k).map g1) ++ storyMarkersList ((l.drop k).map g2) =
+    (l.take k).map g1 ++ (l.drop k).map g2 := by
+  rw [storyMarkersList_map_of _ g1 hg1, storyMarkersList_map_of _ g2 hg2]
+
+theorem storyMarkers_take_drop3 (k1 k2 : Nat) (l : List Item) (g1 g2 g3 : Item → Dom)
+    (hg1 : ∀ s, storyMarkers (g1 s) = [g1 s])
+    (hg2 : ∀ s, storyMarkers (g2 s) = [g2 s])
+    (hg3 : ∀ s, storyMarkers (g3 s) = [g3 s]) :
+    storyMarkersList ((l.take k1).map g1) ++ storyMarkersList (((l.drop k1).take k2).map g2) ++
+      storyMarkersList ((l.drop (k1 + k2)).map g3) =
+    (l.take k1).map g1 ++ ((l.drop k1).take k2).map g2 ++ (l.drop (k1 + k2)).map g3 := by
+  rw [storyMarkersList_map_of _ g1 hg1, storyMarkersList_map_of _ g2 hg2, storyMarkersList_map_of _ g3 hg3]
 
 theorem storyMarkers_map_of (fixed : List Dom) (l : List Item) (g : Item → Dom)
     (hfixed : (nodesList fixed).filter (fun n => (n.attr "data-hn-story").isSome) = [])
@@ -542,8 +640,14 @@ macro_rules
   | `(tactic| hn_simp) => `(tactic| (
       simp only [nodes, nodesList, nodesList_append, List.flatMap_nil, List.flatMap_cons,
         List.map_nil, List.map_cons, Option.toList, List.all_append, List.all_cons, List.all_nil,
+        List.any_nil, List.any_cons, List.any_append,
         List.nil_append, List.cons_append, List.append_nil, List.append_assoc,
-        commonP_text, commonP_el, nodeOk_el_eq, nodeOk_text_eq, attrOk_mk, Bool.and_eq_true, Bool.and_true, Bool.true_and,
+        commonP_text, commonP_el, nodeOk_el_eq, nodeOk_text_eq, attrOk_mk,
+        Html.voidTags, blockTags, List.contains_cons, List.contains_nil,
+        isBlockTag_text, isBlockTag_el, noNestedAnchor_text, noNestedAnchor_el,
+        detailsOk_nil, detailsOk_cons, isEl_text, isEl_el,
+        any_isBlockTag_map_text, any_noNestedAnchor_map_text,
+        Bool.and_eq_true, Bool.and_true, Bool.true_and,
         Bool.or_eq_true, Bool.not_eq_true', Bool.not_true, Bool.not_false,
         Bool.false_or, Bool.true_or, Bool.or_true, Bool.or_false,
         List.lookup, hrefOkOpt, beq_self_eq_true, Prod.mk.injEq,
@@ -577,7 +681,7 @@ theorem sbody_no_attr (x : String) (n : Dom) (hn : n ∈ nodesList (Sanitize.bod
   | text _ => rfl
   | el t a cs =>
     simp only [Sanitize.nodeOk, Bool.and_eq_true] at h
-    have ha := h.1.2
+    have ha := h.1.1.1.1.2
     simp only [attr]
     unfold Sanitize.attrsOk at ha
     split at ha
@@ -643,6 +747,36 @@ inside a body find nothing. -/
 theorem body_findOwn (i : Item) (v : String) :
     (ownNodesList (itemBody i)).filter (hasAttr "data-hn" v) = [] := sbody_findOwn _ v
 
+theorem any_isBlockTag_of_inline {cs : List Dom} (h : cs.all Sanitize.isInlineDom = true) :
+    cs.any isBlockTag = false := by
+  rw [Bool.eq_false_iff]
+  intro hany
+  rw [List.any_eq_true] at hany
+  obtain ⟨d, hd, hblk⟩ := hany
+  have hin := List.all_eq_true.1 h d hd
+  cases d with
+  | text _ => simp [isBlockTag] at hblk
+  | el t _ _ =>
+    simp only [Sanitize.isInlineDom, Sanitize.isInlineTag, Bool.or_eq_true, beq_iff_eq] at hin
+    simp only [isBlockTag] at hblk
+    rcases hin with (((rfl | rfl) | rfl) | rfl) | rfl <;> revert hblk <;> decide
+
+theorem any_noNestedAnchor_of_noAnchor {cs : List Dom} (h : cs.all Sanitize.noAnchorDom = true) :
+    cs.any noNestedAnchor = false := by
+  rw [Bool.eq_false_iff]
+  intro hany
+  rw [List.any_eq_true] at hany
+  obtain ⟨d, hd, hna⟩ := hany
+  have hok := List.all_eq_true.1 h d hd
+  cases d with
+  | text _ => simp [noNestedAnchor] at hna
+  | el t _ _ =>
+    simp only [Sanitize.noAnchorDom, Bool.and_eq_true, bne_iff_ne, ne_eq] at hok
+    simp only [noNestedAnchor, Bool.or_eq_true, beq_iff_eq] at hna
+    rcases hna with rfl | rfl
+    · exact hok.1 rfl
+    · exact hok.2 rfl
+
 /-- A body's nodes satisfy the all-nodes predicate for any page containing
 its item. -/
 theorem body_commonP (p : Page) (i : Item) (hi : i ∈ p.items) :
@@ -659,22 +793,48 @@ theorem body_commonP (p : Page) (i : Item) (hi : i ∈ p.items) :
     exact ⟨.text s, hn, rfl⟩
   | el t a cs =>
     simp only [Sanitize.nodeOk, Bool.and_eq_true] at h
-    obtain ⟨⟨ht, ha⟩, hname⟩ := h
+    obtain ⟨⟨⟨⟨⟨ht, ha⟩, hname⟩, hbr⟩, hp⟩, hanc⟩ := h
     unfold Sanitize.tagOk at ht
     unfold Sanitize.attrsOk at ha
     unfold Sanitize.namedOk at hname
     simp only [Bool.or_eq_true, beq_iff_eq] at ht
     rcases ht with (((((rfl | rfl) | rfl) | rfl) | rfl) | rfl) | rfl
-    all_goals simp only [reduceIte, String.reduceBEq] at ha
-    all_goals try (have ha' := List.isEmpty_iff.1 ha; subst ha'; hn_auto)
-    -- the anchor case
-    split at ha
-    · rename_i u
-      simp only [String.reduceBEq, Bool.not_true, Bool.false_or, Bool.not_eq_true'] at hname
-      have hu : u ∈ hrefsIn (itemBody i) := by
-        simp only [hrefsIn, List.mem_filterMap]
-        exact ⟨.el "a" [("href", u), ("rel", "nofollow")] cs, hn, by simp [isEl, tag, attr, List.lookup]⟩
+    · -- t = "p"
+      simp only [String.reduceBEq] at ha hp
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      have hnb := any_isBlockTag_of_inline hp
       hn_auto
-    · simp at ha
+    · -- t = "br"
+      simp only [String.reduceBEq] at ha hbr
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      have hcs := List.isEmpty_iff.1 hbr; subst hcs
+      hn_auto
+    · -- t = "i"
+      simp only [String.reduceBEq] at ha
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      hn_auto
+    · -- t = "code"
+      simp only [String.reduceBEq] at ha
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      hn_auto
+    · -- t = "pre"
+      simp only [String.reduceBEq] at ha
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      hn_auto
+    · -- t = "span"
+      simp only [String.reduceBEq] at ha
+      have ha' := List.isEmpty_iff.1 ha; subst ha'
+      hn_auto
+    · -- t = "a"
+      simp only [reduceIte, String.reduceBEq] at ha hanc
+      split at ha
+      · rename_i u
+        simp only [String.reduceBEq, Bool.not_true, Bool.false_or, Bool.not_eq_true'] at hname
+        have hna := any_noNestedAnchor_of_noAnchor hanc
+        have hu : u ∈ hrefsIn (itemBody i) := by
+          simp only [hrefsIn, List.mem_filterMap]
+          exact ⟨.el "a" [("href", u), ("rel", "nofollow")] cs, hn, by simp [isEl, tag, attr, List.lookup]⟩
+        hn_auto
+      · simp at ha
 
 end HnFormal

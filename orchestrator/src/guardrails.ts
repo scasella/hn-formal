@@ -1,6 +1,6 @@
 import type { SpendLedger } from "./types.js";
 import { fromRepo } from "./paths.js";
-import { envInt, exists, log, monthKey, nowSec, readJsonOr, writeJsonAtomic } from "./util.js";
+import { envInt, envNum, exists, log, monthKey, nowSec, readJsonOr, writeJsonAtomic } from "./util.js";
 
 export class CapHit extends Error {
   constructor(
@@ -33,13 +33,17 @@ export interface Caps {
   runCapUsd: number;
   monthCapUsd: number;
   maxCalls: number;
+  finalsCapUsd: number;
 }
 
 export function caps(): Caps {
+  const runCapUsd = envNum("RUN_CAP_USD", 3);
+  const defaultFinalsCap = Math.min(0.20, 0.08 * runCapUsd);
   return {
-    runCapUsd: envInt("RUN_CAP_USD", 25),
-    monthCapUsd: envInt("MONTH_CAP_USD", 400),
-    maxCalls: envInt("MAX_CALLS", 200),
+    runCapUsd,
+    monthCapUsd: envNum("MONTH_CAP_USD", 90),
+    maxCalls: envInt("MAX_CALLS", 128),
+    finalsCapUsd: Math.min(runCapUsd, envNum("FINALS_CAP_USD", defaultFinalsCap)),
   };
 }
 
@@ -64,9 +68,9 @@ function recompute(ledger: SpendLedger): void {
   let calls = 0;
   for (const run of Object.values(ledger.runs)) {
     const perCand = Object.values(run.perCandidate);
-    if (perCand.length > 0) {
-      run.costUsd = round6(perCand.reduce((a, c) => a + c.costUsd, 0));
-      run.calls = perCand.reduce((a, c) => a + c.calls, 0);
+    if (perCand.length > 0 || run.finals) {
+      run.costUsd = round6(perCand.reduce((a, c) => a + c.costUsd, 0) + (run.finals?.costUsd ?? 0));
+      run.calls = perCand.reduce((a, c) => a + c.calls, 0) + (run.finals?.calls ?? 0);
     }
     total += run.costUsd;
     calls += run.calls;
@@ -100,18 +104,20 @@ export async function recordRunSpend(
   runId: string,
   perCandidate: Array<{ n: number; costUsd: number; calls: number }>,
   month = monthKey(),
+  finals?: { costUsd: number; calls: number },
 ): Promise<SpendLedger> {
   const ledger = await readLedger(month);
   const run = (ledger.runs[runId] ??= { costUsd: 0, calls: 0, perCandidate: {} });
   for (const c of perCandidate) run.perCandidate[String(c.n)] = { costUsd: round6(c.costUsd), calls: c.calls };
+  if (finals) run.finals = { costUsd: round6(finals.costUsd), calls: finals.calls };
   recompute(ledger);
   await writeJsonAtomic(spendLedgerPath(month), ledger);
   return ledger;
 }
 
 /**
- * Tracks spend for one process (one candidate, or a whole local run) and
- * throws CapHit when a cap is crossed. The month total is read from the
+ * Tracks spend for one process (one candidate, finals bracket, or local run)
+ * and throws CapHit when a cap is crossed. The month total is read from the
  * ledger at construction time plus whatever this process spends.
  */
 export class Budget {
@@ -127,9 +133,10 @@ export class Budget {
     const c = caps();
     const ledger = await readLedger();
     const share = Math.max(1, candidates);
+    const candidatePoolUsd = Math.max(0, c.runCapUsd - c.finalsCapUsd);
     const b = new Budget(
       {
-        capUsd: envInt("CANDIDATE_CAP_USD", c.runCapUsd / share),
+        capUsd: envNum("CANDIDATE_CAP_USD", candidatePoolUsd / share),
         maxCalls: envInt("MAX_CALLS_PER_CANDIDATE", Math.max(1, Math.ceil(c.maxCalls / share))),
         monthCapUsd: c.monthCapUsd,
       },
@@ -140,23 +147,59 @@ export class Budget {
     return b;
   }
 
-  assertMonth(): void {
-    if (this.monthBaselineUsd + this.costUsd >= this.limits.monthCapUsd) {
+  static async forFinals(
+    opts: { label?: string; runSpentUsd?: number; runCalls?: number } | string = {},
+  ): Promise<Budget> {
+    const o = typeof opts === "string" ? { label: opts } : opts;
+    const c = caps();
+    const ledger = await readLedger();
+    const remainingRunUsd = Math.max(0, c.runCapUsd - (o.runSpentUsd ?? 0));
+    const remainingRunCalls = Math.max(0, c.maxCalls - (o.runCalls ?? 0));
+    const b = new Budget(
+      {
+        capUsd: Math.min(c.finalsCapUsd, remainingRunUsd),
+        maxCalls: envInt("FINALS_MAX_CALLS", Math.min(8, remainingRunCalls)),
+        monthCapUsd: c.monthCapUsd,
+      },
+      ledger.totalUsd,
+      o.label ?? "finals",
+    );
+    b.assertMonth();
+    return b;
+  }
+
+  remainingUsd(): number {
+    return Math.max(
+      0,
+      Math.min(
+        this.limits.capUsd - this.costUsd,
+        this.limits.monthCapUsd - (this.monthBaselineUsd + this.costUsd),
+      ),
+    );
+  }
+
+  assertMonth(reserveUsd = 0): void {
+    const projected = this.monthBaselineUsd + this.costUsd + reserveUsd;
+    if (reserveUsd > 0 ? projected > this.limits.monthCapUsd : projected >= this.limits.monthCapUsd) {
       throw new CapHit(
         "month",
-        `month cap hit: ${(this.monthBaselineUsd + this.costUsd).toFixed(4)} >= MONTH_CAP_USD ${this.limits.monthCapUsd}`,
+        `month cap hit: ${projected.toFixed(4)} ${reserveUsd > 0 ? ">" : ">="} MONTH_CAP_USD ${this.limits.monthCapUsd}`,
       );
     }
   }
 
-  /** Call before each API call. */
-  beforeCall(): void {
-    this.assertMonth();
+  /** Call before each API call, optionally reserving worst-case spend for the in-flight call. */
+  beforeCall(reserveUsd = 0): void {
+    this.assertMonth(reserveUsd);
     if (this.calls >= this.limits.maxCalls) {
       throw new CapHit("calls", `${this.label}: call cap hit (${this.calls} >= ${this.limits.maxCalls})`);
     }
-    if (this.costUsd >= this.limits.capUsd) {
-      throw new CapHit("run", `${this.label}: spend cap hit ($${this.costUsd.toFixed(4)} >= $${this.limits.capUsd})`);
+    const projected = this.costUsd + reserveUsd;
+    if (reserveUsd > 0 ? projected > this.limits.capUsd : projected >= this.limits.capUsd) {
+      throw new CapHit(
+        "run",
+        `${this.label}: spend cap hit ($${projected.toFixed(4)} ${reserveUsd > 0 ? ">" : ">="} $${this.limits.capUsd})`,
+      );
     }
   }
 

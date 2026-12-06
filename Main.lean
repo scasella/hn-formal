@@ -58,30 +58,16 @@ def data? (j : Json) : Except String Data := do
     | none => m
   pure { fetchedAt, top, items }
 
-/-- Build a comment subtree; absent kids are skipped, cycles are cut by the
-visited set, depth is capped. -/
-partial def tree (items : Std.HashMap Nat Item) (visited : Std.HashSet Nat) (depth : Nat) (id : Nat) :
+/-- Build a comment subtree using the verified total builder in `HnFormal.Tree`. -/
+def tree (items : Std.HashMap Nat Item) (visited : Std.HashSet Nat) (depth : Nat) (id : Nat) :
     Option CTree × Std.HashSet Nat :=
-  if depth = 0 || visited.contains id then (none, visited)
-  else match items.get? id with
-    | none => (none, visited)
-    | some it =>
-      if it.type != .comment then (none, visited.insert id) else
-      let visited := visited.insert id
-      let (kids, visited) := it.kids.foldl (init := ([], visited)) fun (acc, vis) k =>
-        match tree items vis (depth - 1) k with
-        | (some t, vis') => (acc ++ [t], vis')
-        | (none, vis') => (acc, vis')
-      (some (.node it kids), visited)
+  Tree.buildTree (items.get? ·) depth visited id
 
 def pages (d : Data) : Page × List (Nat × Page) :=
   let stories := d.top.filterMap fun id => d.items.get? id
   let front : Page := .front { fetchedAt := d.fetchedAt, stories }
   let threads := stories.map fun s =>
-    let (comments, _) := s.kids.foldl (init := ([], (∅ : Std.HashSet Nat).insert s.id)) fun (acc, vis) k =>
-      match tree d.items vis 500 k with
-      | (some t, vis') => (acc ++ [t], vis')
-      | (none, vis') => (acc, vis')
+    let (comments, _) := Tree.buildForest (d.items.get? ·) 500 ((∅ : Std.HashSet Nat).insert s.id) s.kids
     (s.id, Page.thread { fetchedAt := d.fetchedAt, story := s, comments })
   (front, threads)
 

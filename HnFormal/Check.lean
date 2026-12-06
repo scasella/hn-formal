@@ -37,6 +37,10 @@ def structure_ (d : Dom) : List (String × Bool) :=
    ("og-image-meta", d.nodes.any isPreviewMeta),
    ("twitter-card-meta", d.nodes.any isCardMeta),
    ("about-sentence", d.nodes.any isAbout),
+   ("void-elements-empty", d.nodes.all Html.voidOk),
+   ("p-no-blocks", d.nodes.all fun n => match n with | .el "p" _ cs => !(cs.any isBlockTag) | _ => true),
+   ("a-no-nested-anchor", d.nodes.all fun n => match n with | .el "a" _ cs => !(cs.any noNestedAnchor) | _ => true),
+   ("details-open-summary", d.nodes.all fun n => match n with | .el "details" a cs => detailsOk a cs | _ => true),
    ("allowed-nodes", d.nodes.all nodeOk),
    ("anchors-named", (d.byTag "a").all anchorNamed),
    ("stylesheet-only", (d.byTag "link").all linkTagOk)]

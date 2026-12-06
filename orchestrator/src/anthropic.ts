@@ -5,9 +5,8 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { ORCHESTRATOR_DIR } from "./paths.js";
-import type { Budget } from "./guardrails.js";
-import { redact } from "./guardrails.js";
-import { envInt, envStr, log } from "./util.js";
+import { CapHit, redact, type Budget } from "./guardrails.js";
+import { envInt, envNum, envStr, log } from "./util.js";
 
 export const MODEL = envStr("HNFORMAL_MODEL", "claude-haiku-5-5");
 
@@ -37,9 +36,12 @@ export const PREFIX_WARN_TOKENS = envInt("PREFIX_WARN_TOKENS", 60_000);
  * at most $0.06 per call on the low rate card.
  */
 export const GENERATE_MAX_TOKENS = envInt("GENERATE_MAX_TOKENS", 120_000);
+export const GENERATE_RESERVE_USD = envNum("GENERATE_RESERVE_USD", 0.025);
+export const JUDGE_RESERVE_USD = envNum("JUDGE_RESERVE_USD", 0.005);
 export const CACHE_TTL: "5m" | "1h" = envStr("CACHE_TTL", "1h") === "5m" ? "5m" : "1h";
 
 export const MOCK = process.env.ANTHROPIC_MOCK === "1";
+export const isMock = (): boolean => MOCK || process.env.ANTHROPIC_MOCK === "1";
 
 export interface UsageLike {
   input_tokens: number;
@@ -138,7 +140,7 @@ export function getClient(): Anthropic {
 
 /** Probe whether credentials work (free: count_tokens). */
 export async function authAvailable(): Promise<boolean> {
-  if (MOCK) return false;
+  if (isMock()) return false;
   try {
     await getClient().messages.countTokens({
       model: MODEL,
@@ -160,7 +162,7 @@ export type SystemBlocks = Anthropic.TextBlockParam[];
 let prefixCount: number | null = null;
 export async function countPrefixTokens(system: SystemBlocks): Promise<number> {
   if (prefixCount !== null) return prefixCount;
-  if (MOCK) {
+  if (isMock()) {
     prefixCount = Math.ceil(system.reduce((a, b) => a + b.text.length, 0) / 3);
   } else {
     const r = await getClient().messages.countTokens({
@@ -197,6 +199,12 @@ export const JudgeOutput = z.object({
   notes: z.string().describe("Two to five sentences of concrete observations, including what the brief asked for that is missing"),
 });
 export type JudgeOutput = z.infer<typeof JudgeOutput>;
+
+export const PairwiseOutput = z.object({
+  winner: z.enum(["A", "B"]).describe("Which finalist (A or B) should ship as today's release"),
+  reason: z.string().describe("Two to four sentences comparing both finalists on brief adherence, novelty vs the live site, and visual/responsive craft"),
+});
+export type PairwiseOutput = z.infer<typeof PairwiseOutput>;
 
 export interface CallResult<T> {
   ok: boolean;
@@ -266,8 +274,8 @@ export async function generateCandidate(
   budget: Budget,
   effort: Effort = generateEffort(),
 ): Promise<CallResult<CandidateOutput>> {
-  budget.beforeCall();
-  if (MOCK) return mockCandidate(budget);
+  budget.beforeCall(GENERATE_RESERVE_USD);
+  if (isMock()) return mockCandidate(budget);
 
   const prefix = prefixCount ?? (await countPrefixTokens(system));
   const estimate = prefix + estimateMessageTokens(messages);
@@ -282,9 +290,20 @@ export async function generateCandidate(
     };
   }
 
+  const remaining = budget.remainingUsd();
+  const rates = estimate > PRICING.tierSplitTokens ? PRICING.high : PRICING.low;
+  const inMult = budget.calls === 0 ? PRICING.cacheWrite1hMultiplier : PRICING.cacheReadMultiplier;
+  const worstInputUsd = (prefix * inMult + Math.max(0, estimate - prefix)) * (rates.inputPerMTok / 1e6);
+  const availOutUsd = remaining - worstInputUsd - 0.0005;
+  const maxAffordableOut = Math.floor(availOutUsd / (rates.outputPerMTok / 1e6));
+  if (maxAffordableOut < 4096) {
+    throw new CapHit("run", `${budget.label}: remaining budget $${remaining.toFixed(4)} cannot afford >= 4096 output tokens`);
+  }
+  const maxTokens = Math.min(GENERATE_MAX_TOKENS, maxAffordableOut);
+
   const stream = getClient().messages.stream({
     model: MODEL,
-    max_tokens: GENERATE_MAX_TOKENS,
+    max_tokens: maxTokens,
     system,
     messages,
     output_config: { format: plainFormat(CandidateOutput), effort },
@@ -306,7 +325,7 @@ export async function generateCandidate(
     };
   }
   if (final.stop_reason === "max_tokens") {
-    return { ok: false, parsed: null, stopReason: "max_tokens", error: `hit max_tokens=${GENERATE_MAX_TOKENS}`, cost, usage: final.usage };
+    return { ok: false, parsed: null, stopReason: "max_tokens", error: `hit max_tokens=${maxTokens}`, cost, usage: final.usage };
   }
   const parsed = parseTextJson(final, CandidateOutput);
   if (!parsed) {
@@ -359,8 +378,8 @@ export async function judgeScreens(
   budget: Budget,
   preface?: string,
 ): Promise<CallResult<JudgeOutput>> {
-  budget.beforeCall();
-  if (MOCK) return mockJudge(budget);
+  budget.beforeCall(JUDGE_RESERVE_USD);
+  if (isMock()) return mockJudge(budget);
 
   const content: Anthropic.ContentBlockParam[] = [];
   if (preface) content.push({ type: "text", text: preface });
@@ -389,10 +408,47 @@ export async function judgeScreens(
   return { ok: true, parsed, stopReason: msg.stop_reason, cost, usage: msg.usage };
 }
 
+/** Pairwise comparative vision judge call for the finals bracket. */
+export async function judgePairwise(
+  rubric: string,
+  images: JudgeImage[],
+  budget: Budget,
+  preface?: string,
+): Promise<CallResult<PairwiseOutput>> {
+  budget.beforeCall(JUDGE_RESERVE_USD);
+  if (isMock()) return mockPairwise(budget);
+
+  const content: Anthropic.ContentBlockParam[] = [];
+  if (preface) content.push({ type: "text", text: preface });
+  for (const im of images) {
+    const data = (await fsp.readFile(im.pngPath)).toString("base64");
+    content.push({ type: "text", text: im.label });
+    content.push({ type: "image", source: { type: "base64", media_type: "image/png", data } });
+  }
+  content.push({ type: "text", text: "Compare Finalist A and Finalist B per the rubric and return winner (\"A\" or \"B\") and reason." });
+
+  const msg = await getClient().messages.create({
+    model: MODEL,
+    max_tokens: 2000,
+    system: [{ type: "text", text: rubric, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content }],
+    output_config: { format: plainFormat(PairwiseOutput), effort: effortFor("JUDGE_EFFORT", "low") },
+  });
+  const cost = costOf(msg.usage);
+  budget.record(cost.usd);
+  if (msg.stop_reason === "refusal" || msg.stop_reason === "max_tokens") {
+    return { ok: false, parsed: null, stopReason: msg.stop_reason, error: `pairwise judge stopped: ${msg.stop_reason}`, cost, usage: msg.usage };
+  }
+  const parsed = parseTextJson(msg, PairwiseOutput);
+  if (!parsed) return { ok: false, parsed: null, stopReason: msg.stop_reason, error: "pairwise judge output did not parse", cost, usage: msg.usage };
+  return { ok: true, parsed, stopReason: msg.stop_reason, cost, usage: msg.usage };
+}
+
 // ---- mock mode (ANTHROPIC_MOCK=1) --------------------------------------------
 
 const MOCK_DIR = path.join(ORCHESTRATOR_DIR, "test", "mock");
 let mockCandidateCalls = 0;
+let mockPairwiseCalls = 0;
 
 async function mockCandidate(budget: Budget): Promise<CallResult<CandidateOutput>> {
   mockCandidateCalls++;
@@ -417,6 +473,30 @@ async function mockJudge(budget: Budget): Promise<CallResult<JudgeOutput>> {
   const file = process.env.ANTHROPIC_MOCK_JUDGE ?? path.join(MOCK_DIR, "judge.json");
   const parsed = JudgeOutput.parse(JSON.parse(await fsp.readFile(file, "utf8")));
   const usage: UsageLike = { input_tokens: 4500, output_tokens: 200 };
+  const cost = costOf(usage);
+  budget.record(cost.usd);
+  return { ok: true, parsed, stopReason: "end_turn", cost, usage };
+}
+
+async function mockPairwise(budget: Budget): Promise<CallResult<PairwiseOutput>> {
+  mockPairwiseCalls++;
+  let parsed: PairwiseOutput;
+  if (process.env.ANTHROPIC_MOCK_PAIRWISE) {
+    const raw = JSON.parse(await fsp.readFile(process.env.ANTHROPIC_MOCK_PAIRWISE, "utf8")) as
+      | { rounds?: PairwiseOutput[] }
+      | PairwiseOutput;
+    if ("rounds" in raw && Array.isArray(raw.rounds) && raw.rounds.length > 0) {
+      parsed = PairwiseOutput.parse(raw.rounds[Math.min(mockPairwiseCalls - 1, raw.rounds.length - 1)]);
+    } else {
+      parsed = PairwiseOutput.parse(raw);
+    }
+  } else {
+    parsed = {
+      winner: "A",
+      reason: "Mock pairwise judge: Finalist A shows stronger structural adherence and visual craft.",
+    };
+  }
+  const usage: UsageLike = { input_tokens: 8000, output_tokens: 180 };
   const cost = costOf(usage);
   budget.record(cost.usd);
   return { ok: true, parsed, stopReason: "end_turn", cost, usage };

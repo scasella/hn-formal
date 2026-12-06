@@ -7,7 +7,7 @@ import { envInt, log } from "./util.js";
 const USAGE = `usage: npm run cli -- <command> [options]
 
   fetch      --out data/latest.json [--cache orchestrator/.cache/items]
-  candidate  --n <i> --run <runId> [--data data/latest.json] [--rounds 10] [--out runs/<runId>/cand-<i>.json] [--candidates 16]
+  candidate  --n <i> --run <runId> [--data data/latest.json] [--rounds 6] [--out runs/<runId>/cand-<i>.json] [--candidates 16]
   tier2      --site out/ --out report.json [--all-pages]
   judge      --site out/ --out judge.json [--shots <dir>]
   aggregate  --run <runId> [--dir runs/<runId>/] [--no-release]
@@ -16,7 +16,7 @@ const USAGE = `usage: npm run cli -- <command> [options]
   readme     (rewrite the generation section of README.md from releases/index.json)
   site-extras --out out/   (feed.xml, sitemap.xml, preview.png next to the rendered site)
   baseline   --fixtures fixtures/baseline/<ts> [--data d.json] [--site dir] [--out report.json]   (exit 1 on FAIL)
-  redesign   [--run <runId>] [--candidates 16] [--rounds 10] [--parallel 1] [--data data/latest.json]
+  redesign   [--run <runId>] [--candidates 16] [--rounds 6] [--parallel 1] [--data data/latest.json]
   spend      [--month [YYYY-MM]]
 
 Every command exits 0 with "paused" when KILL_SWITCH exists at the repo root.
@@ -64,7 +64,7 @@ async function main(argv: string[]): Promise<number> {
         n,
         run: values.run,
         data: values.data ?? "data/latest.json",
-        rounds: num(values.rounds, 10, "rounds"),
+        rounds: num(values.rounds, 6, "rounds"),
         out: values.out ?? `runs/${values.run}/cand-${n}.json`,
         candidates: num(values.candidates, envInt("CANDIDATES", 16), "candidates"),
       });
@@ -156,7 +156,7 @@ async function main(argv: string[]): Promise<number> {
       await cmdRedesign({
         run: values.run,
         candidates: num(values.candidates, 16, "candidates"),
-        rounds: num(values.rounds, 10, "rounds"),
+        rounds: num(values.rounds, 6, "rounds"),
         parallel: num(values.parallel, 1, "parallel"),
         data: values.data,
       });

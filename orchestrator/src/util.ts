@@ -72,12 +72,16 @@ export function tail(s: string, max = 12_000): string {
   return `...[${s.length - max} chars truncated]...\n` + s.slice(s.length - max);
 }
 
-export function envInt(name: string, def: number): number {
+export function envNum(name: string, def: number): number {
   const v = process.env[name];
   if (v === undefined || v === "") return def;
   const n = Number(v);
   if (!Number.isFinite(n)) throw new Error(`${name} must be a number, got ${JSON.stringify(v)}`);
   return n;
+}
+
+export function envInt(name: string, def: number): number {
+  return envNum(name, def);
 }
 
 export function envStr(name: string, def: string): string {

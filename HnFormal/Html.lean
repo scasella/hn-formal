@@ -60,6 +60,12 @@ theorem escape_no_quote (s : String) : '"' ∉ (escape s).toList := by
 
 def voidTags : List String := ["br", "meta", "link", "hr", "img", "input", "wbr"]
 
+/-- Void elements cannot carry children (since `render` omits any closing tag
+and child list for them). -/
+def voidOk : Dom → Bool
+  | .text _ => true
+  | .el t _ cs => !voidTags.contains t || cs.isEmpty
+
 def attrsToString (a : List (String × String)) : String :=
   String.join (a.map fun (k, v) => " " ++ k ++ "=\"" ++ escape v ++ "\"")
 
@@ -73,6 +79,32 @@ def renderList : List Dom → String
   | [] => ""
   | d :: ds => render d ++ renderList ds
 end
+
+theorem voidOk_empty_of_void {t : String} {a : List (String × String)} {cs : List Dom}
+    (h : voidOk (.el t a cs) = true) (hv : voidTags.contains t = true) : cs = [] := by
+  simp only [voidOk, hv, Bool.not_true, Bool.false_or] at h
+  exact List.isEmpty_iff.1 h
+
+theorem render_el_eq_full {t : String} {a : List (String × String)} {cs : List Dom}
+    (h : voidOk (.el t a cs) = true) (hcs : cs ≠ []) :
+    render (.el t a cs) = "<" ++ t ++ attrsToString a ++ ">" ++ renderList cs ++ "</" ++ t ++ ">" := by
+  have hnot : t ∉ voidTags := by
+    intro hm
+    have hv : voidTags.contains t = true := List.contains_iff_mem.2 hm
+    exact hcs (voidOk_empty_of_void h hv)
+  simp [render, hnot]
+
+/-- If every node in `d` satisfies `voidOk`, no element's child list is ever
+discarded by `Html.render`. -/
+theorem render_no_discard (d : Dom) (h : (Dom.nodes d).all voidOk = true) :
+    ∀ t a cs, .el t a cs ∈ Dom.nodes d →
+      (voidTags.contains t = true → cs = [] ∧ renderList cs = "") ∧
+      (cs ≠ [] → render (.el t a cs) = "<" ++ t ++ attrsToString a ++ ">" ++ renderList cs ++ "</" ++ t ++ ">") := by
+  intro t a cs hmem
+  have hok : voidOk (.el t a cs) = true := List.all_eq_true.1 h _ hmem
+  refine ⟨fun hv => ?_, fun hcs => render_el_eq_full hok hcs⟩
+  have hnil := voidOk_empty_of_void hok hv
+  exact ⟨hnil, by simp [hnil, renderList]⟩
 
 def document (d : Dom) : String := "<!doctype html>\n" ++ render d ++ "\n"
 

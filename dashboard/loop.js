@@ -128,7 +128,8 @@
           el('div', null, [el('dt', { text: 'axe' }), el('dd', { text: fmtNum(t2.axe) })]),
           el('div', null, [el('dt', { text: 'min contrast' }), el('dd', { text: isNum(t2.contrastMin) ? t2.contrastMin.toFixed(2) + ':1' : '–' })]),
           el('div', null, [el('dt', { text: 'reflow' }), el('dd', { text: isNum(t2.reflowWidth) ? t2.reflowWidth + 'px' : '–' })]),
-          el('div', null, [el('dt', { text: 'csp' }), el('dd', { text: String(t2.csp || '–') })])
+          el('div', null, [el('dt', { text: 'csp' }), el('dd', { text: String(t2.csp || '–') })]),
+          el('div', null, [el('dt', { text: 'layout' }), el('dd', { text: String(t2.layout || '–') })])
         ])
       ]),
       el('dt', { text: 'Model' }), el('dd', { text: (rel.model || '–') + (isNum(rel.repairRounds) ? ', ' + rel.repairRounds + ' repair round' + (rel.repairRounds === 1 ? '' : 's') : '') }),
