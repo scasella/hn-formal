@@ -1,5 +1,43 @@
 [
   {
+    "id": "20261206-123308-e8649ae",
+    "runId": "20261206-121003",
+    "specVersion": 3,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.26,
+      "reflowWidth": 375,
+      "csp": "ok"
+    },
+    "judge": {
+      "score": 77,
+      "notes": "The front page follows the brief closely: every story is a bordered card with a serif heading, a domain pill tag, and metadata along the bottom, arranged in a 3-across grid at 1280px that collapses to one column at 375px. The thread page uses nested-looking comment cards, but the indent for replies is only a thin left rule on one reply, so the nesting depth is weakly visible. Metadata is small and muted, so titles lead, though some card bottoms look uneven where metadata wraps to a second line. The brief's required <article> and heading structure cannot be confirmed from screenshots alone.",
+      "adherence": 84,
+      "novelty": 74,
+      "craft": 72
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.0889,
+    "previousRelease": "20261205-123215-cd4c18a",
+    "diffStat": "+91 -244",
+    "candidate": 9,
+    "brief": "cards on a grid",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1796560388
+  },
+  {
     "id": "20261205-123215-cd4c18a",
     "runId": "20261205-121313",
     "specVersion": 3,
