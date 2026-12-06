@@ -1,5 +1,9 @@
 # hn-formal: design decisions
 
+> **Navigation:** [README](README.md) · [Live Site](https://scasella.github.io/hn-formal/) · [Loop Dashboard (`/loop/`)](https://scasella.github.io/hn-formal/loop/) · [Spec (`Spec.lean`)](HnFormal/Spec.lean) · [Interface Contract](CONTRACT.md) · [Orchestrator CLI](orchestrator/README.md)
+>
+> *This document captures the architectural thesis, two-tier verification boundary, trusted computing base, and chronological build log from v0 through Spec v4 & Loop v2. For a quick tour, start at [README.md](README.md).*
+
 Status: agreed in grilling session, 2026-10-08. v0 built the same day; see
 "What the build changed" at the end.
 

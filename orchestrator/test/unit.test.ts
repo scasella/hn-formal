@@ -226,12 +226,17 @@ test("README generation section: current screenshot, previous thumbnails, no jud
   const rel = (id: string, score: number | null, extra: Record<string, unknown> = {}) =>
     ({ id, runId: "R", specVersion: 2, tier1: { lakeBuild: "ok", axioms: [], selftest: "ok" }, tier2: { vnu: 0, axe: 0, contrastMin: 5, reflowWidth: 375, csp: "ok" },
       judge: { score, notes: "SECRET-NOTES" }, model: "m", repairRounds: 1, costUsd: 0.0312, previousRelease: null, diffStat: "+1 -1", ...extra }) as any;
-  const reports = [rel("20261009-134625-aaaaaaa", 72, { brief: "cards <b>", domChanged: true }), rel("20261009-105817-bbbbbbb", 74), rel("20261009-003724-ccccccc", null)];
+  const reports = [rel("20261009-134625-aaaaaaa", 72, { brief: "cards <b>", domChanged: true, judge: { score: 72, adherence: 80, novelty: 65, craft: 70, notes: "SECRET-NOTES" } }), rel("20261009-105817-bbbbbbb", 74, { brief: "compact dashboard" }), rel("20261009-003724-ccccccc", null)];
   const sec = renderGenerationSection(reports);
   assert.ok(sec.startsWith(README_START) && sec.endsWith(README_END));
   assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/index-1280.png"));
-  assert.ok(sec.includes('brief "cards b"') && sec.includes("judge 72/100") && sec.includes("new DOM") && sec.includes("1 repair round ·"));
-  assert.ok(sec.includes("releases/20261009-105817-bbbbbbb/index-375.png") && sec.includes("releases/20261009-003724-ccccccc/index-375.png"));
+  assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/Render.lean"));
+  assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/style.css"));
+  assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/index-375.png"));
+  assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/item-1280.png"));
+  assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/report.json"));
+  assert.ok(sec.includes('brief "cards b"') && sec.includes("judge 72/100 (adherence 80, novelty 65, craft 70)") && sec.includes("new DOM") && sec.includes("1 repair round ·"));
+  assert.ok(sec.includes("releases/20261009-105817-bbbbbbb/index-375.png") && sec.includes("compact dashboard") && sec.includes("releases/20261009-003724-ccccccc/index-375.png"));
   assert.ok(!sec.includes("SECRET-NOTES"));
   // rollback target becomes current
   assert.ok(renderGenerationSection(reports, "20261009-105817-bbbbbbb").includes("releases/20261009-105817-bbbbbbb/index-1280.png"));
@@ -351,7 +356,8 @@ test("site-extras: feed and sitemap are deterministic, escaped, and the preview 
   assert.ok(feed.includes("<title>Generation 20261009-235900-437def3</title>"));
   assert.ok(!feed.includes("MODEL OUTPUT"), "judge notes never enter the feed");
   assert.ok(feed.includes("https://example.test/hn/loop/releases/20261010-103156-c4ed73e/index-1280.png"));
-  assert.equal(releaseSummary(reports[0]!), 'Brief "cards & grids". Judge 80/100, novelty 70. Spec v3. New DOM. 1 repair round, $0.12.');
+  assert.ok(feed.includes("Render.lean"));
+  assert.equal(releaseSummary(reports[0]!), 'Brief "cards & grids". Judge 80/100 (adherence 85, novelty 70, craft 75). Spec v3. New DOM. 1 repair round, $0.12.');
   const map = renderSitemap("https://example.test/hn/");
   assert.ok(map.includes("<loc>https://example.test/hn/</loc>") && map.includes("<loc>https://example.test/hn/loop/</loc>"));
   assert.ok(!map.includes("item/"), "item pages are not in the sitemap");

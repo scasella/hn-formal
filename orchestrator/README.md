@@ -1,5 +1,7 @@
 # orchestrator
 
+> **Navigation:** [Root README](../README.md) · [Design Decisions](../DESIGN.md) · [Interface Contract](../CONTRACT.md) · [Spec (`Spec.lean`)](../HnFormal/Spec.lean) · [Live Loop Dashboard (`/loop/`)](https://scasella.github.io/hn-formal/loop/)
+
 TypeScript CLI for the hn-formal loop: fetch HN data, run redesign candidates
 through the Lean build and the browser checks, judge, release, roll back.
 Binding interface: [`../CONTRACT.md`](../CONTRACT.md).

@@ -1,5 +1,9 @@
 # Interface contract
 
+> **Navigation:** [README](README.md) · [Design Decisions](DESIGN.md) · [Spec (`Spec.lean`)](HnFormal/Spec.lean) · [Orchestrator CLI](orchestrator/README.md) · [Live Site](https://scasella.github.io/hn-formal/) · [Loop Dashboard (`/loop/`)](https://scasella.github.io/hn-formal/loop/)
+>
+> *This is the binding boundary between the Lean 4 library, the AI-editable renderer (`Render.lean` + `style.css`), the TypeScript orchestrator, and GitHub Pages.*
+
 Three parts, built in parallel. This file is the agreement between them.
 Change it only with a commit that touches all affected parts.
 

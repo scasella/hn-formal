@@ -30,9 +30,17 @@ function iso(sec: number): string {
 
 /** Release facts as one sentence, deterministic. */
 export function releaseSummary(r: ReleaseReport): string {
+  const subs: string[] = [];
+  if (r.judge.adherence !== undefined) subs.push(`adherence ${r.judge.adherence}`);
+  if (r.judge.novelty !== undefined) subs.push(`novelty ${r.judge.novelty}`);
+  if (r.judge.craft !== undefined) subs.push(`craft ${r.judge.craft}`);
+  const judgeStr =
+    r.judge.score !== null
+      ? `Judge ${r.judge.score}/100${subs.length ? ` (${subs.join(", ")})` : ""}.`
+      : null;
   const parts = [
     r.brief ? `Brief "${r.brief}".` : null,
-    r.judge.score !== null ? `Judge ${r.judge.score}/100${r.judge.novelty !== undefined ? `, novelty ${r.judge.novelty}` : ""}.` : null,
+    judgeStr,
     `Spec v${r.specVersion}.`,
     r.domChanged === true ? "New DOM." : r.domChanged === false ? "CSS-only restyle." : null,
     `${r.repairRounds} repair round${r.repairRounds === 1 ? "" : "s"}, $${r.costUsd.toFixed(2)}.`,
@@ -49,7 +57,7 @@ export function renderFeed(reports: ReleaseReport[], siteUrl = SITE_URL): string
     `<?xml version="1.0" encoding="utf-8"?>`,
     `<feed xmlns="http://www.w3.org/2005/Atom">`,
     `  <title>HN, formally: generations</title>`,
-    `  <subtitle>The Hacker News front page, redesigned every night by an AI and proven in Lean 4 before it ships.</subtitle>`,
+    `  <subtitle>The Hacker News front page, redesigned nightly by an AI, proven in Lean 4 against Spec.lean, and checked in Chromium before shipping without human review.</subtitle>`,
     `  <id>${esc(siteUrl)}feed.xml</id>`,
     `  <link href="${esc(siteUrl)}" />`,
     `  <link rel="self" href="${esc(siteUrl)}feed.xml" />`,
@@ -57,9 +65,20 @@ export function renderFeed(reports: ReleaseReport[], siteUrl = SITE_URL): string
     `  <author><name>hn-formal</name><uri>${esc(REPO_URL)}</uri></author>`,
   ];
   for (const r of reports) {
-    const shot = `${siteUrl}loop/releases/${encodeURIComponent(r.id)}/index-1280.png`;
-    const files = `${REPO_URL}/tree/main/releases/${encodeURIComponent(r.id)}`;
+    const idEnc = encodeURIComponent(r.id);
+    const shot = `${siteUrl}loop/releases/${idEnc}/index-1280.png`;
+    const files = `${REPO_URL}/tree/main/releases/${idEnc}`;
+    const blobBase = `${REPO_URL}/blob/main/releases/${idEnc}`;
     const title = r.brief ? `Generation ${r.id}: ${r.brief}` : `Generation ${r.id}`;
+    const summary = releaseSummary(r);
+    const bodyHtml =
+      `<p><a href="${esc(siteUrl)}"><img src="${esc(shot)}" alt="${esc(title)}" /></a></p>` +
+      `<p>${esc(summary)}</p>` +
+      `<p><a href="${esc(siteUrl)}">Live site</a> · ` +
+      `<a href="${esc(`${blobBase}/Render.lean`)}">Render.lean proof</a> · ` +
+      `<a href="${esc(`${blobBase}/style.css`)}">style.css</a> · ` +
+      `<a href="${esc(`${blobBase}/report.json`)}">report.json</a> · ` +
+      `<a href="${esc(`${siteUrl}loop/`)}">Loop gallery</a></p>`;
     lines.push(
       `  <entry>`,
       `    <title>${esc(title)}</title>`,
@@ -68,7 +87,8 @@ export function renderFeed(reports: ReleaseReport[], siteUrl = SITE_URL): string
       `    <link rel="enclosure" type="image/png" href="${esc(shot)}" />`,
       `    <link rel="related" href="${esc(files)}" />`,
       `    <updated>${iso(r.createdAt ?? newest)}</updated>`,
-      `    <summary>${esc(releaseSummary(r))}</summary>`,
+      `    <summary>${esc(summary)}</summary>`,
+      `    <content type="html">${esc(bodyHtml)}</content>`,
       `  </entry>`,
     );
   }
