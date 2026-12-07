@@ -235,7 +235,7 @@ test("README generation section: current screenshot, previous thumbnails, no jud
   assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/index-375.png"));
   assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/item-1280.png"));
   assert.ok(sec.includes("releases/20261009-134625-aaaaaaa/report.json"));
-  assert.ok(sec.includes('brief "cards b"') && sec.includes("judge 72/100 (adherence 80, novelty 65, craft 70)") && sec.includes("new DOM") && sec.includes("1 repair round ·"));
+  assert.ok(sec.includes('## Live right now: "cards b"') && sec.includes("**Judge:** 72/100 (brief 80, novelty 65, craft 70)") && sec.includes("new HTML structure") && sec.includes("1 repair round,"));
   assert.ok(sec.includes("releases/20261009-105817-bbbbbbb/index-375.png") && sec.includes("compact dashboard") && sec.includes("releases/20261009-003724-ccccccc/index-375.png"));
   assert.ok(!sec.includes("SECRET-NOTES"));
   // rollback target becomes current
@@ -249,7 +249,7 @@ test("README generation section: current screenshot, previous thumbnails, no jud
   assert.equal(await updateReadme(reports, { readmePath: p }), true);
   assert.equal(await updateReadme(reports, { readmePath: p }), false);
   const text = await fs.readFile(p, "utf8");
-  assert.ok(text.startsWith("# x\n\n") && text.endsWith("\n\nrest\n") && text.includes("## Current generation"));
+  assert.ok(text.startsWith("# x\n\n") && text.endsWith("\n\nrest\n") && text.includes('## Live right now: "cards b"'));
   await fs.writeFile(p, "# no markers\n");
   assert.equal(await updateReadme(reports, { readmePath: p }), false);
 });

@@ -11,9 +11,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="How HN, formally works: an AI redesigns the Hacker News front page every night, each design is proven in Lean 4 before it ships, and every generation is here with its screenshots, scores and cost.">
+  <meta name="description" content="How HN, formally works: every night an AI redesigns Hacker News from scratch, proves in Lean 4 that every story and comment renders faithfully, and ships without human review.">
   <meta property="og:title" content="How HN, formally works">
-  <meta property="og:description" content="An AI redesigns the Hacker News front page every night. Each design is proven in Lean 4 to render the data correctly before it ships, with no human review. Every generation, with screenshots, scores and cost.">
+  <meta property="og:description" content="Every night an AI redesigns the Hacker News front page, proves in Lean 4 that the data renders faithfully, and ships with no human review. Explore every generation, proof, and run.">
   <meta property="og:image" content="https://scasella.github.io/hn-formal/preview.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
       <p class="brand"><a href="../">HN, formally</a> <span class="brand-sub">/ loop</span></p>
       <nav aria-label="Site">
         <a href="../">Live Site</a>
-        <a href="#gallery-panel">Generations</a>
+        <a href="#gallery-panel">Designs</a>
         <a href="#runs">Runs</a>
-        <a href="#claims">Proof &amp; Checks</a>
+        <a href="#claims">Trust Model</a>
         <a href="../spec/Spec.lean">Spec.lean</a>
         <a href="../feed.xml">Feed</a>
         <a href="https://github.com/scasella/hn-formal">GitHub</a>
@@ -40,23 +40,23 @@
 
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Autonomous UI evolution under formal verification</p>
+      <p class="eyebrow">Generative design inside a formal proof</p>
       <h1 id="hero-title">How HN, formally works</h1>
       <p class="lede">
-        Every night at 03:17 UTC, sixteen parallel AI candidates rewrite
-        <a href="../">the front page</a> renderer and stylesheet from rotating design briefs.
-        A candidate can ship only after the Lean 4 kernel accepts its proof of
-        <code>HnFormal.Render.render_ok</code>—guaranteeing exact API structure,
-        data fidelity, safe HTML sanitization, and a strict content gate for <em>all</em>
-        possible inputs—and headless Chromium clears HTML validity, accessibility,
-        contrast, 375px reflow, CSP, and geometric reading-order checks. No human reviews
-        the winner before it goes live.
+        Every night, sixteen AI candidates redesign <a href="../">the front page</a> and its
+        discussion threads from scratch—new HTML layout, new typography, new palette. Nobody
+        reviews the code before it goes live. Instead, each candidate writes its renderer in
+        Lean 4 alongside a mathematical proof that, for <em>every possible Hacker News API
+        response</em>, every story, nested comment thread, link, and word of text is preserved
+        faithfully. Candidates that pass the Lean kernel are then tested in a real browser for
+        contrast, mobile layout, accessibility, and visual reading order before a head-to-head
+        visual bracket picks the winner.
       </p>
       <dl class="stats" id="stats" aria-label="Loop telemetry">
         <div>
-          <dt>Generations</dt>
+          <dt>Shipped designs</dt>
           <dd id="stat-releases">–</dd>
-          <dd class="stat-sub" id="stat-releases-sub">Shipped with zero review</dd>
+          <dd class="stat-sub" id="stat-releases-sub">Zero human review</dd>
         </div>
         <div>
           <dt>Nightly runs</dt>
@@ -64,61 +64,61 @@
           <dd class="stat-sub" id="stat-runs-sub">–</dd>
         </div>
         <div>
-          <dt>Tier 1 proof pass</dt>
+          <dt>Lean proof pass</dt>
           <dd id="stat-t1-rate">–</dd>
-          <dd class="stat-sub" id="stat-t1-sub">Lean 4 kernel + axioms</dd>
+          <dd class="stat-sub" id="stat-t1-sub">Checked by Lean 4 kernel</dd>
         </div>
         <div>
-          <dt>Tier 2 browser pass</dt>
+          <dt>Browser suite pass</dt>
           <dd id="stat-t2-rate">–</dd>
-          <dd class="stat-sub" id="stat-t2-sub">vnu · axe · contrast · layout</dd>
+          <dd class="stat-sub" id="stat-t2-sub">HTML · contrast · mobile · order</dd>
         </div>
         <div>
           <dt>Total API spend</dt>
           <dd id="stat-spend">–</dd>
-          <dd class="stat-sub">Cap $3.00/day · $90/mo</dd>
+          <dd class="stat-sub">Capped at $3/day · $90/mo</dd>
         </div>
         <div>
-          <dt>Active spec</dt>
+          <dt>Current spec</dt>
           <dd id="stat-spec">–</dd>
-          <dd class="stat-sub">Spec v4 live on main</dd>
+          <dd class="stat-sub">Human-written, AI read-only</dd>
         </div>
       </dl>
     </section>
 
     <section class="panel" aria-labelledby="pipeline-title">
       <div class="panel-head">
-        <h2 id="pipeline-title">The 4-stage nightly loop</h2>
-        <p class="panel-note">Two cadences: nightly redesign (03:17 UTC) + 15-minute live API re-render via the proven binary.</p>
+        <h2 id="pipeline-title">Inside a nightly run</h2>
+        <p class="panel-note">One redesign loop per night, plus live story refreshes every 15 minutes from the compiled Lean binary.</p>
       </div>
       <ol class="pipeline">
         <li class="stage">
-          <span class="stage-num">Stage 1</span>
-          <h3>16 briefed candidates</h3>
-          <p><code>claude-haiku-5-5</code> generates a full <code>Render.lean</code> and <code>style.css</code> across 16 rotating briefs (20 total minus 4 recent winners on cooldown), with up to 6 compiler/browser repair rounds inside $0.175 per slot.</p>
+          <span class="stage-num">Step 1</span>
+          <h3>16 distinct design briefs</h3>
+          <p>Sixteen parallel jobs prompt <code>claude-haiku-5-5</code> with different structural briefs—a spreadsheet grid, a Swiss poster, book paper, a card catalog, a retro BBS—while the last four winning styles sit out on cooldown. Each job gets up to 6 repair rounds inside a $0.175 slot budget.</p>
         </li>
         <li class="stage">
-          <span class="stage-num">Stage 2</span>
-          <h3>Tier 1: Lean 4 kernel</h3>
-          <p><code>css-lint.sh</code> bans text injection and external URLs; <code>lake build</code> checks <code>render_ok</code>; <code>axiom-check.sh</code> enforces <code>{propext, Classical.choice, Quot.sound}</code> only (no <code>sorry</code>, no <code>native_decide</code>); <code>hnformal selftest</code> sanity-checks fixtures.</p>
+          <span class="stage-num">Step 2</span>
+          <h3>Tier 1: The Lean 4 proof</h3>
+          <p>The AI may edit only <code>Render.lean</code> and <code>style.css</code>. Lean compiles the renderer and checks its proof of <code>render_ok</code> against the frozen specification, rejecting <code>sorry</code>, custom axioms, and <code>native_decide</code>. Compiler errors feed straight back into the next repair round.</p>
         </li>
         <li class="stage">
-          <span class="stage-num">Stage 3</span>
-          <h3>Tier 2: Chromium suite</h3>
-          <p>Headless Playwright verifies zero <code>vnu.jar</code> HTML errors across all 31 pages, zero serious/critical <code>axe-core</code> violations, WCAG contrast (&ge; 4.5:1), 375px reflow, CSP compliance, and monotonic visible story reading order.</p>
+          <span class="stage-num">Step 3</span>
+          <h3>Tier 2: Real browser checks</h3>
+          <p>Every proven build is opened in headless Chromium at 1280px desktop and 375px mobile widths to verify valid HTML5, screen-reader accessibility, WCAG color contrast, zero horizontal overflow, no external requests, and visible top-to-bottom story order.</p>
         </li>
         <li class="stage">
-          <span class="stage-num">Stage 4</span>
-          <h3>Finals &amp; live deploy</h3>
-          <p>A vision judge scores passers on brief adherence (40%), novelty vs. the live site (30%), and craft (30%), then runs a top-4 pairwise bracket. The winner commits to <code>main</code>; every 15 minutes <code>hnformal render</code> publishes fresh zero-JS HTML.</p>
+          <span class="stage-num">Step 4</span>
+          <h3>Visual finals &amp; live deploy</h3>
+          <p>A vision model scores passing designs against the current live site so repeats lose, then pits the top four finalists against each other side by side. The winner commits straight to <code>main</code>, and every 15 minutes the compiled binary renders fresh zero-JS HTML.</p>
         </li>
       </ol>
     </section>
 
     <section class="panel" id="current-panel" aria-labelledby="current-title">
       <div class="panel-head">
-        <h2 id="current-title">Current generation</h2>
-        <p class="panel-note">The build serving <a href="../">the live site</a> right now.</p>
+        <h2 id="current-title">Live right now</h2>
+        <p class="panel-note">The verified design currently serving <a href="../">the front page</a>.</p>
       </div>
       <div id="current" class="current">
         <p class="empty" id="current-loading">Loading…</p>
@@ -128,36 +128,36 @@
     <section class="panel" id="gallery-panel" aria-labelledby="gallery-title">
       <div class="panel-head">
         <div>
-          <h2 id="gallery-title">All generations</h2>
-          <p class="panel-note">Every shipped generation passed Tier 1 and Tier 2; the vision judge only ranks.</p>
+          <h2 id="gallery-title">Design archive</h2>
+          <p class="panel-note">Every design below passed both the Lean 4 kernel and the Chromium browser suite before shipping.</p>
         </div>
         <p class="panel-note" id="gallery-count" aria-live="polite"></p>
       </div>
       <div class="toolbar" role="region" aria-label="Filter and view generations">
         <div class="field-group field-search">
           <label for="gallery-search">Search brief or ID</label>
-          <input id="gallery-search" type="search" placeholder="e.g. brutalist, grid, 202612…" autocomplete="off">
+          <input id="gallery-search" type="search" placeholder="e.g. poster, brutalist, spreadsheet…" autocomplete="off">
         </div>
         <div class="field-group">
-          <label for="gallery-brief">Brief</label>
+          <label for="gallery-brief">Design brief</label>
           <select id="gallery-brief">
             <option value="">All briefs</option>
           </select>
         </div>
         <div class="field-group">
-          <label for="gallery-sort">Sort</label>
+          <label for="gallery-sort">Sort by</label>
           <select id="gallery-sort">
             <option value="newest">Newest first</option>
-            <option value="score">Highest judge score</option>
-            <option value="novelty">Highest novelty</option>
+            <option value="score">Highest score</option>
+            <option value="novelty">Most novel</option>
             <option value="oldest">Oldest first</option>
           </select>
         </div>
         <div class="field-group">
-          <span class="field-label" id="gallery-view-label">Thumbnail</span>
+          <span class="field-label" id="gallery-view-label">Preview</span>
           <div class="seg" role="group" aria-labelledby="gallery-view-label" id="gallery-view">
-            <button type="button" class="seg-btn" data-view="index-375.png" aria-pressed="true">375px</button>
-            <button type="button" class="seg-btn" data-view="index-1280.png" aria-pressed="false">1280px</button>
+            <button type="button" class="seg-btn" data-view="index-375.png" aria-pressed="true">Mobile (375px)</button>
+            <button type="button" class="seg-btn" data-view="index-1280.png" aria-pressed="false">Desktop (1280px)</button>
             <button type="button" class="seg-btn" data-view="item-1280.png" aria-pressed="false">Thread</button>
           </div>
         </div>
@@ -168,12 +168,12 @@
     <section class="panel" id="runs" aria-labelledby="runs-title">
       <div class="panel-head">
         <div>
-          <h2 id="runs-title">Run history</h2>
-          <p class="panel-note">Every nightly redesign run, including <code>no-passer</code> runs. Inspect full per-candidate logs via GitHub JSON or inline when bundled.</p>
+          <h2 id="runs-title">Run log</h2>
+          <p class="panel-note">Every redesign run, including nights when nothing passed and the previous design stayed up.</p>
         </div>
         <div class="runs-controls" role="group" aria-label="Filter runs">
           <button type="button" class="seg-btn" id="runs-filter-all" aria-pressed="true">All runs</button>
-          <button type="button" class="seg-btn" id="runs-filter-fail" aria-pressed="false">No-passer / failures</button>
+          <button type="button" class="seg-btn" id="runs-filter-fail" aria-pressed="false">Non-release runs</button>
           <span class="panel-note" id="runs-count" aria-live="polite"></span>
         </div>
       </div>
@@ -185,9 +185,9 @@
               <th scope="col" class="num">Candidates</th>
               <th scope="col" class="num">Tier 1</th>
               <th scope="col" class="num">Tier 2</th>
-              <th scope="col">Released</th>
+              <th scope="col">Shipped</th>
               <th scope="col" class="num">Cost</th>
-              <th scope="col">Stop reason</th>
+              <th scope="col">Outcome</th>
               <th scope="col"><span class="visually-hidden">Details</span></th>
             </tr>
           </thead>
@@ -199,76 +199,69 @@
 
     <section class="panel two-col" id="claims" aria-labelledby="claims-title">
       <div class="panel-head span">
-        <h2 id="claims-title">What is proven, what is checked, what is trusted</h2>
-        <p class="panel-note">Static documentation maintained by hand from <a href="https://github.com/scasella/hn-formal/blob/main/DESIGN.md">DESIGN.md</a>. It does not change when a release ships.</p>
+        <h2 id="claims-title">What is proven, what is checked, and what is trusted</h2>
+        <p class="panel-note">Maintained by hand from <a href="https://github.com/scasella/hn-formal/blob/main/DESIGN.md">DESIGN.md</a> so the loop can never rewrite its own guarantees.</p>
       </div>
       <div class="claim">
-        <h3><span class="tag tag-proven">Tier 1</span> Proven in Lean 4</h3>
-        <p class="claim-sub">Checked by the Lean kernel for every possible API input. No <code>native_decide</code>, no axioms beyond <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>; CI verifies the axiom set of <code>render_ok</code> on every build.</p>
+        <h3><span class="tag tag-proven">Tier 1</span> Mathematically proven in Lean 4</h3>
+        <p class="claim-sub">Verified by the Lean kernel across every possible API input, using only standard foundational axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</p>
         <ul>
-          <li>Structure: 30 items in API rank order; each item's title, url, domain, points, author, age and comments link; the "More" link.</li>
-          <li>The full comment tree at any depth, with parent/child nesting preserved, plus total cycle-cutting comment-tree assembly in <code>Tree.lean</code> (every node came from lookup as a comment with no ancestor re-entry).</li>
-          <li>Data fidelity to the API: every rendered value comes from the item it belongs to (<code>StoryOk</code>, <code>CommentOk</code>).</li>
-          <li>Landmark, heading, void-element childlessness, and HTML5 nesting structure (<code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, and zero-JS <code>&lt;details open&gt;&lt;summary&gt;</code> threads).</li>
-          <li>No injection &amp; URL safety: API HTML fragments pass through a verified allowlist parser (<code>p</code>, <code>a</code>, <code>i</code>, <code>code</code>, <code>pre</code>, <code>br</code>, entities, unwrapping nested <code>a</code>), and links pass kernel-decidable URL validation (<code>validUrl</code> / <code>titleHref</code> fallback).</li>
-          <li>Content gate: every text node in the rendered tree is whitespace, a substring derived from the API payload, or a member of the fixed allowlist of nav/footer strings.</li>
-          <li>A proven DOM-to-HTML serializer (<code>Html.render_no_discard</code>), so the bytes on disk encode exactly the proven tree.</li>
-          <li>The <code>Item</code> type covers all five API types (<code>job</code>, <code>story</code>, <code>comment</code>, <code>poll</code>, <code>pollopt</code>) with optional fields; the theorem quantifies over all of them, including deleted and dead items.</li>
+          <li><strong>All stories in order:</strong> Every front-page item renders in API rank order with its title, link, domain, score, author, age, discussion link, and the "More" link.</li>
+          <li><strong>Full comment trees:</strong> Discussion threads render to arbitrary depth with exact parent-child nesting, assembled by a total, cycle-cutting tree builder proven never to loop or duplicate comments.</li>
+          <li><strong>All 5 HN item types:</strong> Covers stories, job postings (which lack scores and comment threads), comments, polls, and poll options, including deleted and dead items.</li>
+          <li><strong>No hallucinated copy:</strong> Every text node on the page must come verbatim from the API payload or from a small fixed list of UI labels and ranks (1–30).</li>
+          <li><strong>Safe HTML &amp; links:</strong> Raw comment HTML passes through a verified allowlist parser that strips scripts and attributes, unwraps nested links, validates URL hosts and ports, and falls back to the item page when an upstream URL is malformed.</li>
+          <li><strong>Sound serialization:</strong> Void tags are childless so nothing is dropped on disk, paragraphs cannot contain block tags that browsers auto-split, collapsible <code>&lt;details open&gt;</code> threads start expanded, and all text and attributes are escaped.</li>
         </ul>
       </div>
       <div class="claim">
-        <h3><span class="tag tag-checked">Tier 2</span> Checked per release, in a browser</h3>
-        <p class="claim-sub">Run by the orchestrator with Playwright and Chromium on the rendered output. A release must pass all of them. Never called "proven".</p>
+        <h3><span class="tag tag-checked">Tier 2</span> Checked per release in Chromium</h3>
+        <p class="claim-sub">Tested on real rendered pages with Playwright before a candidate can ship. Never called "proven".</p>
         <ul>
-          <li>Contrast: every text node's computed foreground/background ratio is at least 4.5:1 (3:1 at 24px and above or bold 18.66px+).</li>
-          <li>Reflow: at a 375px viewport the document does not scroll horizontally (<code>scrollWidth &le; 375</code>).</li>
-          <li>HTML validity: <code>vnu.jar</code> reports zero errors on every HTML file.</li>
-          <li>Accessibility: <code>axe-core</code> reports zero serious or critical violations on the front page and three item pages.</li>
-          <li>Content-Security-Policy simulation &amp; <code>css-lint.sh</code>: no scripts, no inline styles, no non-empty text in CSS <code>content:</code>, no <code>@import</code> or external origins in the computed stylesheet.</li>
-          <li>Layout &amp; reading order (<code>layout.js</code>): at 1280px and 375px, every story, title, about sentence, and comment is visible (&ge; 2&times;2px, opacity &gt; 0.1), and front-page stories flow in monotonic reading order without overlapping boxes &gt; 25%.</li>
+          <li><strong>Visible &amp; in order:</strong> Every story, title, notice, and comment must have a visible on-screen box at both 1280px and 375px, with no overlapping cards and top-to-bottom visual positions matching HN's ranking.</li>
+          <li><strong>Readable contrast:</strong> Every visible text node must meet WCAG contrast ratios (4.5:1 for body copy, 3:1 for large display type), with no text painted over gradients or images.</li>
+          <li><strong>Mobile fit:</strong> Zero horizontal scrolling on a 375px phone screen.</li>
+          <li><strong>Valid &amp; accessible HTML:</strong> Zero W3C HTML5 validator errors across all 31 pages and zero serious or critical <code>axe-core</code> accessibility violations.</li>
+          <li><strong>Locked-down CSS &amp; CSP:</strong> Static lint and runtime checks ban scripts, external assets, <code>@import</code>, and words or digits inside CSS <code>content:</code> pseudo-elements.</li>
         </ul>
-        <h3 class="mt"><span class="tag tag-trusted">Trusted</span> Not proven, assumed correct</h3>
+        <h3 class="mt"><span class="tag tag-trusted">Trusted</span> Assumed correct, not proven</h3>
         <ul>
-          <li>The Lean 4 kernel (checks the proof).</li>
-          <li>The Lean compiler and runtime (the proof is about the source; the compiled binary produces the bytes).</li>
-          <li>Lean's JSON decoder into the <code>Item</code> type and <code>Std.HashMap</code> lookup (<code>Main.lean</code>).</li>
-          <li>The fetcher (HN Firebase API to data JSON).</li>
-          <li>GitHub Actions &amp; GitHub Pages.</li>
-          <li>The operating system.</li>
+          <li>The Lean 4 kernel, compiler, and runtime that check the proof and build the binary.</li>
+          <li>The thin JSON parser in <code>Main.lean</code> and the Firebase API fetcher.</li>
+          <li>GitHub Actions, GitHub Pages, and the operating system.</li>
         </ul>
-        <p class="claim-sub">Everything else in the pipeline is covered by the theorem. The vision judge (scalar scoring plus a pairwise finals bracket among up to four passers) ranks passers and never blocks a release.</p>
       </div>
     </section>
 
     <section class="panel two-col" id="wild-and-verify" aria-labelledby="wild-title">
       <div class="panel-head span">
-        <h2 id="wild-title">Real bugs caught &amp; verify it yourself</h2>
-        <p class="panel-note">Concrete failures surfaced by formalizing HN and running the loop nightly.</p>
+        <h2 id="wild-title">Bugs caught in the wild &amp; how to verify locally</h2>
+        <p class="panel-note">What happened when formal proofs met messy internet data across 65+ autonomous runs.</p>
       </div>
       <div class="claim">
-        <h3>What writing the proof &amp; running the loop caught</h3>
+        <h3>Real surprises caught by the proof and loop</h3>
         <ul>
-          <li><strong>Blank API titles &amp; nameless comment links:</strong> Live stories can arrive with blank titles/authors, and comments can contain <code>&lt;a href="..."&gt;&lt;/a&gt;</code>. Accessibility checks forced <code>displayTitle</code>/<code>displayUser</code> fallbacks and synthesized <code>"link"</code> text in <code>Sanitize.lean</code>.</li>
-          <li><strong>Invalid live HN URLs causing 16/16 <code>vnu</code> blackouts:</strong> Four runs passed Lean Tier 1 16/16 and failed <code>vnu</code> 0/16 due to real HN submissions carrying <code>https://1234.5</code>, double-<code>#</code> fragments (<code>#adoption#overall</code>), and <code>http://%5C*.localhost:%5C*</code>. Spec v4 added kernel-decidable <code>Sanitize.validUrl</code> + <code>titleHref</code> item fallback.</li>
-          <li><strong>Void-element child dropping &amp; HTML5 <code>&lt;p&gt;</code> splitting:</strong> <code>Html.render</code> originally ignored children on void tags like <code>&lt;br&gt;</code>. Spec v4 proved <code>Html.render_no_discard</code>, forbade block tags inside <code>&lt;p&gt;</code>, and unwrapped nested <code>&lt;a&gt;</code> tags into <code>&lt;span&gt;</code>.</li>
-          <li><strong>Vision-judge mode collapse:</strong> Early prompts anchored on the prior winner and rewarded "restraint", yielding three near-identical broadsheets on Oct 9. Switching to a fixed plain v0 worked example, 4-winner brief cooldown, and pairwise finals fixed it.</li>
+          <li><strong>Broken URLs posted on HN:</strong> Four early runs saw all 16 candidates pass Lean and fail HTML validation together because live HN stories linked to invalid URLs like <code>https://1234.5</code>, <code>http://\*.localhost</code>, and double-<code>#</code> fragments. Spec v4 moved full host/port/TLD validation into Lean with an automatic fallback to the discussion page.</li>
+          <li><strong>Blank titles &amp; empty links:</strong> Stories occasionally arrive from the API with whitespace-only titles, and comments sometimes contain empty <code>&lt;a href="..."&gt;&lt;/a&gt;</code> tags. Proving accessible link naming forced explicit <code>"untitled"</code>, <code>"anonymous"</code>, and <code>"link"</code> fallbacks.</li>
+          <li><strong>Void elements dropping children:</strong> Because HTML void tags like <code>&lt;hr&gt;</code> have no closing tag, an early serializer ignored their children—leaving a theoretical loophole where proven DOM nodes could vanish on disk until Spec v4 proved childless void serialization.</li>
+          <li><strong>Three identical newspapers in a row:</strong> Showing the previous winner in the prompt caused the AI to design the same serif broadsheet every night. Switching to a plain baseline example, 4-winner brief cooldowns, and head-to-head visual finals broke the loop out of its rut.</li>
         </ul>
       </div>
       <div class="claim">
-        <h3>Verify the live proof locally in 60 seconds</h3>
-        <p class="claim-sub">Requires Lean 4.34.1 via <code>elan</code> (and Node 20+ for the TypeScript orchestrator).</p>
+        <h3>Check the live proof yourself in 60 seconds</h3>
+        <p class="claim-sub">Install Lean 4.34.1 with <code>elan</code>, clone the repo, and verify the active design from scratch:</p>
         <pre class="cmd"><code>lake build &amp;&amp; ./scripts/axiom-check.sh &amp;&amp; lake exe hnformal selftest</code></pre>
-        <p class="claim-sub">Expected axiom output for <code>HnFormal.Render.render_ok</code>:</p>
+        <p class="claim-sub">Lean prints the complete set of axioms <code>render_ok</code> depends on:</p>
         <pre class="cmd"><code>'HnFormal.Render.render_ok' depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
-        <p class="claim-sub">Render live HN data with the compiled binary or run offline mock tests:</p>
+        <p class="claim-sub">To fetch live stories and render the site locally with the verified binary (Node 20+):</p>
         <pre class="cmd"><code>npm --prefix orchestrator ci
 npm --prefix orchestrator run cli -- fetch --out data/latest.json
 lake exe hnformal render data/latest.json out &amp;&amp; lake exe hnformal check data/latest.json</code></pre>
         <div class="actions">
-          <a href="https://github.com/scasella/hn-formal/blob/main/DESIGN.md">DESIGN.md</a>
-          <a href="https://github.com/scasella/hn-formal/blob/main/CONTRACT.md">CONTRACT.md</a>
+          <a href="https://github.com/scasella/hn-formal/blob/main/DESIGN.md">Architecture (DESIGN.md)</a>
+          <a href="https://github.com/scasella/hn-formal/blob/main/CONTRACT.md">Contract (CONTRACT.md)</a>
           <a href="https://github.com/scasella/hn-formal/blob/main/HnFormal/Spec.lean">Spec.lean</a>
-          <a href="https://github.com/scasella/hn-formal/blob/main/orchestrator/README.md">orchestrator/README.md</a>
+          <a href="https://github.com/scasella/hn-formal/blob/main/orchestrator/README.md">Orchestrator Guide</a>
         </div>
       </div>
     </section>
@@ -276,7 +269,7 @@ lake exe hnformal render data/latest.json out &amp;&amp; lake exe hnformal check
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Unofficial. Not affiliated with Y Combinator. The original is at <a href="https://news.ycombinator.com">https://news.ycombinator.com</a>.</p>
+      <p>Unofficial read-only mirror, not affiliated with Y Combinator. Original at <a href="https://news.ycombinator.com">news.ycombinator.com</a>.</p>
       <p><a href="https://github.com/scasella/hn-formal">github.com/scasella/hn-formal</a> · Apache-2.0 · <a href="../spec/Spec.lean">Spec.lean</a> · <a href="../feed.xml">feed.xml</a> · <a href="releases.json">releases.json</a> · <a href="runs.json">runs.json</a></p>
     </div>
   </footer>

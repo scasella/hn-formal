@@ -1,258 +1,179 @@
-# Interface contract
+# System Interfaces & Evaluation Contract
 
-> **Navigation:** [README](README.md) · [Design Decisions](DESIGN.md) · [Spec (`Spec.lean`)](HnFormal/Spec.lean) · [Orchestrator CLI](orchestrator/README.md) · [Live Site](https://scasella.github.io/hn-formal/) · [Loop Dashboard (`/loop/`)](https://scasella.github.io/hn-formal/loop/)
->
-> *This is the binding boundary between the Lean 4 library, the AI-editable renderer (`Render.lean` + `style.css`), the TypeScript orchestrator, and GitHub Pages.*
+[README](README.md) · [Architecture & Design (`DESIGN.md`)](DESIGN.md) · [Orchestrator Guide](orchestrator/README.md) · [Lean Specification (`Spec.lean`)](HnFormal/Spec.lean) · [Live Site](https://scasella.github.io/hn-formal/) · [Loop Dashboard (`/loop/`)](https://scasella.github.io/hn-formal/loop/)
 
-Three parts, built in parallel. This file is the agreement between them.
-Change it only with a commit that touches all affected parts.
+---
 
-## Repo layout
+This document defines the exact contracts between the four moving parts of `hn-formal`: the Lean 4 verification library, the AI-editable renderer and stylesheet, the TypeScript orchestrator, and the GitHub Pages deployment tree. Any change to an interface here must update all affected components in the same commit.
 
+## 1. Repository layout & edit boundaries
+
+```text
+HnFormal/              Frozen Lean 4 library:
+  Item.lean              HN API data model (Item, ItemType, CTree, Front, Thread, Page)
+  Tree.lean              Total, verified cycle-cutting comment-forest builder
+  Dom.lean               Inductive HTML DOM representation and marker queries
+  Html.lean              DOM-to-HTML serializer and no-discard / escaping theorems
+  Sanitize.lean          Verified allowlist parser for raw HN HTML + URL validator
+  Spec.lean              Human-authored formal specification (currently v4)
+  Lemmas.lean            Reusable proof library, slicing combinators, and `hn_auto` tactic
+  Check.lean             Executable Bool mirror of Spec for runtime sanity checks
+  Fixtures.lean          Built-in edge-case fixtures for `hnformal selftest`
+  Render.lean          [AI-EDITABLE] Active renderer implementation and `render_ok` proof
+
+Main.lean              Executable entry point (`hnformal render | check | selftest`)
+site/
+  style.css            [AI-EDITABLE] Active stylesheet
+  fonts/                 Optional self-hosted `.woff2` allowlist
+  verify/                Static search-engine ownership files copied to site root
+dashboard/             Human-authored `/loop/` explainer & gallery (static HTML/CSS/JS)
+orchestrator/          TypeScript CLI (fetcher, candidate loop, Tier 2, judge, releases)
+releases/              Immutable archive of every shipped generation + `releases/index.json`
+runs/                  Log of every redesign run + monthly spend ledgers + `runs/index.json`
+fixtures/baseline/     Timestamped manual parity snapshots against `news.ycombinator.com`
+scripts/               `css-lint.sh`, `axiom-check.sh`, `path-guard.sh`, `build-site.sh`
+.github/workflows/     `redesign.yml`, `refresh.yml`, `ci.yml`, `baseline.yml`
 ```
-HnFormal/            Lean library: Item, Tree (verified tree builder), Dom, Html (serializer),
-                     Sanitize, Spec, Lemmas (+ hn_auto), Check (Bool mirror), Fixtures
-HnFormal/Render.lean LLM-EDITABLE: the renderer + its proof
-Main.lean            Lean executable entry (`hnformal`)
-lakefile.toml, lean-toolchain
-site/style.css       LLM-EDITABLE: the stylesheet
-site/fonts/          fixed self-hosted font allowlist (may be empty)
-dashboard/           fixed human-designed loop dashboard (static HTML+JS, reads JSON)
-orchestrator/        TypeScript CLI (fetch, candidates, tier2, judge, release)
-releases/            one dir per release, see below; releases/index.json
-runs/                one JSON per redesign run (passed or failed); runs/index.json
-fixtures/baseline/   manually fetched HN HTML + timestamp + report.json, the baseline check
-.github/workflows/   refresh.yml (fetch, build, deploy Pages), redesign.yml, baseline.yml, ci.yml
-scripts/             css-lint, axiom-check, misc shell
-```
 
-The only paths a candidate may change: `HnFormal/Render.lean`, `site/style.css`.
-The release step also rewrites the generation section of `README.md`
-(between `<!-- generation:start -->` and `<!-- generation:end -->`) from
-`releases/index.json`: the current release's screenshot linking to the live
-site, its id, brief, score, spec version and cost, and thumbnails of the
-previous six. That text is orchestrator-generated; model output (judge
-notes) never goes in. `npm run cli -- readme` regenerates it; `rollback`
-updates it too.
-CI (`ci.yml`) fails any PR or bot commit whose diff touches other paths unless
-the commit is tagged `[human]` in its message or authored by a human.
+### Automated commit boundary
+A redesign candidate may modify **only** `HnFormal/Render.lean` and `site/style.css`. During a release commit, the orchestrator also writes exclusively to `releases/**`, `runs/**`, and the auto-generated showcase block inside `README.md` (between `<!-- generation:start -->` and `<!-- generation:end -->`).
 
-## Data JSON (orchestrator -> Lean)
+[`scripts/path-guard.sh`](scripts/path-guard.sh) enforces this boundary in `redesign.yml` (before pushing) and in `ci.yml`: any commit not tagged `[human]` in its commit message fails immediately if its diff touches any other path. Free-form model text (such as vision-judge notes) is never interpolated into `README.md`, GitHub Release notes, or `feed.xml`.
 
-File produced by `orchestrator fetch`, consumed by `hnformal render`:
+---
+
+## 2. Fetcher-to-Lean JSON format (`data/latest.json`)
+
+Produced by `orchestrator fetch` and consumed by `hnformal render` and `hnformal check`:
 
 ```json
 {
-  "fetchedAt": 1760000000,
-  "top": [50008427, 50008111, ...],          // exactly 30 ids, API order
+  "fetchedAt": 1796650831,
+  "top": [50712345, 50712001, "..."],
   "items": {
-    "50008427": { "id": 50008427, "type": "story", "by": "pg", "time": 1759990000,
-                  "title": "...", "url": "https://...", "score": 123,
-                  "descendants": 45, "kids": [50008500, ...] },
-    "50008500": { "id": 50008500, "type": "comment", "by": "x", "time": 1759991000,
-                  "parent": 50008427, "text": "<p>html</p>", "kids": [] },
-    ...
+    "50712345": {
+      "id": 50712345,
+      "type": "story",
+      "by": "pg",
+      "time": 1796640000,
+      "title": "Example Story",
+      "url": "https://example.com/post",
+      "score": 142,
+      "descendants": 37,
+      "kids": [50712400, 50712410]
+    },
+    "50712400": {
+      "id": 50712400,
+      "type": "comment",
+      "by": "alice",
+      "time": 1796641200,
+      "parent": 50712345,
+      "text": "First paragraph.<p>Second paragraph with <i>italics</i>.",
+      "kids": []
+    }
   }
 }
 ```
 
-- Field set mirrors the Firebase API exactly; every field except `id` and
-  `type` is optional. `type` in {job, story, comment, poll, pollopt}.
-- `items` contains the 30 top items and every reachable comment (via `kids`)
-  up to the fetch cap. Missing kids (cap hit, or API returned null) are simply
-  absent from `items`; the renderer treats an absent kid as not present.
-- `deleted`/`dead` booleans may appear; the renderer must handle them.
+- **Schema rules:** Mirrors the [HN Firebase API](https://github.com/HackerNews/API) verbatim. `top` contains 30 live story IDs in API rank order. Every item has `id` (`Nat`) and `type` (`"story" | "job" | "comment" | "poll" | "pollopt"`); all other fields (`by`, `time`, `text`, `dead`, `deleted`, `parent`, `kids`, `url`, `score`, `title`, `descendants`, `parts`) are optional.
+- **Missing children:** `items` includes the 30 top stories and all reachable descendants up to the fetcher's per-story count and depth caps (`MAX_COMMENTS_PER_STORY = 400`, `MAX_DEPTH = 50`). Child IDs listed in `kids` that were not fetched (due to cap or API `null`) are simply absent from `items` and skipped cleanly by `Tree.buildForest`.
 
-## Lean executable
+---
 
-```
-hnformal render <data.json> <outdir>
-```
-Writes `<outdir>/index.html` and `<outdir>/item/<id>.html` for each of the 30
-top ids. Every page links the stylesheet as `Spec.styleHref`
-(`/hn-formal/style.css`: root-relative including the Pages prefix
-`Spec.sitePrefix`) and nothing else external. Exit 0 on success, 2 on malformed data JSON.
+## 3. The `hnformal` Lean executable
 
-```
-hnformal check <data.json>
-```
-Runs the Bool mirror of the spec (`HnFormal/Check.lean`) on the pages it
-would render; prints `ok <page>` or `FAIL <page>: <predicate>` per page.
-Exit 0/1. (Sanity only; the theorem in Render.lean is the real guarantee.)
+Built via `lake build` and invoked via `lake exe hnformal`:
 
-```
-hnformal selftest
-```
-Renders built-in fixtures (including jobs, polls, deleted/dead comments, deep
-trees, hostile HTML) and runs `check` on them. Exit 0/1.
+| Subcommand | Behavior | Exit codes |
+| :--- | :--- | :--- |
+| `hnformal render <data.json> <outdir>` | Renders `<outdir>/index.html` and `<outdir>/item/<id>.html` for each top story. Links stylesheet at `Spec.styleHref` (`/hn-formal/style.css`). | `0` on success; non-zero on malformed JSON or IO error (`2` on bad CLI args). |
+| `hnformal check <data.json>` | Evaluates `HnFormal/Check.lean` (the executable `Bool` mirror of `Spec.lean`) on every page that `render` would emit, printing `ok <page>` or `FAIL <page>: <check>`. Used as a runtime sanity check on the trusted JSON/IO wrapper. | `0` if all pages pass; `1` if any predicate fails. |
+| `hnformal selftest` | Renders all built-in edge-case fixtures (`HnFormal/Fixtures.lean`: jobs, polls, Ask HN text, blank titles/authors, deleted/dead comments, 60-deep thread, XSS attempts, nested anchors, invalid URL hosts like `https://1234.5`) and runs `Check` plus raw output substring guards. | `0` if all fixtures pass; `1` otherwise. |
 
-## Candidate protocol (orchestrator <-> Lean)
+---
 
-A candidate is `{ renderLean: string, styleCss: string }`. `Render.lean` must
-begin with `set_option maxHeartbeats 2000000` and `set_option maxRecDepth
-4096`. To evaluate:
+## 4. Candidate evaluation protocol
 
-1. Write both files into a clean checkout of main.
-2. `scripts/css-lint.sh site/style.css`  (no non-empty `content:`, no `url(`
-   outside `/hn-formal/fonts/`, no `@import`). Exit 1 = fail with reason on stdout.
-3. `lake build` (exit != 0 => tier-1 fail; stderr is the repair signal).
-4. `scripts/axiom-check.sh` runs `lake env lean scripts/Axioms.lean` which
-   does `#print axioms HnFormal.Render.render_ok` and fails if the set is not a
-   subset of {propext, Classical.choice, Quot.sound}. Fail = tier-1 fail.
-5. `lake exe hnformal selftest` (must pass; defense in depth).
-6. `lake exe hnformal render data/latest.json out/` then tier 2 on `out/`.
-7. Structure check (soft; orchestrator). Before step 1 the orchestrator
-   renders the files currently in place into `out-base/`. After tier 2
-   passes it compares the `main` element of `index.html` and of the first
-   item page in `out/` and `out-base/` with `class` attributes removed
-   (header, nav and footer do not count). Identical means a CSS-only
-   restyle: during the candidate's first `STRUCTURE_ROUNDS` rounds (default
-   2; 0 disables) that is a failure at stage `structure`, fed back like any
-   other, and the pass is kept as a fallback that ships if no later round
-   passes. Beyond those rounds a CSS-only pass is accepted outright. The
-   result is `domChanged` (true/false; absent when the check did not run) on
-   the candidate record, the run record and the release report.
-8. Brief check (soft; orchestrator). Every design brief
-   (`orchestrator/src/prompts.ts`, `BRIEFS`) names one required structural
-   move and a check on the rendered HTML: the `main` of `index.html` and of
-   the item page with the most comments (for example "stories are `<tr>`
-   rows of a `<table>`", "no `<ol>`/`<ul>` inside main"). A missing move is
-   handled exactly like step 7 (stage `brief`, same rounds, same fallback)
-   and recorded as `briefOk`. Briefs rotate across candidate slots by day
-   and exclude up to 4 distinct recent winning briefs on cooldown
-   (`briefFor(n, runId, cooldownBriefs)`), so a slot does not repeat recent
-   winners.
+A candidate generated by the model consists of `{ renderLean, styleCss, designNotes }`, where `Render.lean` starts with `set_option maxHeartbeats 2000000` and `set_option maxRecDepth 4096`, defines `HnFormal.Render.render : Page → Dom`, and proves `theorem render_ok : ∀ p : Page, Spec p (render p)`.
 
-The prompt's worked example is fixed: `orchestrator/examples/Render.v0.lean`
-and `style.v0.css`, the plain human-written renderer, not the last release.
-CI proves the example still builds against the library. The brief block also
-lists the last five releases' briefs as designs not to repeat, and round 1
-includes a screenshot of the current live site as the thing not to resemble.
+Each round runs an 8-stage pipeline inside an isolated scratch working copy:
 
-Tier 2 (orchestrator, Playwright + Chromium):
-- vnu.jar on every html file: zero errors.
-- axe-core on index.html and 3 item pages: zero violations of impact
-  serious/critical.
-- contrast: every text node's computed fg/bg >= 4.5:1 (3:1 for >= 24px).
-- reflow: at 375px viewport, document.scrollWidth <= 375.
-- CSP header simulated: no inline script, no <script>, no external origins
-  in computed stylesheet (belt and braces over css-lint).
-- layout: at both 1280px and 375px on sampled pages, every `[data-hn-story]`,
-  `[data-hn="title"]`, `[data-hn="about"]`, and `[data-hn-comment]` is
-  visible (`display !== "none"`, `visibility !== "hidden"`, effective
-  `opacity > 0.1`, bounding box >= 2x2px); on `index.html`, stories in DOM
-  order flow in monotonic visual reading order with <= 25% bounding-box overlap.
+1. **Write candidate files** to `HnFormal/Render.lean` and `site/style.css`.
+2. **Static CSS lint (`scripts/css-lint.sh` + built-in mirror):** Rejects `@import`, legacy browser expressions, backslash escapes outside `content:`, `url()` paths outside `/hn-formal/fonts/` (or containing `..`), and any `content:` value containing unescaped letters or digits (only `""`, `''`, `none`, `normal`, `counter()`/`counters()`/`attr()`, or escaped punctuation glyphs are permitted).
+3. **Lean kernel proof (`lake build`):** Compiles `HnFormal/Render.lean`. Any type error or unfilled proof fails Tier 1 and sends `lake` stderr to the next repair round.
+4. **Axiom footprint check (`scripts/axiom-check.sh`):** Runs `#print axioms HnFormal.Render.render_ok` and fails Tier 1 if any axiom outside `{propext, Classical.choice, Quot.sound}` is present (blocking `sorryAx` and `native_decide`).
+5. **Fixture selftest (`lake exe hnformal selftest`):** Defense-in-depth check across built-in corner cases.
+6. **Live-data render & Tier-2 Chromium suite (`orchestrator tier2`):** Renders `data/latest.json` into `out/`, copies `style.css` and `site/fonts/`, serves `out/` locally under `/hn-formal/` (returning `404` for unprefixed paths so broken root-relative links fail identically to GitHub Pages), and enforces six browser gates:
+   - **`vnu`:** W3C `vnu.jar` across every generated HTML file (`0` errors).
+   - **`axe`:** `@axe-core/playwright` on `index.html` and 3 thread pages (`0` serious or critical violations).
+   - **`contrast`:** Computed foreground/background WCAG contrast across every visible text node (`>= 4.5:1`, or `>= 3.0:1` for `>= 24px` / bold `>= 18.66px`; text over `background-image`/gradients fails).
+   - **`reflow`:** `max(documentElement.scrollWidth, body.scrollWidth) <= 375` at a `375px` viewport.
+   - **`csp`:** No `<script>`, `on*=` attributes, `javascript:` URLs, external resource elements, `@import`, or unauthorized `url()` rules in computed stylesheets.
+   - **`layout`:** At both `1280px` and `375px`, every `[data-hn-story]`, `[data-hn="title"]`, `[data-hn="about"]`, and `[data-hn-comment]` element must be visible (`display !== "none"`, `visibility !== "hidden"`, effective `opacity > 0.1`, bounding box `>= 2x2px`); on `index.html`, story boxes in DOM order must progress monotonically (`next.top >= prev.top - 6`, and within the same row `next.left >= prev.left - 4`) with `<= 25%` pairwise area overlap.
+7. **Soft DOM-structure check (`structure`):** Compares `<main>` of `index.html` and the first thread page against the currently deployed renderer with `class` attributes stripped. If identical (a CSS-only restyle), rounds `1..STRUCTURE_ROUNDS` (default `2`) hold the passing build as a fallback and ask the model for a new DOM structure. Recorded as `domChanged`.
+8. **Soft brief-move check (`brief`):** Verifies the candidate's assigned brief invariant on `<main>` of `index.html` and the most-commented thread page. Handled identically to step 7 (soft failure during the first `STRUCTURE_ROUNDS` rounds with fallback retention). Recorded as `briefOk`.
 
-Judge (orchestrator): `claude-haiku-5-5` with the candidate's brief, a
-screenshot of the current live site (the novelty reference), and the
-candidate's screenshots (1280px and 375px of index.html, 1280px of one item
-page; a fourth, index.html in a 1280x670 viewport, is the social-card crop
-and is not shown to the judge). Returns `{ adherence, novelty, craft: 0-100, notes }`; the composite
-`score` is `round(0.4 adherence + 0.3 novelty + 0.3 craft)`. Never blocks.
-When at least 2 passers have screenshots on disk (and `JUDGE_FINALS !== "0"`),
-`aggregate` runs a single-elimination pairwise comparative finals bracket
-(`judgePairwise`) among the top `min(4, passers.length)` scalar-ranked passers
-using `FINALS_CAP_USD`, and crowns the bracket winner; otherwise the scalar
-winner ships (ties go to higher novelty, then `domChanged: true`, then the
-lowest `n`).
+### Vision scoring & pairwise finals
+- **Per-candidate screening (`judgeSite`):** Captures `index-1280.png` (`1280x2000`), `index-375.png` (`375x2400`), `item-1280.png` (`1280x2000`), and `preview.png` (`1280x670` social card). `claude-haiku-5-5` scores the first three screenshots against the brief and the current live site's `index-1280.png`, returning `adherence`, `novelty`, and `craft` (`0–100`), combined as `round(0.4 * adherence + 0.3 * novelty + 0.3 * craft)`. Judging never blocks a candidate.
+- **Pairwise finals bracket (`aggregate`):** Candidates are seeded by scalar score (ties broken by `novelty`, `domChanged === true`, then lowest slot `n`). When at least 2 passers have screenshots on disk and `JUDGE_FINALS !== "0"`, `aggregate` runs a single-elimination head-to-head vision bracket (`judgePairwise`) among the top `min(4, passers.length)` finalists within `FINALS_CAP_USD` (at most 3 calls) to select the release winner.
 
-## Release record
+---
 
-`releases/<YYYYMMDD-HHMMSS>-<shortsha>/`:
-```
-Render.lean  style.css  report.json  index-1280.png  index-375.png  item-1280.png  preview.png
-```
-(`preview.png`, the 1280x670 social-card crop, exists from 2026-10-10 on.)
-`report.json`:
+## 5. Persistent records & deployed site layout
+
+### Release archive (`releases/<YYYYMMDD-HHMMSS>-<shortsha>/`)
+Contains `Render.lean`, `style.css`, `report.json`, `index-1280.png`, `index-375.png`, `item-1280.png`, and `preview.png`. Every `report.json` is prepended to `releases/index.json` (newest first):
+
 ```json
-{ "id": "20261009-031500-ab12cd3", "runId": "...", "specVersion": 4,
-  "tier1": { "lakeBuild": "ok", "axioms": ["propext","Classical.choice","Quot.sound"], "selftest": "ok" },
-  "tier2": { "vnu": 0, "axe": 0, "contrastMin": 4.7, "reflowWidth": 375, "csp": "ok", "layout": "ok" },
-  "judge": { "score": 71, "adherence": 80, "novelty": 65, "craft": 66, "notes": "..." },
-  "model": "claude-haiku-5-5", "repairRounds": 3, "costUsd": 0.42,
-  "previousRelease": "...", "diffStat": "+120 -84", "candidate": 9,
-  "brief": "cards on a grid", "briefOk": true, "domChanged": true }
-```
-`releases/index.json` is the array of all report.json, newest first.
-A release = one commit to main by the bot that replaces the two editable
-files and adds the release dir, plus a GitHub Release tagged with the id
-(title "Generation <id>: <brief>", the same orchestrator-generated facts
-as the README section, `preview.png` attached) so watchers can subscribe
-to releases only. Rollback = `orchestrator rollback <id>`
-which re-copies that release's two files and commits.
-
-## Run record
-
-`runs/<runId>.json`:
-```json
-{ "runId": "20261009-030000", "startedAt": ..., "finishedAt": ...,
-  "candidates": 16, "passedTier1": 5, "passedTier2": 3, "released": "<id>|null",
-  "costUsd": 2.11, "calls": 97, "stopReason": "released|no-passer|cap-hit|killed",
-  "perCandidate": [ { "n": 0, "rounds": 4, "tier1": "ok|fail:<stage>", "tier2": "ok|fail:<check>", "judge": 71, "novelty": 65, "briefOk": true, "domChanged": true, "lastError": "..." } ] }
+{
+  "id": "20261207-140129-4ff4f9b",
+  "runId": "20261207-133938",
+  "specVersion": 4,
+  "tier1": { "lakeBuild": "ok", "axioms": ["propext", "Classical.choice", "Quot.sound"], "selftest": "ok" },
+  "tier2": { "vnu": 0, "axe": 0, "contrastMin": 4.28, "reflowWidth": 375, "csp": "ok", "layout": "ok" },
+  "judge": { "score": 77, "adherence": 78, "novelty": 82, "craft": 72, "notes": "..." },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0905,
+  "previousRelease": "20261206-123308-e8649ae",
+  "diffStat": "+175 -99",
+  "candidate": 5,
+  "brief": "two-tone poster",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796652089
+}
 ```
 
-## Guardrails (orchestrator)
+### Run log (`runs/<runId>.json`) & spend ledger (`runs/spend-<YYYY-MM>.json`)
+- `runs/<runId>.json` records `runId`, `startedAt`, `finishedAt`, `candidates`, `passedTier1`, `passedTier2`, `released` (`<releaseId>` or `null`), `costUsd` (candidates + finals), `calls`, `stopReason` (`"released" | "no-passer" | "cap-hit" | "killed"`), and the `perCandidate` summary array. Run summaries without `perCandidate` are prepended to `runs/index.json`.
+- `runs/spend-<YYYY-MM>.json` tracks authoritative monthly spend per run, per candidate slot, and per `finals` bracket so `MONTH_CAP_USD` (`$90`) is enforced across runs.
 
-- `KILL_SWITCH` file at repo root on main: if present, every workflow exits 0
-  immediately with "paused".
-- Spend: per-run cap `RUN_CAP_USD` (default 3) and monthly cap
-  `MONTH_CAP_USD` (default 90); `FINALS_CAP_USD` (default `min(0.20, 0.08 * RUN_CAP_USD)`)
-  is reserved for pairwise finals and the remainder splits across candidates
-  (`$0.175` each at 16 candidates), with pre-call spend reserves and dynamic
-  `max_tokens` clamping preventing in-flight overshoots. Costs are computed
-  from `usage` on every response at Haiku 5.5 list prices; month total
-  persisted in `runs/spend-<YYYY-MM>.json`. Exceeding either => stopReason cap-hit.
-- Max calls per run `MAX_CALLS` (default 128); default repair rounds 6.
-- Auth: in CI, Workload Identity Federation from the job's GitHub OIDC
-  token (no stored key); locally, the SDK's usual chain. Never logged.
+### GitHub Pages directory layout (`scripts/build-site.sh`)
+Served under `Spec.sitePrefix` (`/hn-formal` at `https://scasella.github.io/hn-formal/`):
 
-## Dashboard
-
-Static files in `dashboard/`, copied to `<site>/loop/`. Reads
-`releases.json` and `runs.json` relative to itself (copies of the two index files
-made at deploy time) and renders: current release, gallery of all releases
-with screenshots and scores, run history incl. failures, spec version,
-trusted-base list (static text), link to repo.
-
-## Site layout on Pages
-
-Served under `Spec.sitePrefix` = `/hn-formal` (https://scasella.github.io/hn-formal/):
-
-```
-/hn-formal/index.html  /hn-formal/item/<id>.html  /hn-formal/style.css
-/hn-formal/fonts/*  /hn-formal/loop/*  /hn-formal/spec/Spec.lean (copy)
-/hn-formal/feed.xml  /hn-formal/sitemap.xml  /hn-formal/preview.png
+```text
+/hn-formal/index.html                 Proven front page (CSP meta ensured)
+/hn-formal/item/<id>.html             Proven discussion thread pages (30)
+/hn-formal/style.css                  Active stylesheet
+/hn-formal/fonts/*                    Optional self-hosted fonts
+/hn-formal/preview.png                Current release's 1280x670 social card (`og:image`)
+/hn-formal/feed.xml                   Deterministic Atom feed of releases
+/hn-formal/sitemap.xml                Sitemap (`/` and `/loop/` only)
+/hn-formal/spec/Spec.lean             Published copy of the active Lean specification
+/hn-formal/loop/index.html            Human-authored interactive dashboard (`loop.css`, `loop.js`)
+/hn-formal/loop/releases.json         Copy of `releases/index.json`
+/hn-formal/loop/runs.json             Copy of `runs/index.json`
+/hn-formal/loop/releases/<id>/*.png   Archived screenshots for every generation
+/hn-formal/google*.html               Ownership verification files from `site/verify/`
 ```
 
-The last three are discoverability files written by `cli site-extras` at
-build time (`orchestrator/src/siteExtras.ts`): an Atom feed with one entry
-per release (orchestrator-generated text only, like the README section),
-a sitemap listing the front page and `/loop/` only (item pages churn every
-15 minutes and mirror HN comments), and the current release's `preview.png`
-(falling back to `index-1280.png`), which is the fixed `Spec.previewHref`
-every rendered page's `og:image` points at. Files in `site/verify/*.html`
-(search-engine ownership verification) are copied to the root as-is; they
-are human-committed and outside the bot-editable paths. There is no `robots.txt`:
-crawlers read it only at the host root, which a project Pages site does not
-control.
+---
 
-The local tier-2 server serves the site under the same prefix and 404s
-unprefixed paths, so a wrong href fails locally exactly as it would on Pages.
+## 6. Manual baseline parity check (`baseline.yml`)
 
-## Baseline check
+Run manually once per `Spec.lean` version bump (`npm --prefix orchestrator run cli -- baseline --fixtures fixtures/baseline/<ts> --out report.json`). Fetches the 30 story IDs recorded in a timestamped real-HN HTML snapshot from the Firebase API, renders them with the proven binary, and classifies differences by stability across time:
 
-`npm run cli -- baseline --fixtures fixtures/baseline/<ts> [--out report.json]`
-(`orchestrator/src/baseline.ts`, run by `baseline.yml` once per spec
-version): fetches the fixture's 30 story ids and their comment trees from
-the API now, renders them with the proven binary, and compares against the
-fixture HTML. Only what is stable across the time gap is a FAIL: title and
-author text, the presence of a comments link (jobs have none), each common
-comment's parent, a page that parses to nothing, a missing story. WARN:
-HN's site string (HN strips subdomains and appends a path on multi-user
-hosts; `Spec.domainOf` keeps the host), an id the API no longer has,
-comments HN shows that we lack (deleted since, or the per-story cap). INFO:
-comments we have that HN lacks, sibling order (HN ranks by votes), and the
-fixture's overlap with the live top 30. Scores, counts, ages and hrefs are
-not compared. `report.json` is committed with the fixture; the command
-exits 1 on any FAIL.
-
+- **`FAIL` (exits `1`):** Mismatched story title or author text, missing/extra comments link (jobs have none), mismatched parent ID on any common comment, unparseable page, or missing story.
+- **`WARN`:** Domain string formatting differences where HN uses a host-specific shortening rule (`github.com/user` or stripping subdomains) vs. `Spec.domainOf`, items deleted from the API since the snapshot, or comments truncated by the fetch cap.
+- **`INFO`:** Newly posted comments, sibling vote-ranking order differences, and front-page drift since capture. Volatile numbers (scores, comment counts, relative ages) are not compared.

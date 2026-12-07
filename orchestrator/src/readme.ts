@@ -9,14 +9,20 @@ export const README_START = "<!-- generation:start -->";
 export const README_END = "<!-- generation:end -->";
 const PREVIOUS = 6;
 
-function fmtDate(id: string): string {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function fmtHumanDateTime(id: string): string {
   const m = id.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]} UTC` : id;
+  if (!m) return id;
+  const mon = MONTHS[Number(m[2]) - 1] ?? m[2];
+  return `${mon} ${Number(m[3])}, ${m[1]} at ${m[4]}:${m[5]} UTC`;
 }
 
-function fmtShortDate(id: string): string {
+function fmtHumanDate(id: string): string {
   const m = id.match(/^(\d{4})(\d{2})(\d{2})-/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : id;
+  if (!m) return id;
+  const mon = MONTHS[Number(m[2]) - 1] ?? m[2];
+  return `${mon} ${Number(m[3])}, ${m[1]}`;
 }
 
 function cleanBrief(s: string): string {
@@ -27,74 +33,73 @@ function escHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function formatJudgeFact(j: ReleaseReport["judge"]): string | null {
+function formatScore(j: ReleaseReport["judge"]): string | null {
   if (j.score === null) return null;
   const subs: string[] = [];
-  if (j.adherence !== undefined) subs.push(`adherence ${j.adherence}`);
+  if (j.adherence !== undefined) subs.push(`brief ${j.adherence}`);
   if (j.novelty !== undefined) subs.push(`novelty ${j.novelty}`);
   if (j.craft !== undefined) subs.push(`craft ${j.craft}`);
-  return subs.length ? `judge ${j.score}/100 (${subs.join(", ")})` : `judge ${j.score}/100`;
+  return subs.length ? `${j.score}/100 (${subs.join(", ")})` : `${j.score}/100`;
 }
 
 /**
- * The README's generation section: the current release's 1280px screenshot
- * linking to the live site, structured metadata + inspection links, and a
- * thumbnail card grid of the previous few generations.
- * Deterministic text only (ids, numbers, the brief from the fixed list);
- * judge notes are model output and stay out of the README.
+ * Renders the live generation showcase inside README.md.
+ * Uses only deterministic, orchestrator-verified metadata (timestamps, scores,
+ * costs, and fixed brief names). Free-form model text (such as judge notes) is
+ * never written to the README.
  */
 export function renderGenerationSection(reports: ReleaseReport[], currentId?: string): string {
   const cur = (currentId ? reports.find((r) => r.id === currentId) : undefined) ?? reports[0];
-  if (!cur) return `${README_START}\n_No generation released yet._\n${README_END}`;
-  const lines: string[] = [README_START, "## Current generation", ""];
-  lines.push(`[![Front page of generation ${cur.id} at 1280px](releases/${cur.id}/index-1280.png)](${SITE_URL})`, "");
+  if (!cur) return `${README_START}\n_No generation has been released yet._\n${README_END}`;
+
   const curBrief = cur.brief ? cleanBrief(cur.brief) : "";
-  const facts = [
-    `Generation \`${cur.id}\` (${fmtDate(cur.id)})`,
-    curBrief ? `brief "${curBrief}"` : null,
-    formatJudgeFact(cur.judge),
-    `spec v${cur.specVersion}`,
-    cur.domChanged === true ? "new DOM" : cur.domChanged === false ? "CSS-only" : null,
-    cur.briefOk === true ? "brief verified" : cur.briefOk === false ? "brief fallback" : null,
-    `${cur.repairRounds} repair round${cur.repairRounds === 1 ? "" : "s"}`,
-    `$${cur.costUsd.toFixed(2)}`,
+  const heading = curBrief ? `## Live right now: "${curBrief}"` : "## Current generation";
+  const lines: string[] = [README_START, heading, ""];
+
+  lines.push(`[![Front page of generation ${cur.id} at 1280px](releases/${cur.id}/index-1280.png)](${SITE_URL})`, "");
+
+  const score = formatScore(cur.judge);
+  const details = [
+    `**Shipped:** ${fmtHumanDateTime(cur.id)}`,
+    score ? `**Judge:** ${score}` : null,
+    `**Build:** Spec v${cur.specVersion}${cur.domChanged === true ? ", new HTML structure" : cur.domChanged === false ? ", CSS-only restyle" : ""}`,
+    `**Loop:** ${cur.repairRounds} repair round${cur.repairRounds === 1 ? "" : "s"}, $${cur.costUsd.toFixed(2)} API cost`,
   ].filter((x): x is string => x !== null);
-  lines.push(facts.join(" · "), "");
+  lines.push(details.join(" · "), "");
+
   lines.push(
-    `Inspect this release: [Lean 4 proof (\`Render.lean\`)](releases/${cur.id}/Render.lean) · ` +
+    `**Inspect this release:** [Lean 4 proof (\`Render.lean\`)](releases/${cur.id}/Render.lean) · ` +
       `[Stylesheet (\`style.css\`)](releases/${cur.id}/style.css) · ` +
-      `[375px mobile view](releases/${cur.id}/index-375.png) · ` +
-      `[1280px thread view](releases/${cur.id}/item-1280.png) · ` +
-      `[Report (\`report.json\`)](releases/${cur.id}/report.json)`,
+      `[Mobile view (\`375px\`)](releases/${cur.id}/index-375.png) · ` +
+      `[Discussion thread view](releases/${cur.id}/item-1280.png) · ` +
+      `[Release report (\`${cur.id}\`)](releases/${cur.id}/report.json)`,
     "",
   );
+
   const prev = reports.filter((r) => r.id !== cur.id).slice(0, PREVIOUS);
   if (prev.length) {
-    lines.push("### Previous generations", "", "<table>");
+    lines.push("### Recent designs", "", "<table>");
     const cols = 3;
     for (let i = 0; i < prev.length; i += cols) {
       lines.push("  <tr>");
       const row = prev.slice(i, i + cols);
       for (const r of row) {
-        const b = r.brief ? cleanBrief(r.brief) : "";
-        const alt = `Generation ${r.id}${b ? ` (${b})` : ""}${r.judge.score !== null ? `, judge ${r.judge.score}` : ""}`;
+        const b = r.brief ? cleanBrief(r.brief) : "unbriefed";
+        const alt = `Generation ${r.id} (${b})${r.judge.score !== null ? `, score ${r.judge.score}` : ""}`;
         const metaParts = [
-          fmtShortDate(r.id),
-          r.judge.score !== null ? `judge ${r.judge.score}/100` : null,
-          r.judge.novelty !== undefined ? `novelty ${r.judge.novelty}` : null,
-          r.domChanged === true ? "new DOM" : r.domChanged === false ? "CSS-only" : null,
+          fmtHumanDate(r.id),
+          r.judge.score !== null ? `${r.judge.score}/100` : null,
           `$${r.costUsd.toFixed(2)}`,
         ].filter((x): x is string => x !== null);
         lines.push(`    <td align="center" valign="top" width="33%">`);
         lines.push(`      <a href="releases/${r.id}/"><img src="releases/${r.id}/index-375.png" width="150" alt="${escHtml(alt)}"></a><br>`);
-        if (b) lines.push(`      <strong>${escHtml(b)}</strong><br>`);
-        lines.push(`      <code>${escHtml(r.id)}</code><br>`);
+        lines.push(`      <strong>${escHtml(b)}</strong><br>`);
         lines.push(`      <sub>${escHtml(metaParts.join(" · "))}</sub><br>`);
         lines.push(
-          `      <sub><a href="releases/${r.id}/Render.lean">Render.lean</a> · ` +
-            `<a href="releases/${r.id}/style.css">style.css</a> · ` +
-            `<a href="releases/${r.id}/index-1280.png">1280px</a> · ` +
-            `<a href="releases/${r.id}/item-1280.png">thread</a></sub>`,
+          `      <sub><a href="releases/${r.id}/Render.lean">Proof</a> · ` +
+            `<a href="releases/${r.id}/style.css">CSS</a> · ` +
+            `<a href="releases/${r.id}/index-1280.png">Desktop</a> · ` +
+            `<a href="releases/${r.id}/item-1280.png">Thread</a></sub>`,
         );
         lines.push(`    </td>`);
       }
@@ -105,14 +110,15 @@ export function renderGenerationSection(reports: ReleaseReport[], currentId?: st
     }
     lines.push("</table>", "");
   }
+
   lines.push(
-    `Every generation, with its proof, stylesheet, report and screenshots, is under [releases/](releases/). Live interactive gallery & run history: [the loop dashboard](${SITE_URL}loop/). This section is rewritten by the release step; see [CONTRACT.md](CONTRACT.md).`,
+    `Browse all ${reports.length} shipped designs—with screenshots, Lean proofs, stylesheets, and failed runs—on the **[interactive loop page](${SITE_URL}loop/)** or under [\`releases/\`](releases/). *(This section updates automatically whenever a new design ships.)*`,
     README_END,
   );
   return lines.join("\n");
 }
 
-/** Rewrite the marked section. Returns whether the file changed. */
+/** Rewrite the marked section in README.md. Returns true if the file changed. */
 export async function updateReadme(reports: ReleaseReport[], opts: { currentId?: string; readmePath?: string } = {}): Promise<boolean> {
   const p = opts.readmePath ?? fromRepo("README.md");
   if (!exists(p)) {
