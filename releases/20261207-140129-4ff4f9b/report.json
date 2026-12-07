@@ -1,0 +1,39 @@
+{
+  "id": "20261207-140129-4ff4f9b",
+  "runId": "20261207-133938",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 4.28,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 77,
+    "notes": "The candidate delivers a strong yellow band with red display numerals for points and a bold condensed uppercase title, matching the two-tone poster direction, though the header is red rather than a single bold band and black is used for text and rules as the brief allows. Points are set huge next to titles, which reads as poster-like, but the brief's required <strong> wrapping and h2/h3 structure cannot be verified from screenshots. The page shape is a stacked ruled list rather than the live card grid, a genuinely different look. At 375px the numerals and titles stack legibly, but the title column gets narrow and metadata wraps awkwardly, and the thread page's comment nesting is less distinct than the front page.",
+    "adherence": 78,
+    "novelty": 82,
+    "craft": 72
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0905,
+  "previousRelease": "20261206-123308-e8649ae",
+  "diffStat": "+175 -99",
+  "candidate": 5,
+  "brief": "two-tone poster",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796652089
+}

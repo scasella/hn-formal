@@ -9,16 +9,23 @@ An unofficial, read-only rendering of the Hacker News front page and its 30 disc
 <!-- generation:start -->
 ## Current generation
 
-[![Front page of generation 20261206-123308-e8649ae at 1280px](releases/20261206-123308-e8649ae/index-1280.png)](https://scasella.github.io/hn-formal/)
+[![Front page of generation 20261207-140129-4ff4f9b at 1280px](releases/20261207-140129-4ff4f9b/index-1280.png)](https://scasella.github.io/hn-formal/)
 
-Generation `20261206-123308-e8649ae` (2026-12-06 12:33 UTC) · brief "cards on a grid" · judge 77/100 (adherence 84, novelty 74, craft 72) · spec v3 · new DOM · brief verified · 1 repair round · $0.09
+Generation `20261207-140129-4ff4f9b` (2026-12-07 14:01 UTC) · brief "two-tone poster" · judge 77/100 (adherence 78, novelty 82, craft 72) · spec v4 · new DOM · brief verified · 1 repair round · $0.09
 
-Inspect this release: [Lean 4 proof (`Render.lean`)](releases/20261206-123308-e8649ae/Render.lean) · [Stylesheet (`style.css`)](releases/20261206-123308-e8649ae/style.css) · [375px mobile view](releases/20261206-123308-e8649ae/index-375.png) · [1280px thread view](releases/20261206-123308-e8649ae/item-1280.png) · [Report (`report.json`)](releases/20261206-123308-e8649ae/report.json)
+Inspect this release: [Lean 4 proof (`Render.lean`)](releases/20261207-140129-4ff4f9b/Render.lean) · [Stylesheet (`style.css`)](releases/20261207-140129-4ff4f9b/style.css) · [375px mobile view](releases/20261207-140129-4ff4f9b/index-375.png) · [1280px thread view](releases/20261207-140129-4ff4f9b/item-1280.png) · [Report (`report.json`)](releases/20261207-140129-4ff4f9b/report.json)
 
 ### Previous generations
 
 <table>
   <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="releases/20261206-123308-e8649ae/"><img src="releases/20261206-123308-e8649ae/index-375.png" width="150" alt="Generation 20261206-123308-e8649ae (cards on a grid), judge 77"></a><br>
+      <strong>cards on a grid</strong><br>
+      <code>20261206-123308-e8649ae</code><br>
+      <sub>2026-12-06 · judge 77/100 · novelty 74 · new DOM · $0.09</sub><br>
+      <sub><a href="releases/20261206-123308-e8649ae/Render.lean">Render.lean</a> · <a href="releases/20261206-123308-e8649ae/style.css">style.css</a> · <a href="releases/20261206-123308-e8649ae/index-1280.png">1280px</a> · <a href="releases/20261206-123308-e8649ae/item-1280.png">thread</a></sub>
+    </td>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261205-123215-cd4c18a/"><img src="releases/20261205-123215-cd4c18a/index-375.png" width="150" alt="Generation 20261205-123215-cd4c18a (compact dashboard), judge 73"></a><br>
       <strong>compact dashboard</strong><br>
@@ -33,6 +40,8 @@ Inspect this release: [Lean 4 proof (`Render.lean`)](releases/20261206-123308-e8
       <sub>2026-12-04 · judge 80/100 · novelty 82 · new DOM · $0.08</sub><br>
       <sub><a href="releases/20261204-053008-afa0d57/Render.lean">Render.lean</a> · <a href="releases/20261204-053008-afa0d57/style.css">style.css</a> · <a href="releases/20261204-053008-afa0d57/index-1280.png">1280px</a> · <a href="releases/20261204-053008-afa0d57/item-1280.png">thread</a></sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261203-032032-b16f8e8/"><img src="releases/20261203-032032-b16f8e8/index-375.png" width="150" alt="Generation 20261203-032032-b16f8e8 (cards on a grid), judge 81"></a><br>
       <strong>cards on a grid</strong><br>
@@ -40,8 +49,6 @@ Inspect this release: [Lean 4 proof (`Render.lean`)](releases/20261206-123308-e8
       <sub>2026-12-03 · judge 81/100 · novelty 78 · new DOM · $0.19</sub><br>
       <sub><a href="releases/20261203-032032-b16f8e8/Render.lean">Render.lean</a> · <a href="releases/20261203-032032-b16f8e8/style.css">style.css</a> · <a href="releases/20261203-032032-b16f8e8/index-1280.png">1280px</a> · <a href="releases/20261203-032032-b16f8e8/item-1280.png">thread</a></sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261201-215747-e983ac1/"><img src="releases/20261201-215747-e983ac1/index-375.png" width="150" alt="Generation 20261201-215747-e983ac1 (warm paper), judge 81"></a><br>
       <strong>warm paper</strong><br>
@@ -55,13 +62,6 @@ Inspect this release: [Lean 4 proof (`Render.lean`)](releases/20261206-123308-e8
       <code>20261130-141556-345f218</code><br>
       <sub>2026-11-30 · judge 81/100 · novelty 80 · new DOM · $0.08</sub><br>
       <sub><a href="releases/20261130-141556-345f218/Render.lean">Render.lean</a> · <a href="releases/20261130-141556-345f218/style.css">style.css</a> · <a href="releases/20261130-141556-345f218/index-1280.png">1280px</a> · <a href="releases/20261130-141556-345f218/item-1280.png">thread</a></sub>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <a href="releases/20261129-122857-61aaf60/"><img src="releases/20261129-122857-61aaf60/index-375.png" width="150" alt="Generation 20261129-122857-61aaf60 (minimal reader), judge 83"></a><br>
-      <strong>minimal reader</strong><br>
-      <code>20261129-122857-61aaf60</code><br>
-      <sub>2026-11-29 · judge 83/100 · novelty 80 · new DOM · $0.06</sub><br>
-      <sub><a href="releases/20261129-122857-61aaf60/Render.lean">Render.lean</a> · <a href="releases/20261129-122857-61aaf60/style.css">style.css</a> · <a href="releases/20261129-122857-61aaf60/index-1280.png">1280px</a> · <a href="releases/20261129-122857-61aaf60/item-1280.png">thread</a></sub>
     </td>
   </tr>
 </table>
