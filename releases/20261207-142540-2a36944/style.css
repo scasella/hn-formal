@@ -1,0 +1,264 @@
+/* hn-formal v2: two-tone poster. Yellow masthead band, brick-red figures, ink and paper. Local font stacks only, no imports, no external origins. */
+
+html {
+  background: #fbf7ec;
+  color: #111111;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fbf7ec;
+  color: #111111;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #c42a0c;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+a:visited { color: #c42a0c; }
+a:focus-visible { outline: 3px solid #111111; outline-offset: 2px; }
+
+/* Masthead band */
+header {
+  background: #ffd23a;
+  color: #111111;
+  border-bottom: 4px solid #111111;
+}
+header h1 {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0.9rem 0.75rem 0.25rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 900;
+  font-stretch: condensed;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+header h1 a { color: #111111; text-decoration: none; }
+header h1 a:visited { color: #111111; }
+header nav {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.75rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+header nav a { color: #111111; }
+header nav a:visited { color: #111111; }
+
+main {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 0.75rem 1rem;
+}
+
+/* Front page: each row has a figure on each side of the title. */
+ol.stories {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 4px solid #111111;
+}
+ol.stories > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.85rem;
+  align-items: start;
+  min-width: 0;
+  padding: 0.8rem 0.1rem 0.9rem;
+  border-bottom: 2px solid #111111;
+}
+@media (min-width: 60rem) {
+  ol.stories {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 2.25rem;
+  }
+  ol.stories > li { padding-right: 0.25rem; }
+}
+
+/* Figures: points and comment counts */
+.pts, .cmt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.pts strong, .cmt strong {
+  display: block;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-weight: 900;
+  font-stretch: condensed;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #c42a0c;
+}
+.unit {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #111111;
+}
+.cmt a {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #111111;
+}
+.cmt a:visited { color: #111111; }
+
+/* Title and metadata */
+.body { min-width: 0; }
+.body h2 {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-stretch: condensed;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.body h2 a { color: #111111; text-decoration: none; }
+.body h2 a:visited { color: #111111; }
+.body h2 a:hover { color: #c42a0c; text-decoration: underline; }
+
+.subline {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #3b3831;
+  overflow-wrap: anywhere;
+}
+.subline > * { margin-right: 0.75em; }
+span[data-hn="domain"] {
+  display: inline-block;
+  padding: 0 0.35em;
+  background: #ffd23a;
+  color: #111111;
+  font-weight: 700;
+}
+
+.more { padding: 1.25rem 0 0; text-align: center; }
+.more a {
+  display: inline-block;
+  padding: 0.55rem 1.8rem;
+  background: #c42a0c;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.more a:visited { color: #ffffff; }
+.more a:hover { background: #111111; }
+
+footer {
+  max-width: 78rem;
+  margin: 2rem auto 0;
+  padding: 1rem 0.75rem 2.5rem;
+  border-top: 4px solid #111111;
+  font-size: 0.85rem;
+  color: #3b3831;
+  overflow-wrap: anywhere;
+}
+footer p { margin: 0 0 0.6rem; color: #111111; }
+footer a { color: #111111; }
+footer a:visited { color: #111111; }
+
+/* Thread page: a large story header, then the comment tree. */
+article[data-hn-story] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  min-width: 0;
+  margin-top: 1rem;
+  padding: 0.25rem 0.1rem 1rem;
+  border-bottom: 4px solid #111111;
+}
+article[data-hn-story] .pts strong,
+article[data-hn-story] .cmt strong {
+  font-size: clamp(1.9rem, 7vw, 4.2rem);
+}
+article[data-hn-story] .body h2 { font-size: clamp(1.4rem, 4.2vw, 2.2rem); }
+article[data-hn-story] .subline { font-size: 0.95rem; }
+
+[data-hn="text"] {
+  margin-top: 0.7rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+[data-hn="text"] p { margin: 0.4rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0; }
+
+code, pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.88em;
+}
+code { padding: 0 0.2em; background: #ffd23a; color: #111111; }
+pre {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.6rem;
+  max-width: 100%;
+  background: #111111;
+  color: #fbf7ec;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { padding: 0; background: none; color: inherit; }
+
+ol.comments {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+ol.comments > li {
+  min-width: 0;
+  padding: 0.6rem 0 0.4rem;
+  border-top: 3px solid #111111;
+}
+ol.kids {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0 0 0 0.85rem;
+  border-left: 4px solid #ffd23a;
+}
+ol.kids > li {
+  min-width: 0;
+  padding: 0.5rem 0 0.2rem;
+  border-top: 1px solid #111111;
+}
+ol.kids ol.kids ol.kids ol.kids { padding-left: 0; margin-left: 0; border-left: 0; }
+
+.chead {
+  font-size: 0.85rem;
+  color: #3b3831;
+  overflow-wrap: anywhere;
+}
+.chead > * { margin-right: 0.6em; }
+.chead a { color: #c42a0c; }
+.chead a:visited { color: #c42a0c; }
+li[data-hn-comment] [data-hn="text"] { font-size: 0.95rem; }

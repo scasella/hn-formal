@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261207-142540-2a36944",
+    "runId": "20261207-140202",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.33,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 76,
+      "notes": "The yellow header band, bold condensed titles, and huge red point and comment numerals follow the two-tone poster brief closely, and the numbers clearly lead each row. The brief's two colors plus black are respected, though the red numerals and yellow tags lean toward a busier three-accent feel. The 375px view stacks cleanly but the points column is narrow and tag wrapping breaks domains awkwardly, and the thread page's long comment prose is dense with little visual hierarchy beyond the header.",
+      "adherence": 80,
+      "novelty": 75,
+      "craft": 72
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.087,
+    "previousRelease": "20261207-140129-4ff4f9b",
+    "diffStat": "+324 -162",
+    "candidate": 5,
+    "brief": "two-tone poster",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1796653540
+  },
+  {
     "id": "20261207-140129-4ff4f9b",
     "runId": "20261207-133938",
     "specVersion": 4,
