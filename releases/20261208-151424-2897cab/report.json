@@ -1,0 +1,39 @@
+{
+  "id": "20261208-151424-2897cab",
+  "runId": "20261208-143857",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7.38,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 71,
+    "notes": "The candidate delivers a convincing retro BBS look: amber on near-black, monospace type, double-line box borders built in CSS, blocky title and a menu-bar row of nav buttons, and metadata values wrapped in keyboard-style chips. The brief's status-line footer is not visible in the screenshots, and the 1280px front page has no evident status bar. The 375px view wraps metadata awkwardly, leaving orphaned fragments like '| 89 comments' on their own lines, and the stacked boxes feel dense. The thread page nests comments clearly, though the long amber text runs are tiring to read.",
+    "adherence": 82,
+    "novelty": 60,
+    "craft": 66
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 0,
+  "costUsd": 0.0583,
+  "previousRelease": "20261207-142540-2a36944",
+  "diffStat": "+250 -293",
+  "candidate": 14,
+  "brief": "retro BBS",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796742864
+}

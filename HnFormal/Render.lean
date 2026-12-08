@@ -1,12 +1,8 @@
 import HnFormal.Lemmas
 /-!
-# Renderer v1: two-tone poster
+# Renderer: retro BBS
 
-THIS FILE AND `site/style.css` ARE THE ONLY FILES THE LOOP MAY EDIT.
-
-Design: a yellow masthead band. Each story is a row: points as a huge bold
-figure on the left, the title (an h2) and its metadata in the middle, the
-comment count as a huge bold figure on the right. Threads reuse the same blocks.
+Amber on near-black. Each story is a double-ruled box in a numbered list. Metadata is set as keyboard hints (kbd). The nav is an inverse menu bar and the footer is a status line. Only this file and site/style.css may change.
 -/
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
@@ -19,12 +15,14 @@ open Dom Spec
 
 def a (href label : String) : Dom := .el "a" [("href", href)] [.text label]
 
-def field (name txt : String) : Dom := .el "span" [("data-hn", name)] [.text txt]
+/-- A metadata value, set as a keyboard hint. -/
+def field (name txt : String) : Dom := .el "kbd" [("data-hn", name)] [.text txt]
 
+/-- The front-page title as adjacent text nodes (the gate checks each one). -/
 def frontTitle : List String :=
   ["HN, formally", " | ", "Hacker News", " ", "front page", ". ", "Every page is proven in Lean 4"]
 
-/-- Verbatim head from the worked example. -/
+/-- Copied from the worked example: it satisfies every meta rule. -/
 def pageHead (titleParts : List String) : Dom :=
   .el "head" [] [
     .el "meta" [("charset", "utf-8")] [],
@@ -41,65 +39,54 @@ def pageHead (titleParts : List String) : Dom :=
     .el "title" [] (titleParts.map Dom.text),
     .el "link" [("rel", "stylesheet"), ("href", styleHref)] []]
 
+/-! ## Chrome: menu bar and status line -/
+
+/-- Masthead cell and the inverse menu bar. -/
 def topNav : Dom :=
   .el "header" [] [
-    .el "h1" [] [a homeHref "HN, formally"],
-    .el "nav" [] [
-      a (hnBase ++ "newest") "new",
-      a (hnBase ++ "front") "past",
-      a (hnBase ++ "newcomments") "comments",
-      a (hnBase ++ "ask") "ask",
-      a (hnBase ++ "show") "show",
-      a (hnBase ++ "jobs") "jobs",
-      a (hnBase ++ "submit") "submit"]]
+    .el "h1" [] [.text "HN, formally"],
+    .el "nav" [("class", "menu")] [
+      .el "ul" [("class", "menubar")] [
+        .el "li" [] [a homeHref "home"],
+        .el "li" [] [a (hnBase ++ "newest") "new"],
+        .el "li" [] [a (hnBase ++ "front") "past"],
+        .el "li" [] [a (hnBase ++ "newcomments") "comments"],
+        .el "li" [] [a (hnBase ++ "ask") "ask"],
+        .el "li" [] [a (hnBase ++ "show") "show"],
+        .el "li" [] [a (hnBase ++ "jobs") "jobs"],
+        .el "li" [] [a (hnBase ++ "submit") "submit"]]]]
 
+/-- The about sentence and the status line. -/
 def footer : Dom :=
   .el "footer" [] [
     .el "p" [("data-hn", "about")] [.text aboutText],
-    .text "Unofficial. Not affiliated with Y Combinator. ",
-    a hnBase "The original is at", .text " ", a hnBase "news.ycombinator.com", .text ". ",
-    a loopHref "how this works"]
+    .el "div" [("class", "status")] [
+      .text "Unofficial. Not affiliated with Y Combinator. ",
+      a hnBase "The original is at", .text " ",
+      a hnBase "news.ycombinator.com", .text ". ",
+      a loopHref "how this works"]]
 
-/-! ## Story blocks -/
+/-! ## Stories -/
 
-/-- Points: a huge bold figure in `strong`, labelled by a small unit. -/
-def pointsBox (s : Item) : Dom :=
-  Dom.el "div" [("class", "pts")]
-    (s.score.toList.flatMap fun n =>
-      [Dom.el "strong" [("data-hn", "score")] [Dom.text (toString n)],
-       Dom.el "span" [("class", "unit")] [Dom.text "points"]])
-
-/-- Comment count: a huge bold figure in `strong`, then the comments link. -/
-def commentsBox (s : Item) : Dom :=
-  Dom.el "div" [("class", "cmt")]
-    ((s.descendants.toList.map fun n =>
-        Dom.el "strong" [("data-hn", "descendants")] [Dom.text (toString n)]) ++
-     (if s.type = .job then [] else
-        [Dom.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [Dom.text "comments"]]))
+/-- Score, author, age, descendants and the comments link. Each optional field appears iff the API had it. -/
+def subline (now : Nat) (s : Item) : List Dom :=
+  (s.score.toList.flatMap fun n => [field "score" (toString n), .text " points "]) ++
+  (s.author.toList.flatMap fun u =>
+    [.text "by ", .el "kbd" [] [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)]], .text " "]) ++
+  (s.time.toList.map fun t => field "age" (ageString now t)) ++
+  (s.descendants.toList.flatMap fun n => [.text " | ", field "descendants" (toString n), .text " "]) ++
+  (if s.type = .job then [] else
+    [.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [.text "comments"]])
 
 def titleLine (s : Item) : Dom :=
-  Dom.el "h2" [("class", "ttl")]
-    [Dom.el "a" [("href", titleHref s), ("data-hn", "title")] [Dom.text (displayTitle s)]]
-
-def subline (now : Nat) (s : Item) : List Dom :=
-  (s.author.toList.flatMap fun u =>
-      [Dom.text "by ", Dom.el "a" [("href", userHref u), ("data-hn", "by")] [Dom.text (displayUser u)]]) ++
-  (s.time.toList.map fun t => field "age" (ageString now t)) ++
-  (s.url.toList.map fun u => field "domain" (domainOf u))
+  .el "div" [("class", "titleline")]
+    ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
+     (s.url.toList.flatMap fun u => [.text " (", field "domain" (domainOf u), .text ")"]))
 
 def storyRow (now : Nat) (s : Item) : Dom :=
-  Dom.el "li" [("data-hn-story", toString s.id)] [
-    pointsBox s,
-    Dom.el "div" [("class", "body")] [titleLine s, Dom.el "div" [("class", "subline")] (subline now s)],
-    commentsBox s]
-
-def storyHeader (now : Nat) (s : Item) : Dom :=
-  Dom.el "article" [("data-hn-story", toString s.id)] [
-    pointsBox s,
-    Dom.el "div" [("class", "body")]
-      ([titleLine s, Dom.el "div" [("class", "subline")] (subline now s)] ++
-       (s.text.toList.map fun t => Dom.el "div" [("data-hn", "text")] (Sanitize.body t))),
-    commentsBox s]
+  .el "li" [("data-hn-story", toString s.id)] [
+    titleLine s,
+    .el "div" [("class", "subline")] (subline now s)]
 
 /-! ## Front page -/
 
@@ -109,17 +96,23 @@ def renderFront (f : Front) : Dom :=
     .el "body" [] [
       topNav,
       .el "main" [] [
-        .el "ol" [("class", "stories")] (f.stories.map (storyRow f.fetchedAt)),
+        .el "ol" [("class", "board")] (f.stories.map (storyRow f.fetchedAt)),
         .el "div" [("class", "more")] [a (hnBase ++ "news?p=2") "More"]],
       footer]]
 
 /-! ## Thread page -/
 
+def storyHeader (now : Nat) (s : Item) : Dom :=
+  .el "article" [("data-hn-story", toString s.id)]
+    ([titleLine s, .el "div" [("class", "subline")] (subline now s)] ++
+     (s.text.toList.map fun t => .el "div" [("data-hn", "text")] (Sanitize.body t)))
+
 /-- One comment: header, body, nested kids. -/
 def wrap (now : Nat) (c : Item) (kids : List Dom) : Dom :=
   .el "li" [("data-hn-comment", toString c.id)] [
     .el "div" [("class", "chead")]
-      ((c.author.toList.flatMap fun u => [.text "by ", .el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
+      ((c.author.toList.flatMap fun u =>
+          [.el "kbd" [] [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)]], .text " "]) ++
        (c.time.toList.map fun t => field "age" (ageString now t)) ++
        (if c.deleted || c.dead then [.text " [deleted]"] else [])),
     .el "div" [("data-hn", "text")] (commentBody c),
@@ -152,6 +145,43 @@ def render : Page → Dom
 
 /-! ### All-nodes: blocks -/
 
+theorem subline_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
+    (nodesList (subline now s)).all (commonP p) = true := by
+  subst hnow
+  unfold subline field
+  cases hsc : s.score <;> cases hau : s.author <;> cases hti : s.time <;> cases hde : s.descendants
+    <;> rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false] <;> hn_auto
+
+theorem titleLine_ok (p : Page) (s : Item) (hi : s ∈ p.items) :
+    (nodes (titleLine s)).all (commonP p) = true := by
+  unfold titleLine field
+  cases hu : s.url <;> hn_auto
+
+theorem storyRow_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
+    (nodes (storyRow now s)).all (commonP p) = true := by
+  have h1 := titleLine_ok p s hi
+  have h2 := subline_ok p now s hi hnow
+  unfold storyRow
+  hn_auto
+
+theorem storyHeader_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
+    (nodes (storyHeader now s)).all (commonP p) = true := by
+  have h1 := titleLine_ok p s hi
+  have h2 := subline_ok p now s hi hnow
+  have h3 := body_commonP p s hi
+  unfold storyHeader
+  cases ht : s.text with
+  | none => hn_auto
+  | some x =>
+    have h3' : (nodesList (Sanitize.body x)).all (commonP p) = true := by simpa [itemBody, ht] using h3
+    hn_auto
+
+theorem topNav_ok (p : Page) : (nodes topNav).all (commonP p) = true := by
+  unfold topNav a; hn_auto
+
+theorem footer_ok (p : Page) : (nodes footer).all (commonP p) = true := by
+  unfold footer a; hn_auto
+
 theorem pageHead_ok (p : Page) (parts : List String) (ht : parts.all (textOk p) = true) :
     (nodes (pageHead parts)).all (commonP p) = true := by
   have : (nodesList (parts.map Dom.text)).all (commonP p) = true := by
@@ -161,58 +191,6 @@ theorem pageHead_ok (p : Page) (parts : List String) (ht : parts.all (textOk p) 
     have := List.all_eq_true.1 ht x hx
     simp [nodes, this]
   unfold pageHead; hn_auto
-
-theorem topNav_ok (p : Page) : (nodes topNav).all (commonP p) = true := by
-  unfold topNav a; hn_auto
-
-theorem footer_ok (p : Page) : (nodes footer).all (commonP p) = true := by
-  unfold footer a; hn_auto
-
-theorem pointsBox_ok (p : Page) (s : Item) (hi : s ∈ p.items) :
-    (nodes (pointsBox s)).all (commonP p) = true := by
-  unfold pointsBox
-  cases hsc : s.score <;> hn_auto
-
-theorem titleLine_ok (p : Page) (s : Item) (hi : s ∈ p.items) :
-    (nodes (titleLine s)).all (commonP p) = true := by
-  unfold titleLine
-  hn_auto
-
-theorem subline_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
-    (nodesList (subline now s)).all (commonP p) = true := by
-  subst hnow
-  unfold subline field
-  cases hau : s.author <;> cases hti : s.time <;> cases hu : s.url <;> hn_auto
-
-theorem commentsBox_ok (p : Page) (s : Item) (hi : s ∈ p.items) :
-    (nodes (commentsBox s)).all (commonP p) = true := by
-  unfold commentsBox
-  cases hde : s.descendants <;> rcases Decidable.em (s.type = .job) with hj | hj <;>
-    simp only [hj, ite_true, ite_false] <;> hn_auto
-
-theorem storyRow_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
-    (nodes (storyRow now s)).all (commonP p) = true := by
-  have h1 := pointsBox_ok p s hi
-  have h2 := titleLine_ok p s hi
-  have h3 := subline_ok p now s hi hnow
-  have h4 := commentsBox_ok p s hi
-  unfold storyRow
-  hn_auto
-
-theorem storyHeader_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
-    (nodes (storyHeader now s)).all (commonP p) = true := by
-  have h1 := pointsBox_ok p s hi
-  have h2 := titleLine_ok p s hi
-  have h3 := subline_ok p now s hi hnow
-  have h4 := commentsBox_ok p s hi
-  have h5 := body_commonP p s hi
-  unfold storyHeader
-  cases ht : s.text with
-  | none => hn_auto
-  | some x =>
-    have h5' : (nodesList (Sanitize.body x)).all (commonP p) = true := by
-      simpa [itemBody, ht] using h5
-    hn_auto
 
 theorem wrap_ok (p : Page) (now : Nat) (c : Item) (ds : List Dom) (hi : c ∈ p.items) (hnow : p.fetchedAt = now)
     (hds : (nodesList ds).all (commonP p) = true) :
@@ -229,7 +207,7 @@ theorem wrapShape (now : Nat) : WrapShape (wrap now) (renderComment now) (render
 
 set_option maxHeartbeats 4000000 in
 theorem storyRow_fidelity (now : Nat) (s : Item) : StoryOk false now s (storyRow now s) := by
-  unfold StoryOk storyRow pointsBox commentsBox titleLine subline field fieldLink fieldText fieldBy fieldBody commentsExpected
+  unfold StoryOk storyRow titleLine subline field fieldLink fieldText fieldBy fieldBody commentsExpected
   cases hu : s.url <;> cases hsc : s.score <;> cases hau : s.author <;> cases hti : s.time
     <;> cases hde : s.descendants <;> rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]
   all_goals
@@ -238,7 +216,7 @@ theorem storyRow_fidelity (now : Nat) (s : Item) : StoryOk false now s (storyRow
 
 set_option maxHeartbeats 4000000 in
 theorem storyHeader_fidelity (now : Nat) (s : Item) : StoryOk true now s (storyHeader now s) := by
-  unfold StoryOk storyHeader pointsBox commentsBox titleLine subline field fieldLink fieldText fieldBy fieldBody commentsExpected
+  unfold StoryOk storyHeader titleLine subline field fieldLink fieldText fieldBy fieldBody commentsExpected
   cases hu : s.url <;> cases hsc : s.score <;> cases hau : s.author <;> cases hti : s.time
     <;> cases hde : s.descendants <;> cases htx : s.text <;> rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]
   all_goals
@@ -348,7 +326,7 @@ theorem thread_ok (t : Thread) : ThreadOk t (renderThread t) := by
     rw [this]
     exact ⟨storyHeader_fidelity _ _, trivial⟩
   · have : commentTree (renderThread t) = commentTreeList (renderComments t.fetchedAt t.comments) := by
-      unfold renderThread pageHead topNav footer a storyHeader pointsBox commentsBox titleLine subline field
+      unfold renderThread pageHead topNav footer a storyHeader titleLine subline field
       cases t.story.text <;> cases t.story.url <;> cases t.story.score <;> cases t.story.author
         <;> cases t.story.time <;> cases t.story.descendants
         <;> rcases Decidable.em (t.story.type = .job) with hj | hj
