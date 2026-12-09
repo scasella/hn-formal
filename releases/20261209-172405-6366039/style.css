@@ -1,0 +1,48 @@
+/* hn-formal v1: editorial magazine. Serif throughout, one red accent, a lead story, a two-column second tier and a narrow wire column. */
+:root{--paper:#f6f1e7;--ink:#1c1a16;--muted:#5a5246;--accent:#9b2226;--rule:#cfc6b4;--code:#ebe3d1}
+@media (prefers-color-scheme: dark){:root{--paper:#17150f;--ink:#ece5d6;--muted:#b9af9b;--accent:#ec8b84;--rule:#3d372c;--code:#26221a}}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:18px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;overflow-wrap:anywhere}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:0.18em}
+a:visited{color:var(--muted)}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{border-bottom:3px double var(--ink)}
+header nav{max-width:64rem;margin:0 auto;padding:0.9rem 1rem 0.7rem;font-size:0.95rem;font-variant:small-caps;letter-spacing:0.04em}
+header nav a:first-child{font-size:2rem;font-weight:700;font-variant:normal;letter-spacing:-0.01em}
+main{max-width:64rem;margin:0 auto;padding:1rem}
+section.lead{padding-bottom:1.5rem;border-bottom:1px solid var(--rule)}
+article.lead .titleline a{font-size:clamp(2.1rem,7vw,3.8rem);line-height:1.02;font-weight:700;letter-spacing:-0.015em}
+article.lead .subline{font-style:italic;font-size:1.05rem;margin-top:0.6rem}
+section.second{display:grid;grid-template-columns:1fr;gap:1.4rem 2rem;padding:1.25rem 0;border-bottom:1px solid var(--rule)}
+@media (min-width:40rem){section.second{grid-template-columns:1fr 1fr}}
+article.second .titleline a{font-size:1.45rem;font-weight:700;line-height:1.15}
+article.second .subline{font-size:0.95rem}
+section.wire{max-width:36rem;padding-top:1.25rem}
+@media (min-width:40rem){section.wire{margin-left:auto}}
+article.wire{padding:0.55rem 0;border-bottom:1px dotted var(--rule)}
+article.wire .titleline a{font-size:1.05rem;font-weight:600;line-height:1.3}
+article.wire .subline{font-size:0.85rem}
+.titleline{line-height:1.2}
+.subline{font-variant:small-caps;letter-spacing:0.03em;color:var(--muted);font-size:0.9rem;margin-top:0.2rem}
+.subline a{color:var(--muted)}
+main>article{padding-bottom:1rem;margin-bottom:1rem;border-bottom:3px double var(--ink)}
+main>article .titleline a{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1;font-weight:700}
+[data-hn="text"]{overflow-wrap:anywhere;margin:0.3rem 0;font-size:1.02rem}
+[data-hn="text"] p{margin:0.45rem 0}
+section.discussion{max-width:44rem}
+section.discussion>blockquote{margin-top:1.5rem}
+blockquote{margin:0.6rem 0 0;padding:0 0 0 1rem;border-left:3px solid var(--accent);font-size:1.02rem;min-width:0}
+blockquote .byline{font-variant:small-caps;letter-spacing:0.03em;color:var(--muted);font-size:0.9rem}
+blockquote blockquote{border-left-width:2px;border-left-color:var(--rule);padding-left:0.75rem}
+blockquote blockquote blockquote blockquote blockquote blockquote{padding-left:0}
+.replies{margin:0}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;font-size:0.85em;background:var(--code)}
+code{padding:0 0.2em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0.4rem 0.6rem;margin:0.4rem 0;max-width:100%}
+pre code{background:none;padding:0}
+.more{padding:1rem 0}
+.more a{font-weight:700}
+footer{margin-top:2.5rem;padding:1.2rem 1rem 2rem;border-top:3px double var(--ink);font-size:0.95rem;color:var(--muted);overflow-wrap:anywhere}
+footer p{font-style:italic;font-size:1.1rem;color:var(--ink);max-width:40rem}

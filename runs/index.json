@@ -1,5 +1,17 @@
 [
   {
+    "runId": "20261209-165825",
+    "startedAt": 1796835560,
+    "finishedAt": 1796837045,
+    "candidates": 16,
+    "passedTier1": 16,
+    "passedTier2": 16,
+    "released": "20261209-172405-6366039",
+    "costUsd": 1.3067,
+    "calls": 48,
+    "stopReason": "released"
+  },
+  {
     "runId": "20261208-143857",
     "startedAt": 1796740792,
     "finishedAt": 1796742864,
