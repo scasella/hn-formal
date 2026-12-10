@@ -1,0 +1,39 @@
+{
+  "id": "20261210-185614-0cd606d",
+  "runId": "20261210-183049",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7.7,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 76,
+    "notes": "The front page reads clearly as a vertical timeline: a spine runs down the left, each story has a node, and the age sits in bold rust type as the most prominent metadata, with titles branching to the right. The thread page carries the nested-spine idea for comments, though comment nesting depth is barely visible since replies are not indented. The age is wrapped as a time element as required, but at 375px the ages stack above titles and the spine is thin, and the timeline is missing a strong visual branch connecting title to node. The page shape is clearly distinct from the live table-like list.",
+    "adherence": 80,
+    "novelty": 78,
+    "craft": 68
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0963,
+  "previousRelease": "20261209-172405-6366039",
+  "diffStat": "+227 -127",
+  "candidate": 10,
+  "brief": "timeline",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1796928974
+}
