@@ -1,0 +1,39 @@
+{
+  "id": "20261211-200614-d13712d",
+  "runId": "20261211-194805",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.86,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 80,
+    "notes": "The candidate delivers a clear library-catalog card grammar: manila cards with heavy top bars, uppercase sans labels (POINTS, BY, AGE, DOMAIN, COMMENTS, DISCUSS) beside typewriter values, and a single rubber-stamp red tab on each card, so the brief reads at a glance. The grid of 3 columns at 1280px is a genuinely different page shape from the live timeline list, though the cards are fairly tall with empty bottom space and the DISCUSS row repeats COMMENTS. At 375px the cards stack into a long single column that holds up without overflow, but the 30-story scan becomes long. The thread page carries the card motif well with indented comments, though the nested comment rules are faint and the palette reads a little light on ink contrast in places.",
+    "adherence": 82,
+    "novelty": 88,
+    "craft": 68
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0849,
+  "previousRelease": "20261210-185614-0cd606d",
+  "diffStat": "+229 -159",
+  "candidate": 5,
+  "brief": "library catalog",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797019574
+}
