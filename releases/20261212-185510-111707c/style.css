@@ -1,0 +1,195 @@
+/* hn-formal: spreadsheet. A data grid with a frozen header row. No @import, no url(), no content text. */
+
+:root {
+  --bg: #ffffff;
+  --ink: #111418;
+  --muted: #4d5560;
+  --link: #0b4f9c;
+  --visited: #5a3a8a;
+  --grid: #c9ced6;
+  --head: #e9edf2;
+  --lead: #fff4c2;
+  --focus: #0b4f9c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101418;
+    --ink: #e4e8ee;
+    --muted: #aab3bf;
+    --link: #8ab4ff;
+    --visited: #c3a8ff;
+    --grid: #36404c;
+    --head: #1a222b;
+    --lead: #2b2813;
+    --focus: #8ab4ff;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+body > * { max-width: 100%; }
+
+a { color: var(--link); text-decoration: underline; }
+a:visited { color: var(--visited); }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+header {
+  border-bottom: 2px solid var(--ink);
+  background: var(--head);
+}
+header nav {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.35rem 0.6rem;
+}
+header nav a { color: var(--ink); font-weight: bold; text-decoration: none; }
+header nav a:visited { color: var(--ink); }
+header nav a:hover { text-decoration: underline; }
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.6rem 1rem;
+}
+
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  border: 1px solid var(--grid);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--head);
+  color: var(--ink);
+  font-weight: bold;
+  text-align: left;
+  border: 1px solid var(--grid);
+  border-bottom: 2px solid var(--ink);
+  padding: 0.3rem 0.5rem;
+}
+thead th:nth-child(2),
+thead th:nth-child(4),
+thead th:nth-child(5) { text-align: right; }
+
+tbody td {
+  border: 1px solid var(--grid);
+  padding: 0.28rem 0.5rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+tbody tr:nth-child(even) { background: rgba(127, 127, 127, 0.06); }
+tbody tr:first-child { background: var(--lead); }
+
+td.t { width: 100%; }
+td.n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+td.w { white-space: nowrap; }
+
+td.t a[data-hn="title"] {
+  color: var(--ink);
+  font-weight: bold;
+  text-decoration: none;
+}
+td.t a[data-hn="title"]:visited { color: var(--visited); }
+td.t a[data-hn="title"]:hover { text-decoration: underline; }
+
+td.t span[data-hn="domain"] { color: var(--muted); }
+
+td a[data-hn="comments"] { color: var(--link); }
+
+.more { padding: 0.5rem 0 0; font-size: 12px; }
+.more a { font-weight: bold; }
+
+/* Thread page: story header, then the comment tree. */
+.titleline { display: inline; }
+a[data-hn="title"] { font-weight: bold; }
+.subline, .chead {
+  display: inline;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.subline { margin-left: 0.5ch; }
+.subline a, .chead a { color: var(--muted); }
+
+article[data-hn-story] {
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+[data-hn="text"] { overflow-wrap: anywhere; margin: 0.25rem 0; }
+[data-hn="text"] p { margin: 0.35rem 0; }
+[data-hn="text"] a { color: var(--link); text-decoration: underline; }
+
+code, pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  background: var(--head);
+}
+code { padding: 0 0.2em; }
+pre {
+  margin: 0.35rem 0;
+  padding: 0.35rem 0.5rem;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { padding: 0; background: none; }
+
+ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
+ol.comments > li {
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--grid);
+}
+ol.comments > li:first-child { border-top: 0; }
+ol.kids {
+  margin-top: 0.15rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--grid);
+}
+ol.kids:empty { display: none; }
+ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+
+@media (min-width: 48rem) {
+  ol.kids { padding-left: 1.25rem; }
+}
+
+/* Narrow screens: drop the Author and Age columns so the grid fits 375px. */
+@media (max-width: 40rem) {
+  table.grid th:nth-child(3), table.grid td:nth-child(3),
+  table.grid th:nth-child(4), table.grid td:nth-child(4) { display: none; }
+  table.grid { font-size: 12px; }
+}
+
+footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.6rem;
+  border-top: 2px solid var(--ink);
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

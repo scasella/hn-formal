@@ -1,0 +1,39 @@
+{
+  "id": "20261212-185510-111707c",
+  "runId": "20261212-183026",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.81,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 71,
+    "notes": "The front page is a real table with a header row, thin cell grid, right-aligned score and comment numbers, and monospace type, so the spreadsheet direction reads at a glance. Only the first row is highlighted, which matches the functional-color rule. However, the Age and Author columns lack the requested rank column, and the header is not visibly frozen or sticky. At 375px the table compresses to Title, Score, and Comments, dropping Author and Age columns, and the Score header wraps awkwardly.",
+    "adherence": 80,
+    "novelty": 62,
+    "craft": 68
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 3,
+  "costUsd": 0.1601,
+  "previousRelease": "20261211-200614-d13712d",
+  "diffStat": "+181 -207",
+  "candidate": 1,
+  "brief": "spreadsheet",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797101710
+}
