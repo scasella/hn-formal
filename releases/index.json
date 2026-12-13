@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261213-181511-0ce0eff",
+    "runId": "20261213-175838",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.42,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 75,
+      "notes": "The front page follows the minimal reader brief well: no list, no rules or borders, stories as prose-like blocks in a single measure with hierarchy carried by serif size and weight, and warm off-white neutrals. The 375px view reflows cleanly with no overflow. The thread page is also prose-like, but comments are not clearly nested, so depth is not visible, and the header metadata runs together ('dverlaeckt80 5 days ago'). Stories are separated only by whitespace, which is acceptable here but the metadata line is small and could be clearer.",
+      "adherence": 82,
+      "novelty": 72,
+      "craft": 70
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.0774,
+    "previousRelease": "20261212-185510-111707c",
+    "diffStat": "+63 -223",
+    "candidate": 4,
+    "brief": "minimal reader",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797185711
+  },
+  {
     "id": "20261212-185510-111707c",
     "runId": "20261212-183026",
     "specVersion": 4,
