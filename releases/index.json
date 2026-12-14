@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261214-195831-a9098ba",
+    "runId": "20261214-193524",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.9,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 73,
+      "notes": "The front page has a clear lead headline (Skydive) with a metadata deck, a secondary two-column tier of four stories, and a narrower stacked column for the rest, all in a serif face with a single rust accent and generous margins, so the brief is recognizable. The thread page renders comments as bordered blockquote-like pull quotes with bylines, which matches the brief. Weaknesses: the secondary tier has an awkward empty cell under Gemini Agent, the underlined red-accent headlines are heavy and repetitive, and the 375px view has the lead and rest stacked with little visual separation between tiers. Metadata is small italic and reads well, but the body rhythm on comments is slightly dense.",
+      "adherence": 72,
+      "novelty": 80,
+      "craft": 66
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 3,
+    "costUsd": 0.1387,
+    "previousRelease": "20261213-181511-0ce0eff",
+    "diffStat": "+248 -72",
+    "candidate": 1,
+    "brief": "editorial magazine",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797278311
+  },
+  {
     "id": "20261213-181511-0ce0eff",
     "runId": "20261213-175838",
     "specVersion": 4,
