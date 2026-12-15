@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261215-234309-70d0215",
+    "runId": "20261215-232427",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 8.19,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 74,
+      "notes": "The candidate delivers the retro BBS direction convincingly: amber on near-black, monospace type, double-line box borders built in CSS, a menu-bar style nav, and metadata set as keyboard-style kbd chips. The front page is a single stacked list of boxed items, a clearly different shape from the live site's two-column lead layout. Missing from the brief is a visible status-line footer, which I did not see on the thread or front page. At 375px the metadata chips wrap awkwardly onto second lines, and the thread page's indented comment rules and long monospace blocks are dense, though the hierarchy still reads.",
+      "adherence": 82,
+      "novelty": 72,
+      "craft": 66
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 0,
+    "costUsd": 0.0582,
+    "previousRelease": "20261214-195831-a9098ba",
+    "diffStat": "+218 -232",
+    "candidate": 5,
+    "brief": "retro BBS",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797378189
+  },
+  {
     "id": "20261214-195831-a9098ba",
     "runId": "20261214-193524",
     "specVersion": 4,
