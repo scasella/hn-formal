@@ -1,0 +1,39 @@
+{
+  "id": "20261216-145321-56fe3a2",
+  "runId": "20261216-143452",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 5.9,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 77,
+    "notes": "The candidate reads immediately as a two-tone poster: a yellow body with black type and a red header band, with big bold condensed-looking numbers in black blocks beside uppercase titles, which matches the brief's direction well. The brief asks for two colors plus black, and the red and yellow plus black palette fits that. The page shape is a genuinely different stacked poster list rather than the live site's boxed rows. Points and comment counts are set large in the number blocks, but comment counts are small red chips, so the display-number treatment is only partly applied, and the 375px view is clean but the numbers and titles wrap heavily. The thread page keeps hierarchy clear with nested red-bar replies.",
+    "adherence": 82,
+    "novelty": 72,
+    "craft": 74
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.087,
+  "previousRelease": "20261215-234309-70d0215",
+  "diffStat": "+96 -247",
+  "candidate": 12,
+  "brief": "two-tone poster",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797432801
+}
