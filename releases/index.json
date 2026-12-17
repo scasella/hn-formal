@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261217-104157-c44bdac",
+    "runId": "20261217-100153",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.83,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 73,
+      "notes": "The card-catalog look is clearly realized: manila cards, ink top rules, a typewriter face for values and a small uppercase sans for labels, with red used as the single stamp accent on points and links. Every card shows all five labels (domain, points, by, age, discuss), though the brief's 'comments' label is rendered as 'DISCUSS' and the cards are not obviously dl/dt/dd-styled from the screenshot alone. At 375px the grid collapses to a single column cleanly, but the cards are quite tall and repetitive, and the thread page drops the catalog-card treatment for the comments, which reads as a different system.",
+      "adherence": 72,
+      "novelty": 80,
+      "craft": 68
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 2,
+    "costUsd": 0.105,
+    "previousRelease": "20261216-145321-56fe3a2",
+    "diffStat": "+263 -91",
+    "candidate": 15,
+    "brief": "library catalog",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797504117
+  },
+  {
     "id": "20261216-145321-56fe3a2",
     "runId": "20261216-143452",
     "specVersion": 4,

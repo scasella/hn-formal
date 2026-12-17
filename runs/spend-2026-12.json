@@ -1,7 +1,7 @@
 {
   "month": "2026-12",
-  "totalUsd": 22.409021,
-  "calls": 892,
+  "totalUsd": 23.645915,
+  "calls": 940,
   "runs": {
     "20261201-212825": {
       "costUsd": 1.276023,
@@ -1162,7 +1162,81 @@
         "costUsd": 0.006293,
         "calls": 3
       }
+    },
+    "20261217-100153": {
+      "costUsd": 1.236894,
+      "calls": 48,
+      "perCandidate": {
+        "0": {
+          "costUsd": 0.041679,
+          "calls": 2
+        },
+        "1": {
+          "costUsd": 0.045067,
+          "calls": 2
+        },
+        "2": {
+          "costUsd": 0.038786,
+          "calls": 2
+        },
+        "3": {
+          "costUsd": 0.109805,
+          "calls": 3
+        },
+        "4": {
+          "costUsd": 0.055658,
+          "calls": 2
+        },
+        "5": {
+          "costUsd": 0.045847,
+          "calls": 2
+        },
+        "6": {
+          "costUsd": 0.084336,
+          "calls": 3
+        },
+        "7": {
+          "costUsd": 0.051355,
+          "calls": 2
+        },
+        "8": {
+          "costUsd": 0.076726,
+          "calls": 3
+        },
+        "9": {
+          "costUsd": 0.077464,
+          "calls": 3
+        },
+        "10": {
+          "costUsd": 0.056809,
+          "calls": 2
+        },
+        "11": {
+          "costUsd": 0.098522,
+          "calls": 4
+        },
+        "12": {
+          "costUsd": 0.144696,
+          "calls": 5
+        },
+        "13": {
+          "costUsd": 0.099975,
+          "calls": 3
+        },
+        "14": {
+          "costUsd": 0.098883,
+          "calls": 3
+        },
+        "15": {
+          "costUsd": 0.105005,
+          "calls": 4
+        }
+      },
+      "finals": {
+        "costUsd": 0.006281,
+        "calls": 3
+      }
     }
   },
-  "updatedAt": 1797432801
+  "updatedAt": 1797504117
 }
