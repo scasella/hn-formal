@@ -1,0 +1,39 @@
+{
+  "id": "20261218-100814-536aeae",
+  "runId": "20261218-094926",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7.15,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 76,
+    "notes": "The front page delivers a genuine card grid: 4 across at 1280px, single column at 375px, with title as heading, domain as a pill tag, and metadata along the bottom edge, which matches the brief closely. Cards have a green top border and rounded shadow, so the look is distinct from the live site's table-like boxes. The thread page is weaker: the top story is a card, but comments are shown as flat indented blocks with light tints rather than clearly nested cards, and the nesting depth is only faintly visible. The 1280px grid leaves a large empty area below the fold and the 'More' link sits with little hierarchy, but titles read clearly over metadata and the 375px layout holds without overflow.",
+    "adherence": 80,
+    "novelty": 74,
+    "craft": 72
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.078,
+  "previousRelease": "20261217-104157-c44bdac",
+  "diffStat": "+163 -175",
+  "candidate": 13,
+  "brief": "cards on a grid",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797588494
+}

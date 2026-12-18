@@ -1,21 +1,39 @@
-/* hn-formal: library catalog. Index cards on manila stock, labels in small sans capitals, values in typewriter mono, one rubber-stamp red. No url(), no @import, no content: text. */
+/* hn-formal v2: cards on a grid. Sans-serif, bordered cards, nested comment cards. No @import, no url(), no content text. */
 
 :root {
-  --paper: #efe4c9;
-  --card: #f8f1dc;
-  --ink: #1d1b18;
-  --muted: #5a5246;
-  --stamp: #a3261b;
-  --rule: #b3a27c;
-  --visited: #5b3d7a;
+  --bg: #eef0ea;
+  --card: #ffffff;
+  --card-2: #f5f6f0;
+  --text: #1b1e19;
+  --muted: #4a5147;
+  --link: #8a2d00;
+  --visited: #5a3a7a;
+  --accent: #2f7d4a;
+  --rule: #d3d7cc;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d100d;
+    --card: #171c17;
+    --card-2: #1e251e;
+    --text: #e6ebe1;
+    --muted: #aab4a3;
+    --link: #ffb98a;
+    --visited: #cdb3ea;
+    --accent: #8fdc9f;
+    --rule: #2c362c;
+    --shadow: none;
+  }
 }
 
 * { box-sizing: border-box; }
 
 html {
-  background: var(--paper);
-  color: var(--ink);
-  font: 14px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -25,139 +43,128 @@ body {
   overflow-wrap: anywhere;
 }
 
-a { color: var(--stamp); text-decoration: underline; }
-a:visited { color: var(--visited); }
-a:hover { text-decoration-thickness: 2px; }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+body > * { max-width: 100%; }
 
-/* Masthead: a ruled strip of small sans capitals. */
+a { color: var(--link); text-decoration: underline; }
+a:visited { color: var(--visited); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 header {
-  border-bottom: 3px solid var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
 }
+
 header nav {
-  max-width: 72rem;
+  display: block;
+  max-width: 74rem;
   margin: 0 auto;
-  padding: 0.5rem 0.75rem;
-  line-height: 1.8;
+  padding: 0.6rem 0.75rem;
+  line-height: 1.9;
 }
-header nav a { color: var(--ink); font-weight: bold; text-decoration: none; }
-header nav a:visited { color: var(--ink); }
+
+header nav a { color: var(--text); font-weight: 600; text-decoration: none; }
+header nav a:visited { color: var(--text); }
 header nav a:hover { text-decoration: underline; }
 
 main {
-  max-width: 72rem;
+  max-width: 74rem;
   margin: 0 auto;
-  padding: 1rem 0.75rem 1.5rem;
+  padding: 0.75rem;
 }
 
-/* Front page: cards in a grid, one column on phones. */
-ol.stories {
+/* Front page: responsive card grid, reading order is DOM order. */
+section.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.9rem;
 }
 
-li.card {
+article[data-hn-story] {
   min-width: 0;
-  padding: 0.6rem 0.8rem 0.7rem;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-top: 5px solid var(--ink);
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0.8rem 0.9rem;
 }
 
-.titleline {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  font-size: 1.15rem;
-  line-height: 1.25;
+.grid > article {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-a[data-hn="title"] { color: var(--ink); font-weight: bold; text-decoration: none; }
-a[data-hn="title"]:visited { color: var(--visited); }
-a[data-hn="title"]:hover { text-decoration: underline; }
-
-/* The card's metadata: labelled rows, label left, value right. */
-dl.meta {
-  margin: 0.55rem 0 0;
-  font-size: 13px;
-}
-
-div.row {
-  display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr);
-  gap: 0.1rem 0.6rem;
-  padding: 0.2rem 0;
-  border-top: 1px dotted var(--rule);
-}
-
-dt {
-  padding-top: 0.15rem;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-dd {
+h3.titleline {
   margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* The score is the rubber stamp. */
-[data-hn="score"] {
-  display: inline-block;
-  padding: 0 0.35rem;
-  border: 2px solid var(--stamp);
-  color: var(--stamp);
-  font-weight: bold;
+  font-size: 1.05rem;
   line-height: 1.3;
-}
-
-.more { padding: 0.75rem 0 0; }
-.more a { font-weight: bold; }
-
-/* Thread page: the story is a larger card. */
-article[data-hn-story] {
-  margin-bottom: 1.25rem;
-  padding: 0.9rem 1rem;
-  background: var(--card);
-  border: 2px solid var(--ink);
-}
-article[data-hn-story] .titleline { font-size: 1.5rem; }
-article[data-hn-story] dl.meta { max-width: 40rem; }
-
-[data-hn="text"] {
-  margin: 0.5rem 0;
-  font-size: 0.95rem;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
+
+h3.titleline a[data-hn="title"] { color: var(--text); text-decoration: none; }
+h3.titleline a[data-hn="title"]:visited { color: var(--visited); }
+h3.titleline a[data-hn="title"]:hover { text-decoration: underline; }
+
+[data-hn="domain"] {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--muted);
+  vertical-align: 0.1em;
+}
+
+.subline {
+  margin-top: auto;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.subline a { color: var(--muted); text-decoration: none; }
+.subline a:visited { color: var(--muted); }
+.subline a:hover { text-decoration: underline; }
+
+.more { padding: 0.9rem 0 0; }
+.more a { font-weight: 600; }
+
+/* Thread page: story as a wide card, then the comment cards. */
+main > article[data-hn-story] { margin-bottom: 1rem; }
+
+[data-hn="text"] { overflow-wrap: anywhere; margin: 0.3rem 0 0; font-size: 0.95rem; }
 [data-hn="text"] p { margin: 0.4rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0; }
 
 code, pre {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
-  font-size: 0.85em;
-  background: var(--paper);
+  font-size: 0.82rem;
 }
-code { padding: 0 0.2em; }
+
+code {
+  padding: 0 0.2em;
+  border-radius: 4px;
+  background: var(--card-2);
+}
+
 pre {
   margin: 0.4rem 0;
   padding: 0.4rem 0.5rem;
   max-width: 100%;
-  border: 1px solid var(--rule);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  border-radius: 6px;
+  background: var(--card-2);
 }
+
 pre code { padding: 0; background: none; }
 
-/* Comments: cards with a spine, indented at most three levels. */
 ol.comments, ol.kids {
   list-style: none;
   margin: 0;
@@ -165,53 +172,50 @@ ol.comments, ol.kids {
 }
 
 ol.comments > li[data-hn-comment] {
-  margin: 0.6rem 0 0;
-  padding: 0.4rem 0.6rem;
+  min-width: 0;
+  margin-bottom: 0.7rem;
+  padding: 0.6rem 0.75rem;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--ink);
+  border-radius: 10px;
 }
 
+/* Replies: nested cards with a visible guide line; horizontal padding stops after four levels so deep threads fit 375px. */
 ol.kids {
-  margin: 0.4rem 0 0;
-  padding: 0 0 0 0.6rem;
-  border-left: 2px dotted var(--rule);
-}
-ol.kids ol.kids ol.kids ol.kids {
-  margin-top: 0.4rem;
-  padding-left: 0;
-  border-left: 0;
+  margin: 0.5rem 0 0 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--rule);
 }
 
-li[data-hn-comment] > .chead {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
-  color: var(--muted);
+li[data-hn-comment] li[data-hn-comment] {
+  min-width: 0;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--card-2);
+  border-radius: 8px;
 }
-li[data-hn-comment] > .chead a { color: var(--muted); text-decoration: none; }
-li[data-hn-comment] > .chead a:hover { text-decoration: underline; }
 
-/* The colophon: a heavy rule, the about sentence in serif. */
-footer {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0.75rem;
-  border-top: 3px solid var(--ink);
+ol.kids ol.kids ol.kids ol.kids { margin-left: 0; padding-left: 0; border-left: 0; }
+ol.kids ol.kids ol.kids ol.kids li[data-hn-comment] { padding-left: 0; padding-right: 0; }
+
+.chead {
+  font-size: 0.8rem;
+  line-height: 1.5;
   color: var(--muted);
-  font-size: 12px;
   overflow-wrap: anywhere;
 }
-footer p {
-  max-width: 40rem;
-  margin: 0 0 0.5rem;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  font-size: 1rem;
-  color: var(--ink);
+
+.chead a { color: var(--muted); text-decoration: none; }
+.chead a:hover { text-decoration: underline; }
+
+footer {
+  max-width: 74rem;
+  margin: 1.5rem auto 0;
+  padding: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 30rem) {
-  main { padding: 0.75rem 0.5rem 1rem; }
-  div.row { grid-template-columns: 4.75rem minmax(0, 1fr); }
-  article[data-hn-story] { padding: 0.7rem; }
-  article[data-hn-story] .titleline { font-size: 1.3rem; }
-}
+footer p { margin: 0 0 0.5rem; }
