@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261219-094852-b26b958",
+    "runId": "20261219-092410",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 7.22,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 79,
+      "notes": "The front page is a true spreadsheet: a bordered table with th column headers (RANK, TITLE, DOMAIN, SCORE, AUTHOR, AGE, COMMENTS), right-aligned monospace numbers, thin cell grid, and a single yellow highlight on the lead row, closely matching the brief. Column headers wrap awkwardly ('SCOR E', 'AUTH OR', 'DOMA IN') at 1280px and the 375px view collapses into unreadable one-word-per-line columns with horizontal overflow, so the mobile reflow is weak. The frozen-header feel is not evident in the screenshots and the thread page is a plain comment list, not styled to the grid idiom.",
+      "adherence": 88,
+      "novelty": 85,
+      "craft": 62
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 2,
+    "costUsd": 0.1229,
+    "previousRelease": "20261218-100814-536aeae",
+    "diffStat": "+209 -259",
+    "candidate": 10,
+    "brief": "spreadsheet",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797673732
+  },
+  {
     "id": "20261218-100814-536aeae",
     "runId": "20261218-094926",
     "specVersion": 4,

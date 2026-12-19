@@ -1,0 +1,61 @@
+/* hn-formal v2: spreadsheet. The front page is one table, one row per story. Threads reuse the grid rules. Styles the DOM from HnFormal/Render.lean. */
+:root { --bg: #f7f7f2; --ink: #161616; --muted: #4f4f48; --grid: #b4b4a8; --head: #e1e5d6; --lead: #fff0b3; --hover: #ebebe0; --link: #7a2e00; --visited: #56357a; --accent: #1d5c99; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121412; --ink: #dfe6dc; --muted: #a4b0a1; --grid: #3d453b; --head: #1f2620; --lead: #3a3210; --hover: #1b211b; --link: #f2b97f; --visited: #cdb3e6; --accent: #8cc4ff; }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); overflow-wrap: anywhere; }
+
+a { color: var(--link); text-decoration: underline; }
+a:visited { color: var(--visited); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+header { background: var(--head); border-bottom: 2px solid var(--ink); }
+header nav { max-width: 72rem; margin: 0 auto; padding: 0.35rem 0.6rem; }
+header nav a { color: var(--ink); font-weight: bold; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+
+main { max-width: 72rem; margin: 0 auto; padding: 0.5rem; overflow-x: auto; }
+
+table.grid { width: 100%; min-width: 36rem; border-collapse: collapse; }
+.grid th, .grid td { border: 1px solid var(--grid); padding: 0.25rem 0.45rem; text-align: left; vertical-align: top; }
+.grid thead th { background: var(--head); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.grid tbody th { font-weight: normal; }
+.grid .rank, .grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grid .rank { color: var(--muted); width: 3.5em; }
+.grid .dom, .grid .by { color: var(--muted); }
+.grid tbody tr:first-child { background: var(--lead); }
+.grid tbody tr:hover { background: var(--hover); }
+a[data-hn="title"] { color: var(--ink); font-weight: bold; }
+a[data-hn="title"]:visited { color: var(--visited); }
+
+.more { padding: 0.5rem 0.25rem; }
+.more a { font-weight: bold; }
+
+article[data-hn-story] { border: 1px solid var(--grid); padding: 0.5rem 0.6rem; margin-bottom: 0.75rem; }
+.titleline { display: block; }
+.titleline a[data-hn="title"] { font-size: 15px; }
+.subline, .chead { display: block; color: var(--muted); font-size: 12px; }
+.subline a, .chead a { color: var(--muted); }
+[data-hn="text"] { overflow-wrap: anywhere; margin: 0.35rem 0; }
+[data-hn="text"] p { margin: 0.35rem 0; }
+
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; background: var(--head); }
+code { padding: 0 0.2em; }
+pre { margin: 0.35rem 0; padding: 0.35rem 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
+ol.comments > li { padding: 0.35rem 0 0.1rem; border-top: 1px solid var(--grid); }
+ol.comments > li:first-child { border-top: 0; }
+ol.kids { margin-top: 0.25rem; padding-left: 0.8rem; border-left: 1px solid var(--grid); }
+ol.kids:empty { display: none; }
+ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+
+@media (min-width: 48rem) {
+  ol.kids { padding-left: 1.25rem; }
+}
+
+footer { max-width: 72rem; margin: 0 auto; padding: 0.5rem; border-top: 2px solid var(--ink); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+footer a { color: var(--link); }
