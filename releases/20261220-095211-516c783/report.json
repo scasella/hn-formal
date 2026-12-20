@@ -1,0 +1,39 @@
+{
+  "id": "20261220-095211-516c783",
+  "runId": "20261220-093153",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 7.23,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 74,
+    "notes": "The warm cream paper, dark brown ink, text serif titles, and small-caps metadata running under each title match the brief closely, and stories read as prose-like entries separated by double rules. The brief's book-measure constraint is only loosely met, since the thread page runs a wide column with deep nested indentation that gets crowded. Metadata is clearly subordinate to titles and the 375px view reflows cleanly without overflow, though the title-heavy stacks are somewhat repetitive. Novelty is real: the stacked article layout is a different page shape from the live table.",
+    "adherence": 82,
+    "novelty": 62,
+    "craft": 74
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0782,
+  "previousRelease": "20261219-094852-b26b958",
+  "diffStat": "+148 -207",
+  "candidate": 4,
+  "brief": "warm paper",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797760331
+}

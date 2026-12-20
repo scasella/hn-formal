@@ -1,0 +1,111 @@
+/* hn-formal: warm paper, a printed broadside. Cream stock, brown ink, book measure, small-caps metadata. Styles HnFormal/Render.lean's DOM. No @import, no url(), no content text. */
+:root {
+  --paper: #f5eedc;
+  --ink: #2a1c10;
+  --muted: #5e4a36;
+  --link: #7a3b10;
+  --visited: #5a3266;
+  --rule: #cdbf9f;
+  --focus: #1d5e7a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; min-height: 100vh; background: var(--paper); overflow-wrap: anywhere; }
+body > * { max-width: 100%; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+a:visited { color: var(--visited); }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Masthead: a double rule under a large brand line. */
+header { border-bottom: 3px double var(--ink); }
+header nav {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 0.7rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+header nav a { color: var(--ink); text-decoration: none; }
+header nav a:visited { color: var(--ink); }
+header nav a:hover { text-decoration: underline; }
+header nav a:first-child { font-size: 2.2rem; font-weight: bold; letter-spacing: 0; line-height: 1.2; }
+
+main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+
+/* Front page: stories are prose entries separated by hairlines. */
+.stories > article { padding: 0.9rem 0 0.8rem; border-bottom: 1px solid var(--rule); }
+.stories > article:first-child { padding-top: 0.2rem; }
+.titleline { font-size: 1.3rem; line-height: 1.25; }
+a[data-hn="title"] { color: var(--ink); font-weight: bold; text-decoration: none; }
+a[data-hn="title"]:visited { color: var(--ink); }
+a[data-hn="title"]:hover { text-decoration: underline; }
+.subline, .chead {
+  font-variant: small-caps;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.subline { margin-top: 0.2rem; }
+.subline a, .chead a { color: var(--muted); }
+.subline a:visited, .chead a:visited { color: var(--muted); }
+.more { padding-top: 1rem; font-variant: small-caps; font-size: 1.05rem; }
+
+/* Thread page: the story is a masthead entry, then the comments. */
+article[data-hn-story] {
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 3px double var(--ink);
+}
+article[data-hn-story] .titleline { font-size: 1.7rem; }
+[data-hn="text"] { margin: 0.4rem 0; overflow-wrap: anywhere; }
+[data-hn="text"] p { margin: 0.5rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0; }
+code, pre {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: #e9dfc8;
+}
+code { padding: 0 0.2em; }
+pre {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.6rem;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { padding: 0; background: none; }
+
+.comments { margin-top: 0.5rem; }
+.comments > article { padding: 0.7rem 0 0.4rem; border-top: 1px solid var(--rule); }
+.kids { margin-left: 0.8rem; padding-left: 0.8rem; border-left: 1px solid var(--rule); }
+.kids:empty { display: none; }
+.kids > article { padding: 0.5rem 0 0.2rem; }
+.kids .kids .kids .kids .kids { margin-left: 0; padding-left: 0; border-left: 0; }
+
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+  border-top: 3px double var(--ink);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+footer p { margin: 0 0 0.6rem; font-style: italic; }
+
+@media (min-width: 48rem) {
+  html { font-size: 19px; }
+  main, header nav, footer { max-width: 42rem; }
+  .kids { margin-left: 1.2rem; padding-left: 1.2rem; }
+  .kids .kids .kids .kids .kids { margin-left: 1.2rem; padding-left: 1.2rem; border-left: 1px solid var(--rule); }
+  .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids { margin-left: 0; padding-left: 0; border-left: 0; }
+}

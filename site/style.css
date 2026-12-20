@@ -1,61 +1,111 @@
-/* hn-formal v2: spreadsheet. The front page is one table, one row per story. Threads reuse the grid rules. Styles the DOM from HnFormal/Render.lean. */
-:root { --bg: #f7f7f2; --ink: #161616; --muted: #4f4f48; --grid: #b4b4a8; --head: #e1e5d6; --lead: #fff0b3; --hover: #ebebe0; --link: #7a2e00; --visited: #56357a; --accent: #1d5c99; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #121412; --ink: #dfe6dc; --muted: #a4b0a1; --grid: #3d453b; --head: #1f2620; --lead: #3a3210; --hover: #1b211b; --link: #f2b97f; --visited: #cdb3e6; --accent: #8cc4ff; }
+/* hn-formal: warm paper, a printed broadside. Cream stock, brown ink, book measure, small-caps metadata. Styles HnFormal/Render.lean's DOM. No @import, no url(), no content text. */
+:root {
+  --paper: #f5eedc;
+  --ink: #2a1c10;
+  --muted: #5e4a36;
+  --link: #7a3b10;
+  --visited: #5a3266;
+  --rule: #cdbf9f;
+  --focus: #1d5e7a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
 }
-
 * { box-sizing: border-box; }
-html { background: var(--bg); color: var(--ink); font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace; -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100vh; background: var(--bg); overflow-wrap: anywhere; }
-
-a { color: var(--link); text-decoration: underline; }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; min-height: 100vh; background: var(--paper); overflow-wrap: anywhere; }
+body > * { max-width: 100%; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
 a:visited { color: var(--visited); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-header { background: var(--head); border-bottom: 2px solid var(--ink); }
-header nav { max-width: 72rem; margin: 0 auto; padding: 0.35rem 0.6rem; }
-header nav a { color: var(--ink); font-weight: bold; text-decoration: none; }
+/* Masthead: a double rule under a large brand line. */
+header { border-bottom: 3px double var(--ink); }
+header nav {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 0.7rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+header nav a { color: var(--ink); text-decoration: none; }
+header nav a:visited { color: var(--ink); }
 header nav a:hover { text-decoration: underline; }
+header nav a:first-child { font-size: 2.2rem; font-weight: bold; letter-spacing: 0; line-height: 1.2; }
 
-main { max-width: 72rem; margin: 0 auto; padding: 0.5rem; overflow-x: auto; }
+main { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 
-table.grid { width: 100%; min-width: 36rem; border-collapse: collapse; }
-.grid th, .grid td { border: 1px solid var(--grid); padding: 0.25rem 0.45rem; text-align: left; vertical-align: top; }
-.grid thead th { background: var(--head); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-.grid tbody th { font-weight: normal; }
-.grid .rank, .grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.grid .rank { color: var(--muted); width: 3.5em; }
-.grid .dom, .grid .by { color: var(--muted); }
-.grid tbody tr:first-child { background: var(--lead); }
-.grid tbody tr:hover { background: var(--hover); }
-a[data-hn="title"] { color: var(--ink); font-weight: bold; }
-a[data-hn="title"]:visited { color: var(--visited); }
-
-.more { padding: 0.5rem 0.25rem; }
-.more a { font-weight: bold; }
-
-article[data-hn-story] { border: 1px solid var(--grid); padding: 0.5rem 0.6rem; margin-bottom: 0.75rem; }
-.titleline { display: block; }
-.titleline a[data-hn="title"] { font-size: 15px; }
-.subline, .chead { display: block; color: var(--muted); font-size: 12px; }
+/* Front page: stories are prose entries separated by hairlines. */
+.stories > article { padding: 0.9rem 0 0.8rem; border-bottom: 1px solid var(--rule); }
+.stories > article:first-child { padding-top: 0.2rem; }
+.titleline { font-size: 1.3rem; line-height: 1.25; }
+a[data-hn="title"] { color: var(--ink); font-weight: bold; text-decoration: none; }
+a[data-hn="title"]:visited { color: var(--ink); }
+a[data-hn="title"]:hover { text-decoration: underline; }
+.subline, .chead {
+  font-variant: small-caps;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.subline { margin-top: 0.2rem; }
 .subline a, .chead a { color: var(--muted); }
-[data-hn="text"] { overflow-wrap: anywhere; margin: 0.35rem 0; }
-[data-hn="text"] p { margin: 0.35rem 0; }
+.subline a:visited, .chead a:visited { color: var(--muted); }
+.more { padding-top: 1rem; font-variant: small-caps; font-size: 1.05rem; }
 
-code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; background: var(--head); }
+/* Thread page: the story is a masthead entry, then the comments. */
+article[data-hn-story] {
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 3px double var(--ink);
+}
+article[data-hn-story] .titleline { font-size: 1.7rem; }
+[data-hn="text"] { margin: 0.4rem 0; overflow-wrap: anywhere; }
+[data-hn="text"] p { margin: 0.5rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0; }
+code, pre {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: #e9dfc8;
+}
 code { padding: 0 0.2em; }
-pre { margin: 0.35rem 0; padding: 0.35rem 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.6rem;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { padding: 0; background: none; }
 
-ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
-ol.comments > li { padding: 0.35rem 0 0.1rem; border-top: 1px solid var(--grid); }
-ol.comments > li:first-child { border-top: 0; }
-ol.kids { margin-top: 0.25rem; padding-left: 0.8rem; border-left: 1px solid var(--grid); }
-ol.kids:empty { display: none; }
-ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+.comments { margin-top: 0.5rem; }
+.comments > article { padding: 0.7rem 0 0.4rem; border-top: 1px solid var(--rule); }
+.kids { margin-left: 0.8rem; padding-left: 0.8rem; border-left: 1px solid var(--rule); }
+.kids:empty { display: none; }
+.kids > article { padding: 0.5rem 0 0.2rem; }
+.kids .kids .kids .kids .kids { margin-left: 0; padding-left: 0; border-left: 0; }
+
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+  border-top: 3px double var(--ink);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+footer p { margin: 0 0 0.6rem; font-style: italic; }
 
 @media (min-width: 48rem) {
-  ol.kids { padding-left: 1.25rem; }
+  html { font-size: 19px; }
+  main, header nav, footer { max-width: 42rem; }
+  .kids { margin-left: 1.2rem; padding-left: 1.2rem; }
+  .kids .kids .kids .kids .kids { margin-left: 1.2rem; padding-left: 1.2rem; border-left: 1px solid var(--rule); }
+  .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids .kids { margin-left: 0; padding-left: 0; border-left: 0; }
 }
-
-footer { max-width: 72rem; margin: 0 auto; padding: 0.5rem; border-top: 2px solid var(--ink); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-footer a { color: var(--link); }
