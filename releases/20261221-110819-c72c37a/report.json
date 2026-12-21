@@ -1,0 +1,39 @@
+{
+  "id": "20261221-110819-c72c37a",
+  "runId": "20261221-105036",
+  "specVersion": 4,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 8.38,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 71,
+    "notes": "The candidate delivers a convincing retro BBS look: amber on near-black, monospace type, a yellow menu bar, double-line box borders, and metadata set as inverted keyboard-style chips. The brief's status-line footer is not visible in the front page or thread screenshots, and the headings are underlined links rather than blocky display type. At 375px the metadata chips wrap awkwardly, leaving orphaned 'ago' and '|' fragments on their own lines, and the amber-on-black thread view with dense comment text is tiring to scan.",
+    "adherence": 80,
+    "novelty": 62,
+    "craft": 68
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 0,
+  "costUsd": 0.0377,
+  "previousRelease": "20261220-095211-516c783",
+  "diffStat": "+180 -104",
+  "candidate": 0,
+  "brief": "retro BBS",
+  "briefOk": true,
+  "domChanged": true,
+  "createdAt": 1797851299
+}

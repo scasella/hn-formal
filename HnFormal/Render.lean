@@ -1,10 +1,14 @@
 import HnFormal.Lemmas
 /-!
-# Renderer: warm paper (broadside)
+# Renderer (retro BBS)
 
-Stories are `article`s in a `div` inside `main`; no list element appears in
-`main`. Comment threads are nested `article`s inside `div`s.
+Amber phosphor on near-black, double-rule frames, an inverse menu bar, and
+metadata set as keyboard hints. Every metadata value is a kbd element carrying
+its data-hn field. THIS FILE AND site/style.css ARE THE ONLY FILES THE LOOP MAY EDIT.
+
+Contract: define render : Page → Dom and prove render_ok.
 -/
+-- Renderer proofs are large case splits; these limits are part of the contract.
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 4096
 
@@ -12,13 +16,20 @@ namespace HnFormal
 namespace Render
 open Dom Spec
 
+/-! ## Building blocks -/
+
 def a (href label : String) : Dom := .el "a" [("href", href)] [.text label]
 
-def field (name txt : String) : Dom := .el "span" [("data-hn", name)] [.text txt]
+/-- A metadata value, set as a keyboard hint: a kbd carrying its field. -/
+def field (name txt : String) : Dom := .el "kbd" [("data-hn", name)] [.text txt]
 
+/-- The front page's title, assembled from Spec.fixedText strings as
+adjacent text nodes (the content gate checks each node). -/
 def frontTitle : List String :=
   ["HN, formally", " | ", "Hacker News", " ", "front page", ". ", "Every page is proven in Lean 4"]
 
+/-- titleParts are separate text nodes: the content gate checks each
+text node on its own, so renderers never concatenate strings. -/
 def pageHead (titleParts : List String) : Dom :=
   .el "head" [] [
     .el "meta" [("charset", "utf-8")] [],
@@ -35,9 +46,10 @@ def pageHead (titleParts : List String) : Dom :=
     .el "title" [] (titleParts.map Dom.text),
     .el "link" [("rel", "stylesheet"), ("href", styleHref)] []]
 
+/-- Menu bar: the fixed links as one inverse strip. -/
 def topNav : Dom :=
-  .el "header" [] [
-    .el "nav" [] [
+  .el "header" [("class", "menubar")] [
+    .el "nav" [("class", "menu")] [
       a homeHref "HN, formally", .text " | ",
       a (hnBase ++ "newest") "new", .text " | ",
       a (hnBase ++ "front") "past", .text " | ",
@@ -47,54 +59,64 @@ def topNav : Dom :=
       a (hnBase ++ "jobs") "jobs", .text " | ",
       a (hnBase ++ "submit") "submit"]]
 
+/-- Status line: the about sentence and the unofficial notice. -/
 def footer : Dom :=
-  .el "footer" [] [
+  .el "footer" [("class", "status")] [
     .el "p" [("data-hn", "about")] [.text aboutText],
     .text "Unofficial. Not affiliated with Y Combinator. ",
     a hnBase "The original is at", .text " ", a hnBase "news.ycombinator.com", .text ". ",
     a loopHref "how this works"]
 
+/-- Score, author, age and comments as keyboard hints. -/
 def subline (now : Nat) (s : Item) : List Dom :=
   (s.score.toList.flatMap fun n => [field "score" (toString n), .text " points "]) ++
-  (s.author.toList.flatMap fun u => [.text "by ", .el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
+  (s.author.toList.flatMap fun u => [.text "by ",
+      .el "kbd" [] [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)]], .text " "]) ++
   (s.time.toList.map fun t => field "age" (ageString now t)) ++
   (s.descendants.toList.flatMap fun n => [.text " | ", field "descendants" (toString n), .text " "]) ++
   (if s.type = .job then [] else
-    [.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [.text "comments"]])
+    [.el "kbd" [] [.el "a" [("href", itemHref s.id), ("data-hn", "comments")] [.text "comments"]]])
 
+/-- Title link, then the domain as a keyboard hint. -/
 def titleLine (s : Item) : Dom :=
   .el "div" [("class", "titleline")]
     ([.el "a" [("href", titleHref s), ("data-hn", "title")] [.text (displayTitle s)]] ++
-     (s.url.toList.flatMap fun u => [.text " (", field "domain" (domainOf u), .text ")"]))
+     (s.url.toList.flatMap fun u => [.text " ", field "domain" (domainOf u)]))
 
 def storyRow (now : Nat) (s : Item) : Dom :=
-  .el "article" [("data-hn-story", toString s.id)] [
+  .el "li" [("data-hn-story", toString s.id)] [
     titleLine s,
     .el "div" [("class", "subline")] (subline now s)]
+
+/-! ## Front page -/
 
 def renderFront (f : Front) : Dom :=
   .el "html" [("lang", "en")] [
     pageHead frontTitle,
     .el "body" [] [
       topNav,
-      .el "main" [] [
-        .el "div" [("class", "stories")] (f.stories.map (storyRow f.fetchedAt)),
-        .el "div" [("class", "more")] [a (hnBase ++ "news?p=2") "More"]],
+      .el "main" [("class", "screen")] [
+        .el "ol" [("class", "stories")] (f.stories.map (storyRow f.fetchedAt)),
+        .el "div" [("class", "more")] [.text "[", a (hnBase ++ "news?p=2") "More", .text "]"]],
       footer]]
 
+/-! ## Thread page -/
+
+/-- Thread header: story title, its keyboard-hint subline, and its text. -/
 def storyHeader (now : Nat) (s : Item) : Dom :=
   .el "article" [("data-hn-story", toString s.id)]
     ([titleLine s, .el "div" [("class", "subline")] (subline now s)] ++
      (s.text.toList.map fun t => .el "div" [("data-hn", "text")] (Sanitize.body t)))
 
+/-- One comment: header (author as a keyboard hint, age), body, nested kids. -/
 def wrap (now : Nat) (c : Item) (kids : List Dom) : Dom :=
-  .el "article" [("data-hn-comment", toString c.id)] [
+  .el "li" [("data-hn-comment", toString c.id)] [
     .el "div" [("class", "chead")]
-      ((c.author.toList.flatMap fun u => [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)], .text " "]) ++
+      ((c.author.toList.flatMap fun u => [.el "kbd" [] [.el "a" [("href", userHref u), ("data-hn", "by")] [.text (displayUser u)]], .text " "]) ++
        (c.time.toList.map fun t => field "age" (ageString now t)) ++
        (if c.deleted || c.dead then [.text " [deleted]"] else [])),
     .el "div" [("data-hn", "text")] (commentBody c),
-    .el "div" [("class", "kids")] kids]
+    .el "ol" [("class", "kids")] kids]
 
 mutual
 def renderComment (now : Nat) : CTree → Dom
@@ -109,15 +131,19 @@ def renderThread (t : Thread) : Dom :=
     pageHead [displayTitle t.story, " | ", "HN, formally"],
     .el "body" [] [
       topNav,
-      .el "main" [] [
+      .el "main" [("class", "screen")] [
         storyHeader t.fetchedAt t.story,
-        .el "div" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
+        .el "ol" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
       footer]]
 
 /-- THE RENDERER. -/
 def render : Page → Dom
   | .front f => renderFront f
   | .thread t => renderThread t
+
+/-! ## Proof -/
+
+/-! ### All-nodes: blocks -/
 
 theorem subline_ok (p : Page) (now : Nat) (s : Item) (hi : s ∈ p.items) (hnow : p.fetchedAt = now) :
     (nodesList (subline now s)).all (commonP p) = true := by
@@ -177,6 +203,8 @@ theorem wrap_ok (p : Page) (now : Nat) (c : Item) (ds : List Dom) (hi : c ∈ p.
 theorem wrapShape (now : Nat) : WrapShape (wrap now) (renderComment now) (renderComments now) :=
   ⟨fun _ _ => rfl, rfl, fun _ _ => rfl⟩
 
+/-! ### Fidelity: blocks -/
+
 set_option maxHeartbeats 4000000 in
 theorem storyRow_fidelity (now : Nat) (s : Item) : StoryOk false now s (storyRow now s) := by
   unfold StoryOk storyRow titleLine subline field fieldLink fieldText fieldBy fieldBody commentsExpected
@@ -225,6 +253,8 @@ theorem wrap_noStory (now : Nat) (c : Item) (ds : List Dom)
       Bool.and_eq_true, attr_el, attr_text, List.lookup, List.nil_append, List.append_nil, Option.toList,
       List.map_nil, List.map_cons, List.flatMap_nil, List.flatMap_cons, Option.isNone_none, and_true]
     simp_all
+
+/-! ### Pages -/
 
 theorem front_ok (f : Front) : FrontOk f (renderFront f) := by
   have hrows : (nodesList (f.stories.map (storyRow f.fetchedAt))).all (commonP (.front f)) = true :=

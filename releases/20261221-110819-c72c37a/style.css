@@ -1,0 +1,157 @@
+/* hn-formal: retro BBS. Amber phosphor on near-black, a double-rule screen frame,
+   an inverse menu bar, metadata set as keyboard hints, and a status-line footer.
+   Styles the DOM emitted by HnFormal/Render.lean. Flat colours only: no gradients,
+   no images, no web fonts, no imports. */
+
+:root {
+  --screen: #070a05;
+  --amber: #ffb000;
+  --amber-hi: #ffd76a;
+  --amber-dim: #d4a017;
+  --ink: #070a05;
+  --rule: #7a5600;
+  --visited: #f0a868;
+  --code-bg: #18200f;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--screen);
+  color: var(--amber);
+  font: 15px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--screen);
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+
+body > * { max-width: 100%; }
+
+a { color: var(--amber-hi); text-decoration: underline; }
+a:visited { color: var(--visited); }
+a:hover { background: var(--amber); color: var(--ink); }
+a:focus-visible { outline: 2px solid var(--amber-hi); outline-offset: 2px; }
+
+/* Menu bar: an inverse video strip with underlined uppercase items. */
+.menubar { background: var(--amber); color: var(--ink); }
+.menubar .menu {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.menubar a, .menubar a:visited { color: var(--ink); font-weight: bold; }
+.menubar a:hover, .menubar a:focus-visible { background: var(--ink); color: var(--amber); }
+
+/* The screen: a double-rule box around the whole list or thread. */
+.screen {
+  width: calc(100% - 1rem);
+  max-width: 60rem;
+  margin: 0.75rem auto;
+  padding: 0.6rem 0.7rem 0.8rem;
+  border: 3px double var(--amber);
+  background: var(--screen);
+}
+
+/* Story list: each story is a single-rule box. */
+ol.stories {
+  margin: 0;
+  padding: 0 0 0 2.4rem;
+  list-style: decimal;
+}
+ol.stories > li {
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border: 1px solid var(--rule);
+}
+ol.stories > li::marker { color: var(--amber-dim); font-weight: bold; }
+
+/* Blocky titles: bold, one per line. */
+.titleline { display: block; color: var(--amber); }
+.titleline a[data-hn="title"] { color: var(--amber-hi); font-weight: bold; font-size: 1.02rem; }
+
+/* Metadata line: keyboard hints. */
+.subline {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--amber-dim);
+  font-size: 0.85rem;
+  line-height: 2;
+}
+kbd {
+  font-family: inherit;
+  font-size: 0.92em;
+  color: var(--ink);
+  background: var(--amber);
+  padding: 0.05em 0.4ch;
+  white-space: normal;
+}
+kbd a, kbd a:visited { color: var(--ink); font-weight: bold; }
+kbd a:hover, kbd a:focus-visible { background: var(--ink); color: var(--amber); }
+
+.more { margin: 0.4rem 0 0; padding: 0 0 0 2.4rem; color: var(--amber); }
+.more a { font-weight: bold; }
+
+/* Status line: a full-width inverse bar, matching the menu. */
+.status {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.status p { margin: 0 0 0.2rem; }
+.status a, .status a:visited { color: var(--ink); font-weight: bold; }
+.status a:hover, .status a:focus-visible { background: var(--ink); color: var(--amber); }
+
+/* Thread page: the story as a boxed header, then the comment tree. */
+article[data-hn-story] {
+  margin: 0 0 0.9rem;
+  padding: 0.5rem 0.6rem 0.6rem;
+  border: 1px solid var(--rule);
+}
+article[data-hn-story] .titleline a[data-hn="title"] { font-size: 1.1rem; }
+
+[data-hn="text"] { margin: 0.35rem 0 0; overflow-wrap: anywhere; color: var(--amber); }
+[data-hn="text"] p { margin: 0.4rem 0; }
+[data-hn="text"] p:first-child { margin-top: 0.1rem; }
+
+code, pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.86em;
+}
+code { padding: 0 0.25ch; background: var(--code-bg); color: var(--amber-hi); }
+pre {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0.55rem;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--code-bg);
+  color: var(--amber);
+  border-left: 3px solid var(--amber-dim);
+}
+pre code { padding: 0; background: none; color: var(--amber); }
+
+ol.comments, ol.kids { list-style: none; margin: 0; padding: 0; }
+ol.comments > li { padding: 0.55rem 0 0.25rem; border-top: 1px dotted var(--rule); }
+ol.comments > li:first-child { border-top: 0; }
+.chead { display: block; color: var(--amber-dim); font-size: 0.85rem; line-height: 2; }
+
+/* Replies hang from a single rule; depth is capped so deep threads fit 375px. */
+ol.kids {
+  margin-top: 0.3rem;
+  padding-left: 0.8rem;
+  border-left: 1px solid var(--rule);
+}
+ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
