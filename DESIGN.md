@@ -80,12 +80,15 @@ Left to its own devices, a language-model design loop collapses onto safe, repet
 
 Four mechanisms keep nightly designs genuinely varied:
 1. **Fixed plain baseline example:** The prompt always demonstrates the proof pattern using a deliberately plain human baseline ([`orchestrator/examples/Render.v0.lean`](orchestrator/examples/Render.v0.lean)), never the current live site. Round 1 shows a screenshot of the current live site solely as **what not to resemble**.
-2. **Machine-checked structural moves:** Each of the 20 briefs in [`orchestrator/src/prompts.ts`](orchestrator/src/prompts.ts) specifies an HTML structural invariant verified directly on `<main>` (e.g., stories must be `<tr>` rows with `<th>` headers; metadata must use `<dl>` lists; comments must be `<blockquote>` elements; no `<ol>`/`<ul>` allowed). During a candidate's first two rounds, passing Tier 1 and Tier 2 with an unchanged DOM or without the brief's required HTML move triggers a soft failure asking for real structural change while saving the passing build as a safety fallback.
-3. **Winner cooldown rotation:** The 4 most recent distinct winning briefs from `releases/index.json` sit out on cooldown. With 20 total briefs minus 4 on cooldown, the remaining 16 briefs map one-to-one across the 16 candidate slots every night.
+2. **Machine-checked structural moves:** Each of the 24 briefs in [`orchestrator/src/prompts.ts`](orchestrator/src/prompts.ts) specifies an HTML structural invariant verified directly on `<main>` (e.g., stories must be `<tr>` rows with `<th>` headers; metadata must use `<dl>` lists; comments must be `<blockquote>` elements; no `<ol>`/`<ul>` allowed). During a candidate's first two rounds, passing Tier 1 and Tier 2 with an unchanged DOM or without the brief's required HTML move triggers a soft failure asking for real structural change while saving the passing build as a safety fallback.
+3. **Winner cooldown rotation:** The 4 most recent distinct winning briefs from `releases/index.json` sit out on cooldown. With 24 briefs and at most 4 on cooldown, the 16 candidate slots always get 16 different briefs, and the ones left over rotate in on later nights.
 4. **Head-to-head finals bracket:** After individual vision screening (`40%` brief adherence, `30%` novelty against the live site, `30%` craft), `aggregate` runs a single-elimination **pairwise visual comparison** (`judgePairwise`) among the top four passers so finalists are judged side by side—including mobile `375px` legibility—before crowning a winner.
 
 ### Letting candidates answer the critique
 Most candidates pass on their first round with most of their budget unspent. One revision goes to acting on the judge's notes. It may change only the stylesheet: the proof stays valid without another build, and layout, type and color are what the notes are usually about. Two scalar scores a few points apart are mostly noise, so a revision must also win a side-by-side comparison against its own original, with neither score shown. A revision that fails anything is dropped and the original stands.
+
+### Typefaces
+[`site/fonts/`](site/fonts/README.md) holds seven open-licensed families, chosen to cover the briefs: a width-variable grotesque, a condensed display face, a display serif, a text serif, a modern monospace, a typewriter and a CRT bitmap. The prompt gives the exact `@font-face` rules. They are served from the site itself, so the no-external-requests rule holds.
 
 ---
 

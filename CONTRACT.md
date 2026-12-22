@@ -24,7 +24,7 @@ HnFormal/              Frozen Lean 4 library:
 Main.lean              Executable entry point (`hnformal render | check | selftest`)
 site/
   style.css            [AI-EDITABLE] Active stylesheet
-  fonts/                 Optional self-hosted `.woff2` allowlist
+  fonts/                 Self-hosted `.woff2` typefaces the model may use, with licenses
   verify/                Static search-engine ownership files copied to site root
 dashboard/             Human-authored `/loop/` explainer & gallery (static HTML/CSS/JS)
 orchestrator/          TypeScript CLI (fetcher, candidate loop, Tier 2, judge, releases)
@@ -158,7 +158,7 @@ Served under `Spec.sitePrefix` (`/hn-formal` at `https://scasella.github.io/hn-f
 /hn-formal/index.html                 Proven front page (CSP meta ensured)
 /hn-formal/item/<id>.html             Proven discussion thread pages (30)
 /hn-formal/style.css                  Active stylesheet
-/hn-formal/fonts/*                    Optional self-hosted fonts
+/hn-formal/fonts/*                    Self-hosted fonts and their licenses
 /hn-formal/preview.png                Current release's 1280x670 social card (`og:image`)
 /hn-formal/feed.xml                   Deterministic Atom feed of releases
 /hn-formal/sitemap.xml                Sitemap (`/` and `/loop/` only)

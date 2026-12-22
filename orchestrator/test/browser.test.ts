@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { after, before, test } from "node:test";
 import { chromium, type Browser } from "playwright";
+import { fileURLToPath } from "node:url";
+import { FONTS, fontFace } from "../src/fonts.js";
+import { serveStatic } from "../src/server.js";
+import { settleFonts } from "../src/tier2.js";
 
 const LAYOUT_JS = fs.readFileSync(new URL("../src/browser/layout.js", import.meta.url), "utf8");
 
@@ -46,4 +50,23 @@ test("layout: code blocks may scroll sideways, and an invisible field fails", as
   const code = `<div data-hn="text"><p>See</p><pre><code>${"x".repeat(200)}</code></pre></div>`;
   assert.deepEqual(await layout(code, "pre{overflow-x:auto}"), []);
   assert.ok((await layout(row, '[data-hn="score"]{display:none}')).some((m) => m.includes("invisible required element")));
+});
+
+test("fonts: every listed face loads and draws its own glyphs; a missing one is reported", async (t) => {
+  const srv = await serveStatic(fileURLToPath(new URL("../../site", import.meta.url)));
+  t.after(() => srv.close());
+  const page = await browser.newPage();
+  await page.goto(srv.pageUrl("style.css")); // any page of this origin
+  const lines = FONTS.map((f, i) => `<p><span id="f${i}" style='font: ${f.style ?? "normal"} ${f.weight.split(" ").at(-1)} 40px "${f.family}", monospace'>Hamburgefonstiv 0123</span></p>`);
+  const show = (css: string) => page.setContent(`<style>${css}</style>${lines.join("")}`);
+  const widths = () => page.evaluate((n) => Array.from({ length: n }, (_, i) => document.getElementById(`f${i}`)!.getBoundingClientRect().width), FONTS.length);
+  await show("");
+  const fallback = await widths();
+  await show(FONTS.map(fontFace).join("\n"));
+  assert.deepEqual(await settleFonts(page), []);
+  const loaded = await widths();
+  FONTS.forEach((f, i) => assert.notEqual(loaded[i], fallback[i], `${f.file} fell back`));
+  await show(fontFace({ ...FONTS[0]!, file: "nope.woff2" }));
+  assert.equal((await settleFonts(page)).length, 1);
+  await page.close();
 });

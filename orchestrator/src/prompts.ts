@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SystemBlocks } from "./anthropic.js";
 import type { JudgeDetail } from "./types.js";
 import { CACHE_TTL } from "./anthropic.js";
+import { fontGuide } from "./fonts.js";
 import { EDITABLE_FILES, fromRepo } from "./paths.js";
 import { exists, log, tail } from "./util.js";
 
@@ -83,6 +84,15 @@ function commentsAre(tag: string): Brief["check"] {
     if (n === 0) return null;
     const c = markedCount(item, tag, "data-hn-comment");
     return c >= n ? null : `expected every comment container (data-hn-comment) on the thread page to be a <${tag}>; found ${c} of ${n}`;
+  };
+}
+/** On the thread page, every attributed comment's author sits in a <tag>. */
+function authorsIn(tag: string): Brief["check"] {
+  return (_idx, item) => {
+    // The story's own author carries the same marker and need not follow suit.
+    const n = (item.match(/\sdata-hn="by"/g) ?? []).length - 1;
+    const c = tagCount(item, tag);
+    return c >= n ? null : `expected each comment's author in a <${tag}> on the thread page; found ${c} of ${n}`;
   };
 }
 function all(...checks: Brief["check"][]): Brief["check"] {
@@ -236,6 +246,34 @@ export const BRIEFS: Brief[] = [
     move: "points and comment counts are wrapped in <strong>; each title is an <h2> or <h3>",
     check: all(perStory("strong", "bold display numbers"), (idx) => (tagCount(idx, "h2") + tagCount(idx, "h3") >= Math.max(1, storyCount(idx)) ? null : "expected a heading per story")),
   },
+  {
+    key: "specimen",
+    title: "type specimen",
+    text: "A foundry's specimen sheet: the typeface is the whole design. The lead title is set enormous, the next few step down in size and change weight or width, and the rest run small, so the page reads as a scale from display to caption. One family, one ink, one paper; metadata is the caption line under each sample.",
+    move: "the front page is split into at least 3 <section> tiers by type size, and every story title is an <h2>",
+    check: all(atLeast("section", 3, "size tiers"), perStory("h2", "an <h2> per story")),
+  },
+  {
+    key: "dictionary",
+    title: "dictionary page",
+    text: "A page from a printed dictionary: each story is an entry with its title as a bold headword, the domain in italics where the pronunciation would go, and points, author, age and comments run on as the definition. Hanging indents, two columns' worth of density in one measure, a text serif throughout. Comments read as numbered senses and citations.",
+    move: "the whole front page is one <dl>; each story is a <div> in it, holding a <dt> for the title and a <dd> for the rest",
+    check: all(storiesAre("div"), perStory("dt", "a headword per story"), (idx) => (tagCount(idx, "dl") === 1 ? null : `expected a single <dl> holding every story, found ${tagCount(idx, "dl")}`)),
+  },
+  {
+    key: "screenplay",
+    title: "screenplay",
+    text: "A shooting script in typewriter face: each story is a scene, its title the slug line and its metadata the action line beneath. On the thread page the comments are dialogue: the author centered above as the character cue, the comment set in the narrow dialogue column, replies indented as the exchange deepens. White page, black type, wide margins, no ornament.",
+    move: "each story is a <section> with an <h2> title; on the thread page every comment's author is inside a <cite>",
+    check: all(storiesAre("section"), perStory("h2", "a slug line per story"), authorsIn("cite")),
+  },
+  {
+    key: "fieldguide",
+    title: "field guide",
+    text: "A naturalist's pocket guide: each story is a species account with a display-serif name, the domain as its habitat, and a ruled strip at the foot carrying points, author, age and comments like measurements. Leaf green, bark brown and cream, with one flower color saved for links. Comments are field notes.",
+    move: "each story is an <article> with its own <footer> holding the metadata",
+    check: all(storiesAre("article"), perStory("footer", "a measurements strip per story")),
+  },
 ];
 
 /** Collect up to `max` distinct recent winning briefs (preserving newest-first order). */
@@ -351,12 +389,14 @@ Both files are written verbatim. Output the whole file every time, never a diff 
 
 ## Hard requirements for style.css (tier 2, checked in a browser)
 
-- The stylesheet may not print text. \`content\` takes only \`""\`, \`none\` or \`normal\`; \`list-style\` only \`none\`, \`disc\`, \`circle\`, \`square\`, \`decimal\`, \`decimal-leading-zero\`, \`lower-roman\`, \`upper-roman\` (with \`inside\`/\`outside\`); no CSS counters, no \`var()\` in either, no backslash escapes. At-rules are limited to \`@media\`, \`@supports\`, \`@container\`, \`@layer\`, \`@keyframes\`, \`@font-face\`. No \`url(\` except under \`/hn-formal/fonts/\` (none exist yet, so in practice none at all). No external origins of any kind.
-- Curated cross-platform font stacks (no external font loads):
-  - Editorial / Serif / Broadside: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
-  - Swiss / Grotesque / Modernist: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
-  - Terminal / Spreadsheet / Catalog / BBS Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
-  - High-contrast / Large-type / Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
+- The stylesheet may not print text. \`content\` takes only \`""\`, \`none\` or \`normal\`; \`list-style\` only \`none\`, \`disc\`, \`circle\`, \`square\`, \`decimal\`, \`decimal-leading-zero\`, \`lower-roman\`, \`upper-roman\` (with \`inside\`/\`outside\`); no CSS counters, no \`var()\` in either, no backslash escapes. At-rules are limited to \`@media\`, \`@supports\`, \`@container\`, \`@layer\`, \`@keyframes\`, \`@font-face\`. No \`url(\` except the font files listed next. No external origins of any kind.
+- Typefaces: type carries most of a design's character, so choose it for the brief. These fonts are hosted with the site. Use one or two families; every file you use is a download for the reader. They cover Latin only, so end each stack with a system fallback.
+${fontGuide()}
+- System stacks, for fallbacks or for briefs that want raw system type:
+  - Serif: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
+  - Sans: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
+  - Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
+  - Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
 - Every text node must have contrast >= 4.5:1 against its effective background (3:1 for text >= 24px, or bold >= 18.66px). Avoid text over gradients or images: the checker cannot compute contrast there and fails it.
 - At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words and URLs must wrap (\`overflow-wrap: anywhere\`); only \`pre\` may scroll sideways.
 - Every \`[data-hn]\` field (title, score, author, age, domain, comments link, comment text) must be fully readable at both widths without scrolling sideways. Putting the layout in an \`overflow-x: auto\` box, or cutting text with \`overflow: hidden\`, \`text-overflow\` or \`line-clamp\`, fails the \`layout\` check. A table that is too wide for 375px must restack its cells at that width.

@@ -295,6 +295,19 @@ test("brief checks: every brief rejects the plain list shape and accepts its own
   assert.ok(BRIEFS.find((b) => b.key === "magazine")!.check(mag, plainItem()));
   const timeline = `<main><ol>${Array.from({ length: 30 }, (_, i) => `<li data-hn-story="${i}"><time>1h</time><a data-hn="title">t</a></li>`).join("")}</ol></main>`;
   assert.equal(BRIEFS.find((b) => b.key === "timeline")!.check(timeline, plainItem()), null);
+  const stories = (f: (i: number) => string) => `<main>${Array.from({ length: 30 }, (_, i) => f(i)).join("")}</main>`;
+  const check = (key: string, idx: string, item = plainItem()) => BRIEFS.find((b) => b.key === key)!.check(idx, item);
+  const tiers = `<main>${"<section></section>".repeat(3)}${Array.from({ length: 30 }, (_, i) => `<div data-hn-story="${i}"><h2>t</h2></div>`).join("")}</main>`;
+  assert.equal(check("specimen", tiers), null);
+  const entry = (i: number) => `<div data-hn-story="${i}"><dt>t</dt><dd>m</dd></div>`;
+  assert.equal(check("dictionary", stories(entry).replace("<main>", "<main><dl>").replace("</main>", "</dl></main>")), null);
+  assert.ok(check("dictionary", stories((i) => `<dl>${entry(i)}</dl>`)), "one <dl> per story is the catalog brief");
+  const scenes = stories((i) => `<section data-hn-story="${i}"><h2>t</h2></section>`);
+  const by = '<a data-hn="by">u</a>';
+  const dialogue = (author: string) => `<main>${by}<ol>${`<li data-hn-comment="1">${author}</li>`.repeat(3)}</ol></main>`;
+  assert.equal(check("screenplay", scenes, dialogue(`<cite>${by}</cite>`)), null);
+  assert.ok(check("screenplay", scenes, dialogue(by)));
+  assert.equal(check("fieldguide", stories((i) => `<article data-hn-story="${i}"><footer>m</footer></article>`)), null);
   // Fewer stories than usual still works (the API can return fewer than 30).
   assert.equal(BRIEFS.find((b) => b.key === "timeline")!.check(timeline.replace(/<li data-hn-story="2[0-9]".*?<\/li>/g, ""), plainItem()), null);
 });
@@ -549,7 +562,22 @@ test("budget: strict <= $3.00/day across 16 parallel candidates + finals, float 
   }
 });
 
-test("briefs: cooldown excludes up to 4 recent winners and rotates remaining 16 1-to-1", async () => {
+test("fonts: the list the model sees matches site/fonts, and its rules pass the linter", async () => {
+  const { FONTS, fontFace, fontGuide } = await import("../src/fonts.js");
+  const { fromRepo } = await import("../src/paths.js");
+  const fs = await import("node:fs/promises");
+  const names = await fs.readdir(fromRepo("site", "fonts"));
+  assert.deepEqual(names.filter((n) => n.endsWith(".woff2")).sort(), FONTS.map((f) => f.file).sort());
+  for (const f of FONTS) {
+    const { size } = await fs.stat(fromRepo("site", "fonts", f.file));
+    assert.equal(Math.round(size / 1024), f.kb, f.file);
+    assert.ok(names.includes(`OFL-${f.family.toLowerCase().replace(/ /g, "-")}.txt`), `${f.family} needs its license`);
+    assert.deepEqual(cssLint(fontFace(f)), []);
+    assert.ok(fontGuide().includes(fontFace(f)));
+  }
+});
+
+test("briefs: cooldown excludes up to 4 recent winners, and the 16 slots get distinct briefs", async () => {
   const { recentCooldownBriefs } = await import("../src/prompts.js");
   const releases = [
     { brief: "cards on a grid" },
