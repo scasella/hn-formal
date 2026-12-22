@@ -1,0 +1,302 @@
+{
+  "fixtures": "fixtures/baseline/20261222-145121",
+  "comparedAt": 1797951360,
+  "specVersion": 5,
+  "stories": 30,
+  "threads": 30,
+  "findings": [
+    {
+      "level": "info",
+      "check": "live-order",
+      "message": "29/30 fixture stories are in the live top 30 now (order is not compared; it drifts)"
+    },
+    {
+      "level": "warn",
+      "check": "domain-subdomain",
+      "id": 51005157,
+      "message": "HN site \"bosch-homecomfortgroup.com\" strips the subdomain of our domain \"developer.bosch-homecomfortgroup.com\""
+    },
+    {
+      "level": "warn",
+      "check": "domain-subdomain",
+      "id": 50970088,
+      "message": "HN site \"bespoke-discovery.com\" strips the subdomain of our domain \"masters.bespoke-discovery.com\""
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51006486,
+      "message": "9 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51006486,
+      "message": "2 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51002442,
+      "message": "31 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51002442,
+      "message": "2 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51006911,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51005157,
+      "message": "7 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51005157,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51004044,
+      "message": "59 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51004044,
+      "message": "2 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "warn",
+      "check": "comments-missing",
+      "id": 50999227,
+      "message": "314 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51001940, 51003343, 51003412, ..."
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50999227,
+      "message": "28 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 50999227,
+      "message": "2 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "warn",
+      "check": "comments-missing",
+      "id": 51000839,
+      "message": "60 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51006619, 51006284, 51005990, ..."
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51000839,
+      "message": "17 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51000839,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51002983,
+      "message": "19 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51002983,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51002896,
+      "message": "39 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51002896,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51000756,
+      "message": "12 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50988579,
+      "message": "5 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "warn",
+      "check": "comments-missing",
+      "id": 50995718,
+      "message": "935 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51007428, 51006992, 51005837, ..."
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50995718,
+      "message": "39 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 50995718,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50999634,
+      "message": "8 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 50999634,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50996047,
+      "message": "29 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51002321,
+      "message": "3 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51004507,
+      "message": "4 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51000903,
+      "message": "5 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50987780,
+      "message": "9 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 50987780,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51004152,
+      "message": "2 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51004152,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50982754,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50993391,
+      "message": "14 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51002970,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51002970,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51006467,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51005287,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50989360,
+      "message": "6 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50994007,
+      "message": "13 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 50973891,
+      "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51000025,
+      "message": "20 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comments-extra",
+      "id": 51001011,
+      "message": "10 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    }
+  ],
+  "counts": {
+    "fail": 0,
+    "warn": 5,
+    "info": 43
+  },
+  "ok": true
+}
