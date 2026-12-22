@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { costOf, PRICING } from "../src/anthropic.js";
 import { buildRunRecord, pickWinner } from "../src/aggregate.js";
-import { cssLint } from "../src/candidate.js";
+import { cssLint } from "../../scripts/css-lint.mjs";
 import { validateData } from "../src/fetch.js";
 import { BRIEFS, briefFor, briefBlock, roundMessages } from "../src/prompts.js";
 import type { CandidateRecord, DataJson } from "../src/types.js";
@@ -29,14 +29,26 @@ test("costOf: cache read and the >100K rate card", () => {
   assert.equal(PRICING.tierSplitTokens, 100_000);
 });
 
-test("cssLint mirrors the CONTRACT rules", () => {
+test("cssLint: the stylesheet cannot print text, and every shipped one passes", async () => {
+  // The full fixture list is scripts/css-lint.test.sh; these are the routes that once worked.
   assert.deepEqual(cssLint('a::before { content: ""; } b { content: none }'), []);
   assert.deepEqual(cssLint("@font-face { src: url(/hn-formal/fonts/x.woff2) }"), []);
   assert.equal(cssLint('a::before { content: "hi" }').length, 1);
+  assert.equal(cssLint('li { list-style-type: "RETRACTED BY AUTHOR: " }').length, 1);
+  assert.equal(cssLint(':root { --x: "hi" } li { list-style-type: var(--x) }').length, 1);
+  assert.equal(cssLint('a { font-family: "/*" } b::before { content: "hi" } c { font-family: "*/" }').length, 1);
   assert.equal(cssLint("a { background: url(https://x.com/i.png) }").length, 1);
-  assert.equal(cssLint("a { background: url('/img/i.png') }").length, 1);
   assert.equal(cssLint('@import url("/x.css");').length, 2); // @import + url outside /fonts/
-  assert.deepEqual(cssLint('/* content: "in a comment" */ a { color: red }'), []);
+  const fs = await import("node:fs/promises");
+  const { fromRepo } = await import("../src/paths.js");
+  let swept = 0;
+  for (const id of await fs.readdir(fromRepo("releases"))) {
+    const css = await fs.readFile(fromRepo("releases", id, "style.css"), "utf8").catch(() => null);
+    if (css === null) continue;
+    assert.deepEqual(cssLint(css), [], id);
+    swept++;
+  }
+  assert.ok(swept >= 75);
 });
 
 test("briefs: unique keys, a verified move each, slot rotation by day", () => {

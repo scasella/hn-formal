@@ -7,10 +7,11 @@ import { MOCK, MODEL, countPrefixTokens, generateCandidate, generateEffort, step
 import { Budget, CapHit, killSwitchPresent, recordCandidateSpend, redact } from "./guardrails.js";
 import { judgeSite, takeScreenshots } from "./judge.js";
 import { EDITABLE_FILES, fromRepo, repoRoot } from "./paths.js";
+import { cssLint } from "../../scripts/css-lint.mjs";
 import { ALLOWED_AXIOMS, briefBlock, briefFor, buildSystemPrefix, recentCooldownBriefs, roundMessages, type Brief, type RoundContext } from "./prompts.js";
 import { readReleasesIndex } from "./release.js";
 import { firstFailingCheck, runTier2 } from "./tier2.js";
-import { copyDir, ensureDir, envInt, envStr, exists, log, nowSec, runShell, tail, writeFileAtomic, writeJsonAtomic } from "./util.js";
+import { copyDir, ensureDir, envInt, envStr, exists, log, nowSec, runShell, stripFence, tail, writeFileAtomic, writeJsonAtomic } from "./util.js";
 
 export interface CandidateArgs {
   n: number;
@@ -141,29 +142,6 @@ function applyPass(rec: CandidateRecord, p: PassState): void {
   rec.lastError = "";
 }
 
-/** Built-in mirror of scripts/css-lint.sh for when the script is absent. */
-export function cssLint(css: string): string[] {
-  const problems: string[] = [];
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  if (/@import\b/i.test(stripped)) problems.push("@import is not allowed");
-  for (const m of stripped.matchAll(/content\s*:\s*([^;}]*)/gi)) {
-    const v = m[1]!.trim();
-    if (v === "" || /^(none|normal|""|'')$/.test(v)) continue;
-    if (/["'][^"']+["']/.test(v)) problems.push(`non-empty content: string not allowed: content: ${v}`);
-    else if (!/^(open-quote|close-quote|no-open-quote|no-close-quote)$/.test(v)) problems.push(`content: value not allowed: ${v}`);
-  }
-  for (const m of stripped.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi)) {
-    const ref = m[2]!.trim();
-    if (!ref.startsWith("/hn-formal/fonts/")) problems.push(`url() outside /hn-formal/fonts/ not allowed: ${ref}`);
-  }
-  return problems;
-}
-
-function stripFence(s: string): string {
-  const m = s.match(/^\s*```[a-zA-Z]*\n([\s\S]*?)\n```\s*$/);
-  return m ? m[1]! + "\n" : s;
-}
-
 interface StageResult {
   ok: boolean;
   output: string;
@@ -244,16 +222,11 @@ export async function runTier1(p: Pipeline): Promise<{ failedStage: string | nul
   let lint: StageResult;
   if (process.env.CSS_LINT_CMD) {
     lint = await shellStage("css-lint", process.env.CSS_LINT_CMD, p.workdir);
-  } else if (exists(path.join(p.workdir, "scripts/css-lint.sh"))) {
-    lint = await shellStage("css-lint", `bash scripts/css-lint.sh ${EDITABLE_FILES.styleCss}`, p.workdir);
   } else {
     const problems = cssLint(await fsp.readFile(cssPath, "utf8"));
-    lint = { ok: problems.length === 0, output: problems.length ? `css-lint (built-in):\n${problems.join("\n")}` : "css-lint (built-in): ok" };
+    lint = { ok: problems.length === 0, output: problems.length ? `css-lint:\n${problems.join("\n")}` : "css-lint: ok" };
   }
   if (!lint.ok) return { failedStage: "css-lint", output: lint.output, tier1 };
-  // Belt and braces: the built-in lint runs even when the script passed.
-  const builtin = cssLint(await fsp.readFile(cssPath, "utf8"));
-  if (builtin.length) return { failedStage: "css-lint", output: `css-lint (built-in):\n${builtin.join("\n")}`, tier1 };
 
   // 3. lake build
   const build = await shellStage("lake-build", envStr("LAKE_BUILD_CMD", "lake build"), p.workdir);

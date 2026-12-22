@@ -120,8 +120,8 @@ Before a renderer can compile, it must prove `render_ok` against [`HnFormal/Spec
 ### Tier 2 — Checked per release in Chromium *(holds for the rendered pages)*
 Because CSS layout and color rendering live outside the Lean proof, every candidate is opened in headless Chromium ([`orchestrator/src/tier2.ts`](orchestrator/src/tier2.ts)) before it is eligible to ship:
 
-- **Visual presence & reading order:** Every story, title, comment, and site notice must have a visible on-screen bounding box at both `1280px` desktop and `375px` mobile widths, with no overlapping story cards and top-to-bottom visual positions that match HN's rank order—closing the loophole where CSS `display: none` or `flex-direction: column-reverse` could hide or reorder proven HTML.
-- **No CSS text injection or tracking:** Static and browser checks reject `@import`, external `url()` assets, inline scripts, and any alphabetic or numeric text inside CSS `content:` pseudo-elements. Pages ship with a `Content-Security-Policy` that blocks all scripts and external origins.
+- **Visual presence & reading order:** Every story, comment, and piece of item data must be visible at both `1280px` desktop and `375px` mobile widths, with no text cut off or reachable only by scrolling sideways, no overlapping story cards, and top-to-bottom visual positions that match HN's rank order—closing the loophole where CSS `display: none` or `flex-direction: column-reverse` could hide or reorder proven HTML.
+- **No CSS text injection or tracking:** Static and browser checks reject `@import`, external `url()` assets, inline scripts, and any CSS that could print text of its own (standard list bullets and numbering aside). Pages ship with a `Content-Security-Policy` that blocks all scripts and external origins.
 - **Legibility & accessibility:** Every page must pass the W3C Nu HTML5 validator with zero errors, `axe-core` with zero serious or critical violations, WCAG contrast checks (`4.5:1` body text, `3:1` large display type), and `375px` mobile layout without horizontal scrolling.
 
 ### Trusted computing base *(assumed correct, not proven)*

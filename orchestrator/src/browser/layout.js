@@ -1,5 +1,6 @@
 // Runs inside the page via page.evaluate(source). Plain JS: no TS, no bundler transforms.
-// Returns { checked, failures[] } for element visibility and (on index.html) story reading order & overlap.
+// Returns { checked, failures[] } for element visibility, text cut off or out of
+// reach sideways, and (on index.html) story reading order & overlap.
 (() => {
   const failures = [];
   function selector(el) {
@@ -18,8 +19,9 @@
     return parts.join(" > ");
   }
 
-  const targets = Array.from(
-    document.querySelectorAll('[data-hn-story], [data-hn="title"], [data-hn="about"], [data-hn-comment]'),
+  // Containers, plus every data field that has text to show.
+  const targets = Array.from(document.querySelectorAll("[data-hn-story], [data-hn-comment], [data-hn]")).filter(
+    (el) => !el.hasAttribute("data-hn") || el.textContent.trim() !== "",
   );
   for (const el of targets) {
     const cs = getComputedStyle(el);
@@ -49,6 +51,63 @@
       failures.push(`invisible required element ${selector(el)}: ${hiddenReason}`);
     }
   }
+
+  // Every field's text must be readable without scrolling sideways. The
+  // document's own width is the reflow check; this catches text pushed out of
+  // an inner scroller or cut by overflow: hidden (an ellipsis included), which
+  // leaves the document width alone. Code blocks may scroll.
+  const boxes = new Map();
+  function visibleBox(el) {
+    if (!el || el === document.body || el === document.documentElement) {
+      return { left: 0, right: document.documentElement.clientWidth, top: -Infinity, bottom: Infinity };
+    }
+    const known = boxes.get(el);
+    if (known) return known;
+    const box = { ...visibleBox(el.parentElement) };
+    const cs = getComputedStyle(el);
+    if (cs.display !== "inline" && cs.display !== "contents") {
+      const r = el.getBoundingClientRect();
+      const left = r.left + el.clientLeft;
+      const top = r.top + el.clientTop;
+      if (cs.overflowX !== "visible") {
+        box.left = Math.max(box.left, left);
+        box.right = Math.min(box.right, left + el.clientWidth);
+      }
+      if (cs.overflowY === "hidden" || cs.overflowY === "clip") {
+        box.top = Math.max(box.top, top);
+        box.bottom = Math.min(box.bottom, top + el.clientHeight);
+      }
+    }
+    boxes.set(el, box);
+    return box;
+  }
+  const cut = [];
+  for (const el of document.querySelectorAll("[data-hn]")) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let found = false;
+    for (let node = walker.nextNode(); node && !found; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!node.data.trim() || parent.closest("pre")) continue;
+      const box = visibleBox(parent);
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width < 1 || r.height < 1) continue;
+        const middle = (r.top + r.bottom) / 2;
+        let why = null;
+        if (r.right > box.right + 2) why = `runs to x=${Math.round(r.right)} but is only visible to x=${Math.round(box.right)}`;
+        else if (r.left < box.left - 2) why = `starts at x=${Math.round(r.left)} but is only visible from x=${Math.round(box.left)}`;
+        else if (middle < box.top || middle > box.bottom) why = "has lines hidden by an ancestor's overflow";
+        if (why) {
+          cut.push(`text cut off or out of reach at ${selector(el)}: "${node.data.trim().slice(0, 40)}" ${why}`);
+          found = true;
+          break;
+        }
+      }
+    }
+  }
+  failures.push(...cut.slice(0, 8));
+  if (cut.length > 8) failures.push(`text cut off or out of reach in ${cut.length - 8} more element(s)`);
 
   const isIndex = /(?:^|\/)(?:index\.html)?$/.test(location.pathname);
   if (isIndex) {

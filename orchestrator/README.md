@@ -44,7 +44,7 @@ Starts a local static HTTP server rooted at `--site` under the GitHub Pages pref
 3. **`contrast`:** Computed foreground-over-background WCAG contrast on every visible text node (`>= 4.5:1`, or `>= 3.0:1` for `>= 24px` or bold `>= 18.66px` text; text over gradients or background images fails).
 4. **`reflow`:** No horizontal scrolling at a `375px` mobile viewport (`scrollWidth <= 375`).
 5. **`csp`:** No `<script>`, `on*=` attributes, `javascript:` URLs, external origins, `@import`, or unauthorized `url()` rules in computed stylesheets.
-6. **`layout`:** Every story, title, site notice, and comment marker must be visible on screen (`>= 2x2px`, `opacity > 0.1`) at both `1280px` and `375px`, and front-page stories must appear in monotonic visual reading order without overlapping (`<= 25%`).
+6. **`layout`:** Every story, comment, and data field must be visible (`>= 2x2px`, `opacity > 0.1`) at both `1280px` and `375px`, with no text cut off or hidden in a sideways scroller, every font must load, and front-page stories must appear in monotonic visual reading order without overlapping (`<= 25%`).
 
 Exits `0` when all six checks pass, `1` otherwise.
 

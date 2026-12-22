@@ -200,3 +200,9 @@ export function limiter(n: number) {
       next();
     });
 }
+
+/** The contents of a string that is one fenced code block; otherwise the string. */
+export function stripFence(s: string): string {
+  const m = s.match(/^\s*```[a-zA-Z]*\n([\s\S]*?)\n```\s*$/);
+  return m ? m[1]! + "\n" : s;
+}

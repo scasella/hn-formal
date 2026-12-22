@@ -7,7 +7,7 @@ import { Budget } from "./guardrails.js";
 import { fromRepo } from "./paths.js";
 import { JUDGE_RUBRIC, PAIRWISE_RUBRIC, type Brief } from "./prompts.js";
 import { serveStatic } from "./server.js";
-import { listHtml } from "./tier2.js";
+import { listHtml, settleFonts } from "./tier2.js";
 import { ensureDir, envInt, log, writeJsonAtomic } from "./util.js";
 
 /**
@@ -33,6 +33,7 @@ export async function takeScreenshots(siteDir: string, shotsDir: string, browser
       const ctx = await b.newContext({ viewport: { width, height } });
       const page = await ctx.newPage();
       await page.goto(server.pageUrl(rel), { waitUntil: "load" });
+      await settleFonts(page);
       await page.screenshot({ path: out, fullPage: false });
       await ctx.close();
     };

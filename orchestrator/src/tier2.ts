@@ -96,6 +96,19 @@ export async function runVnu(siteDir: string, pages: string[]): Promise<{ errors
 
 
 
+/**
+ * Wait until the page's web fonts have settled, so nothing is measured or
+ * photographed in the fallback font. Returns the families that failed to load.
+ */
+export async function settleFonts(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts)
+      .filter((f) => f.status === "error")
+      .map((f) => f.family);
+  });
+}
+
 export interface Tier2Options {
   siteDir: string;
   /** Item pages to run axe/contrast/reflow on (CONTRACT: 3). */
@@ -145,6 +158,10 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
         await page.close();
         continue;
       }
+      for (const family of await settleFonts(page)) {
+        layoutOk = false;
+        failures.push({ check: "layout", page: rel, message: `@font-face ${family} did not load; check its url() against the font list` });
+      }
       // axe
       const axe = await new AxeBuilder({ page }).analyze();
       for (const v of axe.violations) {
@@ -187,6 +204,7 @@ export async function runTier2(opts: Tier2Options): Promise<Tier2Report> {
       // reflow & layout at 375px
       const np = await narrow.newPage();
       await np.goto(url, { waitUntil: "load" });
+      await settleFonts(np);
       const w = await np.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
       reflowWidth = Math.max(reflowWidth, w);
       if (w > 375) failures.push({ check: "reflow", page: rel, message: `scrollWidth ${w} > 375 at a 375px viewport` });

@@ -105,7 +105,7 @@ export const BRIEFS: Brief[] = [
   {
     key: "dashboard",
     title: "compact dashboard",
-    text: "An operations console: tight rows, zebra striping, numbers right-aligned in fixed columns, title cells that truncate rather than wrap, a dense 13px-14px scale with generous horizontal rules. Think a trading terminal that happens to show links.",
+    text: "An operations console: tight rows, zebra striping, numbers right-aligned in fixed columns, titles that wrap tightly and are never cut off, a dense 13px-14px scale with generous horizontal rules. Think a trading terminal that happens to show links.",
     move: "stories are <tr> rows of a <table> (headers optional)",
     check: storiesAre("tr"),
   },
@@ -350,15 +350,16 @@ Both files are written verbatim. Output the whole file every time, never a diff 
 
 ## Hard requirements for style.css (tier 2, checked in a browser)
 
-- No \`content:\` with text (empty \`content: ""\` is allowed). No \`url(\` except under \`/hn-formal/fonts/\` (self-hosted fonts only; none exist yet, so in practice no \`url(\` at all). No \`@import\`. No external origins of any kind.
+- The stylesheet may not print text. \`content\` takes only \`""\`, \`none\` or \`normal\`; \`list-style\` only \`none\`, \`disc\`, \`circle\`, \`square\`, \`decimal\`, \`decimal-leading-zero\`, \`lower-roman\`, \`upper-roman\` (with \`inside\`/\`outside\`); no CSS counters, no \`var()\` in either, no backslash escapes. At-rules are limited to \`@media\`, \`@supports\`, \`@container\`, \`@layer\`, \`@keyframes\`, \`@font-face\`. No \`url(\` except under \`/hn-formal/fonts/\` (none exist yet, so in practice none at all). No external origins of any kind.
 - Curated cross-platform font stacks (no external font loads):
   - Editorial / Serif / Broadside: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
   - Swiss / Grotesque / Modernist: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
   - Terminal / Spreadsheet / Catalog / BBS Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
   - High-contrast / Large-type / Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
 - Every text node must have contrast >= 4.5:1 against its effective background (3:1 for text >= 24px, or bold >= 18.66px). Avoid text over gradients or images: the checker cannot compute contrast there and fails it.
-- At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words, URLs and code must wrap or be clipped with overflow-wrap / overflow-x on the element.
-- Tier-2 \`layout\` visibility & order check (at both 1280px and 375px): every \`[data-hn-story]\`, \`[data-hn="title"]\`, \`[data-hn="about"]\`, and \`[data-hn-comment]\` must remain visible (\`display !== none\`, \`visibility !== hidden\`, effective \`opacity > 0.1\`, bounding box \`>= 2x2px\`). On \`index.html\`, stories in DOM order must flow in monotonic top-to-bottom (and left-to-right within a row) visual reading order with <= 25% bounding-box overlap; never use CSS \`order\`, \`flex-direction: *-reverse\`, \`column-count\`, or overlapping \`position: absolute\` story boxes.
+- At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words and URLs must wrap (\`overflow-wrap: anywhere\`); only \`pre\` may scroll sideways.
+- Every \`[data-hn]\` field (title, score, author, age, domain, comments link, comment text) must be fully readable at both widths without scrolling sideways. Putting the layout in an \`overflow-x: auto\` box, or cutting text with \`overflow: hidden\`, \`text-overflow\` or \`line-clamp\`, fails the \`layout\` check. A table that is too wide for 375px must restack its cells at that width.
+- Tier-2 \`layout\` visibility & order check (at both 1280px and 375px): every \`[data-hn-story]\`, \`[data-hn-comment]\` and \`[data-hn]\` field must remain visible (\`display !== none\`, \`visibility !== hidden\`, effective \`opacity > 0.1\`, bounding box \`>= 2x2px\`). On \`index.html\`, stories in DOM order must flow in monotonic top-to-bottom (and left-to-right within a row) visual reading order with <= 25% bounding-box overlap; never use CSS \`order\`, \`flex-direction: *-reverse\`, \`column-count\`, or overlapping \`position: absolute\` story boxes.
 - vnu (the W3C validator) must report zero errors; axe-core must report zero serious/critical violations.
 - Links inside running text (comment bodies and story text under \`[data-hn="text"]\`, and any \`a\` inside a \`p\`) must be distinguishable without color: keep \`text-decoration: underline\` on them. axe rule link-in-text-block fails otherwise; removing those underlines cost several candidates a repair round.
 - No JavaScript at all. The site ships with CSP script-src 'none'.

@@ -218,11 +218,11 @@
         <h3><span class="tag tag-checked">Tier 2</span> Checked per release in Chromium</h3>
         <p class="claim-sub">Tested on real rendered pages with Playwright before a candidate can ship. Never called "proven".</p>
         <ul>
-          <li><strong>Visible &amp; in order:</strong> Every story, title, notice, and comment must have a visible on-screen box at both 1280px and 375px, with no overlapping cards and top-to-bottom visual positions matching HN's ranking.</li>
+          <li><strong>Visible &amp; in order:</strong> Every story, comment, and data field must be visible at both 1280px and 375px, with no text cut off or hidden in a sideways scroller, no overlapping cards, and top-to-bottom visual positions matching HN's ranking.</li>
           <li><strong>Readable contrast:</strong> Every visible text node must meet WCAG contrast ratios (4.5:1 for body copy, 3:1 for large display type), with no text painted over gradients or images.</li>
           <li><strong>Mobile fit:</strong> Zero horizontal scrolling on a 375px phone screen.</li>
           <li><strong>Valid &amp; accessible HTML:</strong> Zero W3C HTML5 validator errors across all 31 pages and zero serious or critical <code>axe-core</code> accessibility violations.</li>
-          <li><strong>Locked-down CSS &amp; CSP:</strong> Static lint and runtime checks ban scripts, external assets, <code>@import</code>, and words or digits inside CSS <code>content:</code> pseudo-elements.</li>
+          <li><strong>Locked-down CSS &amp; CSP:</strong> Static lint and runtime checks ban scripts, external assets, <code>@import</code>, and any CSS that could print text of its own, beyond standard list markers.</li>
         </ul>
         <h3 class="mt"><span class="tag tag-trusted">Trusted</span> Assumed correct, not proven</h3>
         <ul>
