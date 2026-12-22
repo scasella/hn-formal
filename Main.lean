@@ -46,6 +46,8 @@ structure Data where
   fetchedAt : Nat
   top : List Nat
   items : Std.HashMap Nat Item
+  /-- Top items whose threads the fetcher cut short. -/
+  truncated : List Nat
 
 def data? (j : Json) : Except String Data := do
   let fetchedAt ← match getNat? j "fetchedAt" with | some n => pure n | none => throw "missing fetchedAt"
@@ -56,7 +58,7 @@ def data? (j : Json) : Except String Data := do
     match item? v with
     | some it => m.insert it.id it
     | none => m
-  pure { fetchedAt, top, items }
+  pure { fetchedAt, top, items, truncated := getNats j "truncated" }
 
 /-- Build a comment subtree using the verified total builder in `HnFormal.Tree`. -/
 def tree (items : Std.HashMap Nat Item) (visited : Std.HashSet Nat) (depth : Nat) (id : Nat) :
@@ -68,7 +70,7 @@ def pages (d : Data) : Page × List (Nat × Page) :=
   let front : Page := .front { fetchedAt := d.fetchedAt, stories }
   let threads := stories.map fun s =>
     let (comments, _) := Tree.buildForest (d.items.get? ·) 500 ((∅ : Std.HashSet Nat).insert s.id) s.kids
-    (s.id, Page.thread { fetchedAt := d.fetchedAt, story := s, comments })
+    (s.id, Page.thread { fetchedAt := d.fetchedAt, story := s, comments, truncated := d.truncated.contains s.id })
   (front, threads)
 
 end Decode

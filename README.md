@@ -71,7 +71,7 @@ Browse all 75 shipped designs—with screenshots, Lean proofs, stylesheets, and 
 
 ## How it works
 
-Two automated loops keep the site running: one reinvents the design once a day, and the other refreshes the stories every fifteen minutes.
+Two automated loops keep the site running: one reinvents the design once a day, and the other keeps the stories fresh around the clock.
 
 ```mermaid
 flowchart LR
@@ -81,11 +81,11 @@ flowchart LR
         T1 -->|Pass| T2["Tier 2: Headless Chromium Suite"]
         T1 -->|Compiler error| C
         T2 -->|Browser error| C
-        T2 -->|Pass| J["Vision Scoring + Top-4 Head-to-Head Finals"]
+        T2 -->|Pass| J["Vision Scoring + One Restyle + Top-4 Head-to-Head Finals"]
         J --> R["Ship Winner to main (zero human review)"]
     end
 
-    subgraph Refresh["Every 15 Minutes"]
+    subgraph Refresh["Around the Clock"]
         API["Hacker News Firebase API (top 30 + comment trees)"] --> BIN["Compiled Lean Binary"]
         BIN --> PAGES["Static HTML + CSS on GitHub Pages"]
     end
@@ -98,10 +98,11 @@ Once a day, GitHub Actions spins up 16 parallel jobs using `claude-haiku-5-5` in
 
 - **Distinct structural briefs:** Each candidate gets a different design brief—a dense trading-desk table, a Swiss modernist grid, a library card catalog, a two-tone poster, warm book paper, a retro BBS, an editorial magazine. Every brief requires a real structural change in HTML (such as `<table>` rows, `<article>` cards, `<dl>` definition lists, or `<blockquote>` comments), and the last four winning styles go on cooldown so the site doesn't repeat itself.
 - **Compiler-guided repair:** Each candidate may edit only two files: [`HnFormal/Render.lean`](HnFormal/Render.lean) and [`site/style.css`](site/style.css). When a proof fails to compile or a browser check fails, the error output is fed back to the model for up to 6 repair rounds.
-- **Head-to-head finals:** Every candidate that clears both the Lean kernel and the browser suite is scored by a vision model against the current live site. The top four finalists then compete in a pairwise visual bracket to pick the design that ships. If nothing passes, the previous day's build stays live and the failed run is logged publicly.
+- **One answer to the critique:** A design that passes is scored by a vision model, and its notes go back for one revision of the stylesheet. The revision replaces the original only if it passes every browser check again and wins side by side.
+- **Head-to-head finals:** Every candidate that clears both the Lean kernel and the browser suite is scored against the current live site. The top four finalists then compete in a pairwise visual bracket to pick the design that ships. If nothing passes, the previous day's build stays live and the failed run is logged publicly.
 
-### 2. The 15-minute refresh
-Every 15 minutes, a separate workflow fetches the current top 30 stories and their comment threads from the public Hacker News Firebase API, runs the **compiled Lean binary**—the exact program whose proof the kernel verified—and deploys pure static HTML and CSS to GitHub Pages. Comment threads collapse and expand natively using `<details open>` and `<summary>`, with zero JavaScript anywhere on the rendered pages.
+### 2. The refresh
+A separate workflow, which starts its next run 15 minutes after each one finishes, fetches the current top 30 stories and their comment threads from the public Hacker News Firebase API, runs the **compiled Lean binary**—the exact program whose proof the kernel verified—and deploys pure static HTML and CSS to GitHub Pages. Comment threads collapse and expand natively using `<details open>` and `<summary>`, with zero JavaScript anywhere on the rendered pages.
 
 ---
 
@@ -113,15 +114,16 @@ A mathematical proof over a DOM tree does not by itself prove that CSS didn't pa
 Before a renderer can compile, it must prove `render_ok` against [`HnFormal/Spec.lean`](HnFormal/Spec.lean) using only Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`—no `sorry`, no custom axioms, and no `native_decide`):
 
 - **Complete data fidelity:** Every story on the front page appears in exact API order with its title, link, domain, score, author, relative age, and discussion link. Every thread renders the story and its full comment forest to arbitrary depth with parent-child nesting intact—covering all five HN item types (`story`, `job`, `comment`, `poll`, `pollopt`), including deleted and dead items.
-- **No hallucinated text (the content gate):** Every text node on the page is proven to come verbatim from the API payload or from a small fixed list of navigation and footer words (`"points"`, `"comments"`, `"by"`, `"More"`, story ranks `1–30`, and the one-sentence site description). The AI cannot invent headlines, editorialize, or sneak in hidden prompts.
+- **No hallucinated text (the content gate):** Every text node on the page is proven to come verbatim from the API payload or from a small fixed list of navigation and footer words (`"points"`, `"comments"`, `"by"`, `"More"`, story ranks `1–30`, and the one-sentence site description). The same gate covers attributes a reader sees or hears, such as `aria-label` and `title`. The AI cannot invent headlines, editorialize, or sneak in hidden prompts.
+- **No silent cuts:** The fetcher stops at 400 comments or 50 levels per story. A thread that was cut must say so and link to the full discussion on HN.
 - **No link spoofing or HTML injection:** Every link must point to a known HN route, an internal thread page, or the item's validated URL. Raw HTML fragments in HN comments pass through a verified allowlist parser ([`HnFormal/Sanitize.lean`](HnFormal/Sanitize.lean)) that keeps only safe formatting (`p`, `br`, `i`, `a`, `code`, `pre`), unwraps nested links, validates URL hosts and ports, and falls back cleanly when a user posts a malformed URL.
 - **Exact HTML serialization:** Void tags (`<br>`, `<hr>`, `<meta>`, `<link>`) are proven childless so serialization never silently drops content, `<p>` elements cannot contain block tags that an HTML5 parser would split apart, every `<details>` thread ships `open` by default, and all text and attributes are escaped ([`HnFormal/Html.lean`](HnFormal/Html.lean)). Comment forests are assembled by a total, cycle-cutting builder ([`HnFormal/Tree.lean`](HnFormal/Tree.lean)) proven never to loop or duplicate nodes.
 
 ### Tier 2 — Checked per release in Chromium *(holds for the rendered pages)*
 Because CSS layout and color rendering live outside the Lean proof, every candidate is opened in headless Chromium ([`orchestrator/src/tier2.ts`](orchestrator/src/tier2.ts)) before it is eligible to ship:
 
-- **Visual presence & reading order:** Every story, title, comment, and site notice must have a visible on-screen bounding box at both `1280px` desktop and `375px` mobile widths, with no overlapping story cards and top-to-bottom visual positions that match HN's rank order—closing the loophole where CSS `display: none` or `flex-direction: column-reverse` could hide or reorder proven HTML.
-- **No CSS text injection or tracking:** Static and browser checks reject `@import`, external `url()` assets, inline scripts, and any alphabetic or numeric text inside CSS `content:` pseudo-elements. Pages ship with a `Content-Security-Policy` that blocks all scripts and external origins.
+- **Visual presence & reading order:** Every story, comment, and piece of item data must be visible at both `1280px` desktop and `375px` mobile widths, with no text cut off or reachable only by scrolling sideways, no overlapping story cards, and top-to-bottom visual positions that match HN's rank order—closing the loophole where CSS `display: none` or `flex-direction: column-reverse` could hide or reorder proven HTML.
+- **No CSS text injection or tracking:** Static and browser checks reject `@import`, external `url()` assets, inline scripts, and any CSS that could print text of its own (standard list bullets and numbering aside). Pages ship with a `Content-Security-Policy` that blocks all scripts and external origins.
 - **Legibility & accessibility:** Every page must pass the W3C Nu HTML5 validator with zero errors, `axe-core` with zero serious or critical violations, WCAG contrast checks (`4.5:1` body text, `3:1` large display type), and `375px` mobile layout without horizontal scrolling.
 
 ### Trusted computing base *(assumed correct, not proven)*
@@ -129,9 +131,9 @@ We trust the Lean 4 kernel (`v4.34.1`) to check the proof, the Lean compiler and
 
 ---
 
-## Lessons from 65+ autonomous runs
+## Lessons from 80+ autonomous runs
 
-Between October and December 2026, the loop executed **66 runs (920 candidates)** for roughly **\$78 in total API spend** (~**\$1.30 per full 16-candidate run**). Over **99.5%** of candidates closed their Lean 4 proofs; **59 distinct generations** shipped with zero human edits. Running formal proofs against live, messy internet data surfaced bugs that neither unit tests nor static types would have caught:
+Between October and December 2026, the loop executed **82 runs (1,175 candidates)** for roughly **\$99 in total API spend** (~**\$1.35 per full 16-candidate run**). Over **99.5%** of candidates closed their Lean 4 proofs; **75 generations** shipped with zero human edits. Running formal proofs against live, messy internet data surfaced bugs that neither unit tests nor static types would have caught:
 
 1. **Messy real-world URLs broke four nightly runs in a row.** Four early runs saw all 16 candidates pass their Lean proofs and then fail W3C HTML validation in lockstep. The culprit wasn't the AI—it was real links posted on Hacker News, including `https://1234.5` (an invalid numeric top-level domain), URLs with two `#` fragment delimiters (`...#adoption#overall`), and `http://\*.localhost`. Because the old spec required linking verbatim to the story's URL, every candidate was *mathematically forced* to emit invalid HTML. Spec v4 moved full host/port/TLD URL validation into Lean and specified an automatic fallback to the story's discussion page.
 2. **Blank titles and empty comment links.** Live HN data occasionally contains stories with whitespace-only titles or user comments containing `<a href="..."></a>` with no clickable text—both of which fail screen-reader accessibility rules. Writing the accessibility theorem forced explicit fallbacks (`"untitled"`, `"anonymous"`, and `"link"`).
@@ -169,8 +171,8 @@ npm --prefix orchestrator test
 
 ## Further reading
 
-- **[`DESIGN.md`](DESIGN.md)** — Why the system is architected this way: the verification boundary, anti-collapse mechanics, budget math, accepted tradeoffs, and how the spec evolved from v1 to v4.
-- **[`CONTRACT.md`](CONTRACT.md)** — Exact file boundaries, JSON schemas, CLI exit codes, and the 8-stage candidate evaluation protocol.
+- **[`DESIGN.md`](DESIGN.md)** — Why the system is architected this way: the verification boundary, anti-collapse mechanics, budget math, accepted tradeoffs, and how the spec evolved from v1 to v5.
+- **[`CONTRACT.md`](CONTRACT.md)** — Exact file boundaries, JSON schemas, CLI exit codes, and the candidate evaluation protocol.
 - **[`orchestrator/README.md`](orchestrator/README.md)** — Practical reference for running, testing, and operating the TypeScript loop, including keyless OIDC authentication, spend caps, the kill switch, and one-command rollbacks.
 
 License: [Apache-2.0](LICENSE).

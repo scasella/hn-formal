@@ -7,7 +7,7 @@ import { Budget } from "./guardrails.js";
 import { fromRepo } from "./paths.js";
 import { JUDGE_RUBRIC, PAIRWISE_RUBRIC, type Brief } from "./prompts.js";
 import { serveStatic } from "./server.js";
-import { listHtml } from "./tier2.js";
+import { listHtml, settleFonts } from "./tier2.js";
 import { ensureDir, envInt, log, writeJsonAtomic } from "./util.js";
 
 /**
@@ -33,6 +33,7 @@ export async function takeScreenshots(siteDir: string, shotsDir: string, browser
       const ctx = await b.newContext({ viewport: { width, height } });
       const page = await ctx.newPage();
       await page.goto(server.pageUrl(rel), { waitUntil: "load" });
+      await settleFonts(page);
       await page.screenshot({ path: out, fullPage: false });
       await ctx.close();
     };
@@ -94,7 +95,7 @@ export async function compareFinalists(
   b: CandidateRecord,
   budget: Budget,
   ctx: { currentSitePng?: string } = {},
-): Promise<{ winner: CandidateRecord; choice: "A" | "B"; reason: string; costUsd: number; calls: number }> {
+): Promise<{ winner: CandidateRecord; choice: "A" | "B"; /** false when the call failed and A won by default */ decided: boolean; reason: string; costUsd: number; calls: number }> {
   const resolveShot = (p: string) => (path.isAbsolute(p) ? p : fromRepo(p));
   const images: JudgeImage[] = [];
   if (ctx.currentSitePng && fs.existsSync(ctx.currentSitePng)) {
@@ -118,6 +119,7 @@ export async function compareFinalists(
     return {
       winner: a,
       choice: "A",
+      decided: false,
       reason: `pairwise fallback to scalar seed: ${r.error ?? r.stopReason}`,
       costUsd: r.cost.usd,
       calls: r.cost.usd > 0 || r.stopReason ? 1 : 0,
@@ -127,6 +129,7 @@ export async function compareFinalists(
   return {
     winner: choice === "B" ? b : a,
     choice,
+    decided: true,
     reason: r.parsed.reason,
     costUsd: r.cost.usd,
     calls: 1,

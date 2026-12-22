@@ -48,7 +48,8 @@ def structure_ (d : Dom) : List (String × Bool) :=
 def common (p : Page) (d : Dom) : List (String × Bool) :=
   structure_ d ++
   [("links-ok", (d.byTag "a").all (linkOk p)),
-   ("text-gate", d.texts.all (textOk p))]
+   ("text-gate", d.texts.all (textOk p)),
+   ("attribute-gate", d.nodes.all (attrsOk p))]
 
 def storyOk (withBody : Bool) (now : Nat) (s : Item) (m : Dom) : List (String × Bool) :=
   [("story-marker", m.attr "data-hn-story" == some (toString s.id)),
@@ -88,7 +89,8 @@ def checks (p : Page) (d : Dom) : List (String × Bool) :=
   match p with
   | .front f => common p d ++ storiesOk false f.fetchedAt f.stories d.storyMarkers
   | .thread t => common p d ++ storiesOk true t.fetchedAt [t.story] d.storyMarkers ++
-                 treesOk t.fetchedAt t.comments d.commentTree
+                 treesOk t.fetchedAt t.comments d.commentTree ++
+                 [("truncation-notice", !t.truncated || d.nodes.any (isTruncationNotice t))]
 
 def firstFailure (p : Page) (d : Dom) : Option String :=
   ((checks p d).find? fun c => !c.2).map (·.1)

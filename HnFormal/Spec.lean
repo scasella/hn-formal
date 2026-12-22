@@ -1,7 +1,7 @@
 import HnFormal.Html
 import HnFormal.Sanitize
 /-!
-# The specification (version 4)
+# The specification (version 5)
 
 Human-authored. The loop may not edit this file. `Spec p d` is what
 `Render.render_ok` proves for every page `p`.
@@ -20,11 +20,16 @@ Markers: the renderer tags each story's container with
 `data-hn-comment="<id>"`, and tags data-bearing elements inside with
 `data-hn="title|comments|score|by|age|domain|descendants|text"`. Everything
 else about the DOM is free, subject to the structural rules below.
+
+Version 5 closes two gaps. Attribute values that reach a reader (`aria-label`,
+`title`, a meta's `content`) pass the same gate as text, and only listed
+attributes exist at all (`attrOk`). And a thread the fetcher cut short has to
+say so (`isTruncationNotice`).
 -/
 namespace HnFormal
 namespace Spec
 
-def version : Nat := 4
+def version : Nat := 5
 
 def hnBase : String := "https://news.ycombinator.com/"
 
@@ -42,6 +47,14 @@ URL, so the social-card image is a fixed URL under it; `build-site.sh`
 serves the current release's screenshot there. -/
 def siteOrigin : String := "https://scasella.github.io"
 def previewHref : String := siteOrigin ++ sitePrefix ++ "/preview.png"
+
+/-- The link-preview title every page may carry. -/
+def socialTitle : String :=
+  "HN, formally: the Hacker News front page, redesigned nightly by an AI and proven in Lean 4"
+
+/-- What a page says when its thread is longer than the fetcher's cap. -/
+def truncatedText : String :=
+  "This thread is too long to show in full. Read the rest on Hacker News."
 
 def homeHref : String := sitePrefix ++ "/"
 def styleHref : String := sitePrefix ++ "/style.css"
@@ -87,6 +100,9 @@ def plural (n : Nat) (w : String) : String :=
   else if d < 3600 then plural (d / 60) "minute"
   else if d < 86400 then plural (d / 3600) "hour"
   else plural (d / 86400) "day"
+
+/-- The same age as an HTML duration, for `<time datetime>`. -/
+@[irreducible] def ageDuration (now t : Nat) : String := "PT" ++ toString (now - t) ++ "S"
 
 def cspContent : String :=
   "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
@@ -140,18 +156,6 @@ def fixedText : List String :=
 
 /-! ## Structural rules -/
 
-def startsOn (s : String) : Bool :=
-  match s.toList with
-  | 'o' :: 'n' :: _ => true
-  | _ => false
-
-def attrNameOk (k : String) : Bool :=
-  Dom.nameOk k && !startsOn k && k != "style" && k != "srcdoc"
-
-/-- Attribute rules depend only on the name; values are free (hrefs are
-checked separately by `linkOk`). -/
-def attrOk (p : String × String) : Bool := attrNameOk p.1
-
 def blockTags : List String :=
   ["div", "p", "section", "article", "aside", "header", "footer", "main", "nav",
    "ol", "ul", "li", "table", "thead", "tbody", "tr", "th", "td", "blockquote",
@@ -176,7 +180,6 @@ def nodeOk : Dom → Bool
   | .text _ => true
   | .el t a cs =>
     allowedTags.contains t &&
-    a.all attrOk &&
     (!Html.voidTags.contains t || cs.isEmpty) &&
     (!(t == "p") || !(cs.any isBlockTag)) &&
     (!(t == "a") || !(cs.any noNestedAnchor)) &&
@@ -203,8 +206,8 @@ def isCspMeta (m : Dom) : Bool :=
 
 /-- Version 3: the three metas a link preview or search result needs. Every
 page describes itself with the about sentence and points `og:image` at the
-fixed preview URL; a redesign cannot drop them. Other metas (`og:title`,
-`og:description`, `og:type`) are free, like every attribute value. -/
+fixed preview URL; a redesign cannot drop them. Other metas are optional, and
+what they say is gated like every other attribute (`attrOk`). -/
 def isDescriptionMeta (m : Dom) : Bool :=
   m.attr "name" == some "description" && m.attr "content" == some aboutText
 
@@ -216,8 +219,8 @@ def isCardMeta (m : Dom) : Bool :=
 
 /-- Page-level structure: an `html[lang]` root, a `main`, a non-empty
 `title`, the CSP meta, the description/preview/card metas, the about
-sentence, every anchor named, only allowed elements and attributes, only the
-one stylesheet. -/
+sentence, every anchor named, only allowed elements, only the one
+stylesheet. -/
 def Structure (d : Dom) : Prop :=
   d.tag = some "html" ∧
   d.attr "lang" = some "en" ∧
@@ -270,12 +273,56 @@ def derivedText (now : Nat) (i : Item) : List String :=
   i.url.toList ++ i.url.toList.map domainOf ++
   i.time.toList.map (ageString now) ++ Dom.textsList (itemBody i)
 
-/-- The content gate: every text node is whitespace, a fixed string, or a
-value derived from an item on this page. -/
+/-- The truncation notice may appear on a truncated thread and nowhere else. -/
+def noticeText : Page → List String
+  | .front _ => []
+  | .thread t => if t.truncated then [truncatedText] else []
+
+/-- The content gate: every text node is whitespace, a fixed string, a
+value derived from an item on this page, or this page's truncation notice. -/
 def textOk (p : Page) (t : String) : Bool :=
   let t := trimS t
-  t.isEmpty || fixedText.any (· == t) ||
+  t.isEmpty || fixedText.any (· == t) || (noticeText p).any (· == t) ||
   p.items.any fun i => (derivedText p.fetchedAt i).any (trimS · == t)
+
+/-! ## Attributes -/
+
+/-- Attributes with free values: names, ids and hooks that no reader is shown.
+(An `a`'s `href` is checked by `linkOk`, a `link`'s by `linkTagOk`.) -/
+def freeAttrs : List String :=
+  ["class", "id", "href", "rel", "name", "property", "data-hn", "data-hn-story",
+   "data-hn-comment", "aria-labelledby", "aria-describedby"]
+
+/-- Attributes limited to the listed values. -/
+def fixedAttrs : List (String × List String) :=
+  [("lang", ["en"]), ("charset", ["utf-8"]), ("open", [""]), ("tabindex", ["-1", "0"]),
+   ("http-equiv", ["Content-Security-Policy"]),
+   ("content", ["width=device-width, initial-scale=1", cspContent, previewHref, socialTitle,
+     "1280", "670", "website", "summary_large_image"]),
+   ("scope", ["col", "row", "colgroup", "rowgroup"]),
+   ("colspan", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]),
+   ("rowspan", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]),
+   ("aria-current", ["page", "true"]),
+   ("role", ["list", "listitem", "none", "presentation", "group", "region", "article",
+     "navigation", "main", "banner", "contentinfo"])]
+
+/-- Attributes a reader sees or hears: the content gate applies to the value. -/
+def textAttrs : List String := ["aria-label", "title", "abbr", "content"]
+
+/-- Every attribute is one of the above, or a `datetime` that is the age of an
+item on this page. There is no other way to add one, so nothing can carry
+invented words, hide content from assistive technology, renumber a list,
+redirect the page, or run code. -/
+@[irreducible] def attrOk (p : Page) (a : String × String) : Bool :=
+  freeAttrs.contains a.1 ||
+  fixedAttrs.any (fun f => f.1 == a.1 && f.2.contains a.2) ||
+  (textAttrs.contains a.1 && textOk p a.2) ||
+  (a.1 == "datetime" &&
+    p.items.any fun i => (i.time.toList.map (ageDuration p.fetchedAt)).contains a.2)
+
+def attrsOk (p : Page) : Dom → Bool
+  | .text _ => true
+  | .el _ a _ => a.all (attrOk p)
 
 /-! ## Data fidelity -/
 
@@ -345,16 +392,23 @@ end
 def Common (p : Page) (d : Dom) : Prop :=
   Structure d ∧
   ((d.byTag "a").all (linkOk p)) = true ∧
-  (d.texts.all (textOk p)) = true
+  (d.texts.all (textOk p)) = true ∧
+  (d.nodes.all (attrsOk p)) = true
 
 def FrontOk (f : Front) (d : Dom) : Prop :=
   Common (.front f) d ∧
   StoriesOk false f.fetchedAt f.stories d.storyMarkers
 
+/-- A link to the full thread on HN, marked `data-hn="truncated"`. -/
+def isTruncationNotice (t : Thread) (n : Dom) : Bool :=
+  n.isEl "a" && n.hasAttr "data-hn" "truncated" &&
+  n.attr "href" == some (hnItemHref t.story.id) && n.textContent == truncatedText
+
 def ThreadOk (t : Thread) (d : Dom) : Prop :=
   Common (.thread t) d ∧
   StoriesOk true t.fetchedAt [t.story] d.storyMarkers ∧
-  TreesOk t.fetchedAt t.comments d.commentTree
+  TreesOk t.fetchedAt t.comments d.commentTree ∧
+  (t.truncated = true → (d.nodes.any (isTruncationNotice t)) = true)
 
 /-- THE SPEC. -/
 def Spec : Page → Dom → Prop

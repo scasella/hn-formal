@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { costOf, PRICING } from "../src/anthropic.js";
 import { buildRunRecord, pickWinner } from "../src/aggregate.js";
-import { cssLint } from "../src/candidate.js";
+import { cssLint } from "../../scripts/css-lint.mjs";
 import { validateData } from "../src/fetch.js";
 import { BRIEFS, briefFor, briefBlock, roundMessages } from "../src/prompts.js";
 import type { CandidateRecord, DataJson } from "../src/types.js";
@@ -29,14 +29,26 @@ test("costOf: cache read and the >100K rate card", () => {
   assert.equal(PRICING.tierSplitTokens, 100_000);
 });
 
-test("cssLint mirrors the CONTRACT rules", () => {
+test("cssLint: the stylesheet cannot print text, and every shipped one passes", async () => {
+  // The full fixture list is scripts/css-lint.test.sh; these are the routes that once worked.
   assert.deepEqual(cssLint('a::before { content: ""; } b { content: none }'), []);
   assert.deepEqual(cssLint("@font-face { src: url(/hn-formal/fonts/x.woff2) }"), []);
   assert.equal(cssLint('a::before { content: "hi" }').length, 1);
+  assert.equal(cssLint('li { list-style-type: "RETRACTED BY AUTHOR: " }').length, 1);
+  assert.equal(cssLint(':root { --x: "hi" } li { list-style-type: var(--x) }').length, 1);
+  assert.equal(cssLint('a { font-family: "/*" } b::before { content: "hi" } c { font-family: "*/" }').length, 1);
   assert.equal(cssLint("a { background: url(https://x.com/i.png) }").length, 1);
-  assert.equal(cssLint("a { background: url('/img/i.png') }").length, 1);
   assert.equal(cssLint('@import url("/x.css");').length, 2); // @import + url outside /fonts/
-  assert.deepEqual(cssLint('/* content: "in a comment" */ a { color: red }'), []);
+  const fs = await import("node:fs/promises");
+  const { fromRepo } = await import("../src/paths.js");
+  let swept = 0;
+  for (const id of await fs.readdir(fromRepo("releases"))) {
+    const css = await fs.readFile(fromRepo("releases", id, "style.css"), "utf8").catch(() => null);
+    if (css === null) continue;
+    assert.deepEqual(cssLint(css), [], id);
+    swept++;
+  }
+  assert.ok(swept >= 75);
 });
 
 test("briefs: unique keys, a verified move each, slot rotation by day", () => {
@@ -125,8 +137,37 @@ test("validateData enforces the CONTRACT shape", () => {
     items[String(i)] = { id: i, type: "story" };
   }
   validateData({ fetchedAt: 1, top, items });
+  validateData({ fetchedAt: 1, top, items, truncated: [3] });
+  assert.throws(() => validateData({ fetchedAt: 1, top, items, truncated: [31] }));
   assert.throws(() => validateData({ fetchedAt: 1, top: top.slice(0, 29), items }));
   assert.throws(() => validateData({ fetchedAt: 1, top, items: { ...items, "31": { id: 32, type: "story" } } }));
+});
+
+test("fetch: a thread cut at a cap is reported, a complete one is not", async () => {
+  const { HnClient, fetchOptionsFromEnv } = await import("../src/hn.js");
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const cache = await fs.mkdtemp(path.join(os.tmpdir(), "hn-cache-"));
+  // Story 1 has three comments, one of them a reply: 1 -> 2 -> 4, 1 -> 3.
+  const now = Math.floor(Date.now() / 1000);
+  const items = [
+    { id: 1, type: "story", kids: [2, 3] },
+    { id: 2, type: "comment", kids: [4], time: now },
+    { id: 3, type: "comment", time: now },
+    { id: 4, type: "comment", time: now },
+  ];
+  for (const item of items) await fs.writeFile(path.join(cache, `${item.id}.json`), JSON.stringify({ fetchedAt: now, item }));
+  const walk = async (over: object) => {
+    const into = new Map();
+    const capped = await new HnClient({ ...fetchOptionsFromEnv(cache), ...over }).tree(1, into);
+    return [capped, into.size];
+  };
+  assert.deepEqual(await walk({}), [false, 4]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 3 }), [false, 4]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 2 }), [true, 3]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 1 }), [true, 2]);
+  assert.deepEqual(await walk({ maxDepth: 1 }), [true, 3]);
 });
 
 test("SITE_PREFIX normalization and request mapping", async () => {
@@ -218,7 +259,7 @@ test("roundMessages: a structure failure asks for a new tree, not a fix", () => 
 
 test("specVersion comes from Spec.lean", async () => {
   const { specVersion } = await import("../src/release.js");
-  assert.equal(await specVersion(), 4);
+  assert.equal(await specVersion(), 5);
 });
 
 test("README generation section: current screenshot, previous thumbnails, no judge notes", async () => {
@@ -283,6 +324,19 @@ test("brief checks: every brief rejects the plain list shape and accepts its own
   assert.ok(BRIEFS.find((b) => b.key === "magazine")!.check(mag, plainItem()));
   const timeline = `<main><ol>${Array.from({ length: 30 }, (_, i) => `<li data-hn-story="${i}"><time>1h</time><a data-hn="title">t</a></li>`).join("")}</ol></main>`;
   assert.equal(BRIEFS.find((b) => b.key === "timeline")!.check(timeline, plainItem()), null);
+  const stories = (f: (i: number) => string) => `<main>${Array.from({ length: 30 }, (_, i) => f(i)).join("")}</main>`;
+  const check = (key: string, idx: string, item = plainItem()) => BRIEFS.find((b) => b.key === key)!.check(idx, item);
+  const tiers = `<main>${"<section></section>".repeat(3)}${Array.from({ length: 30 }, (_, i) => `<div data-hn-story="${i}"><h2>t</h2></div>`).join("")}</main>`;
+  assert.equal(check("specimen", tiers), null);
+  const entry = (i: number) => `<div data-hn-story="${i}"><dt>t</dt><dd>m</dd></div>`;
+  assert.equal(check("dictionary", stories(entry).replace("<main>", "<main><dl>").replace("</main>", "</dl></main>")), null);
+  assert.ok(check("dictionary", stories((i) => `<dl>${entry(i)}</dl>`)), "one <dl> per story is the catalog brief");
+  const scenes = stories((i) => `<section data-hn-story="${i}"><h2>t</h2></section>`);
+  const by = '<a data-hn="by">u</a>';
+  const dialogue = (author: string) => `<main>${by}<ol>${`<li data-hn-comment="1">${author}</li>`.repeat(3)}</ol></main>`;
+  assert.equal(check("screenplay", scenes, dialogue(`<cite>${by}</cite>`)), null);
+  assert.ok(check("screenplay", scenes, dialogue(by)));
+  assert.equal(check("fieldguide", stories((i) => `<article data-hn-story="${i}"><footer>m</footer></article>`)), null);
   // Fewer stories than usual still works (the API can return fewer than 30).
   assert.equal(BRIEFS.find((b) => b.key === "timeline")!.check(timeline.replace(/<li data-hn-story="2[0-9]".*?<\/li>/g, ""), plainItem()), null);
 });
@@ -537,7 +591,45 @@ test("budget: strict <= $3.00/day across 16 parallel candidates + finals, float 
   }
 });
 
-test("briefs: cooldown excludes up to 4 recent winners and rotates remaining 16 1-to-1", async () => {
+test("prompt: the attribute lists and brief tags match Spec.lean", async () => {
+  const { fromRepo } = await import("../src/paths.js");
+  const fs = await import("node:fs/promises");
+  const spec = await fs.readFile(fromRepo("HnFormal", "Spec.lean"), "utf8");
+  const def = (name: string) => spec.match(new RegExp(`^def ${name} [\\s\\S]*?(?=\\n\\n)`, "m"))![0];
+  const strings = (s: string) => [...s.matchAll(/"([^"]*)"/g)].map((m) => m[1]!);
+  const free = strings(def("freeAttrs"));
+  const fixed = [...def("fixedAttrs").matchAll(/\("([a-z-]+)", \[/g)].map((m) => m[1]!);
+  const text = strings(def("textAttrs"));
+
+  const { buildSystemPrefix } = await import("../src/prompts.js");
+  const { system } = await buildSystemPrefix();
+  const bullet = system[0]!.text.match(/- Attributes \(`Spec\.attrOk`\).*/)![0];
+  const [, a, b, c] = bullet.match(/Free values:(.*?)\. Only the values in `Spec\.fixedAttrs`:(.*?)\. Text that passes.*?:(.*?)\. Meta `content` takes either/)!;
+  const names = (s: string) => [...s.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]!).sort();
+  assert.deepEqual(names(a!), [...free].sort());
+  assert.deepEqual([...names(b!), "content"].sort(), [...fixed].sort());
+  assert.deepEqual([...names(c!), "content"].sort(), [...text].sort());
+
+  const tags = new Set(strings(def("allowedTags")));
+  for (const brief of BRIEFS) for (const m of brief.move.matchAll(/<([a-z0-9]+)>/g)) assert.ok(tags.has(m[1]!), `${brief.key} asks for <${m[1]}>`);
+});
+
+test("fonts: the list the model sees matches site/fonts, and its rules pass the linter", async () => {
+  const { FONTS, fontFace, fontGuide } = await import("../src/fonts.js");
+  const { fromRepo } = await import("../src/paths.js");
+  const fs = await import("node:fs/promises");
+  const names = await fs.readdir(fromRepo("site", "fonts"));
+  assert.deepEqual(names.filter((n) => n.endsWith(".woff2")).sort(), FONTS.map((f) => f.file).sort());
+  for (const f of FONTS) {
+    const { size } = await fs.stat(fromRepo("site", "fonts", f.file));
+    assert.equal(Math.round(size / 1024), f.kb, f.file);
+    assert.ok(names.includes(`OFL-${f.family.toLowerCase().replace(/ /g, "-")}.txt`), `${f.family} needs its license`);
+    assert.deepEqual(cssLint(fontFace(f)), []);
+    assert.ok(fontGuide().includes(fontFace(f)));
+  }
+});
+
+test("briefs: cooldown excludes up to 4 recent winners, and the 16 slots get distinct briefs", async () => {
   const { recentCooldownBriefs } = await import("../src/prompts.js");
   const releases = [
     { brief: "cards on a grid" },

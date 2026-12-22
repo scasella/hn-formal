@@ -63,6 +63,8 @@ jobs:
       - run: npm --prefix orchestrator ci
       - name: Typecheck
         run: npm --prefix orchestrator run typecheck
+      - name: Chromium for the page-check tests
+        run: cd orchestrator && npx playwright install --with-deps chromium
       - name: Tests
         run: npm --prefix orchestrator test
 

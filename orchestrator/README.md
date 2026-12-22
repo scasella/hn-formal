@@ -34,7 +34,8 @@ npm --prefix orchestrator run cli -- <command> [options]
 
 #### `fetch --out data/latest.json [--cache orchestrator/.cache/items]`
 Fetches the first 30 live items from `/v0/topstories.json` on the public Hacker News Firebase API (skipping any `null` entries so `top` always has 30 items) and walks each story's comment tree (`kids` and poll `parts`) breadth-first up to `MAX_COMMENTS_PER_STORY` (`400`) and `MAX_DEPTH` (`50`).
-- Uses an on-disk per-item TTL cache (`15m` for active stories and comments under 24h old, `4h` for comments 1–7 days old, `24h` for older comments) so 15-minute site refreshes are mostly delta requests.
+- Uses an on-disk per-item TTL cache (`15m` for active stories and comments under 24h old, `4h` for comments 1–7 days old, `24h` for older comments) so frequent site refreshes are mostly delta requests.
+- Lists stories whose comments were cut at a cap in `truncated`, so their pages carry a notice.
 - Runs at concurrency 16 with exponential backoff on `429`, `5xx`, and transient network failures.
 
 #### `tier2 --site out/ --out report.json [--all-pages]`
@@ -44,7 +45,7 @@ Starts a local static HTTP server rooted at `--site` under the GitHub Pages pref
 3. **`contrast`:** Computed foreground-over-background WCAG contrast on every visible text node (`>= 4.5:1`, or `>= 3.0:1` for `>= 24px` or bold `>= 18.66px` text; text over gradients or background images fails).
 4. **`reflow`:** No horizontal scrolling at a `375px` mobile viewport (`scrollWidth <= 375`).
 5. **`csp`:** No `<script>`, `on*=` attributes, `javascript:` URLs, external origins, `@import`, or unauthorized `url()` rules in computed stylesheets.
-6. **`layout`:** Every story, title, site notice, and comment marker must be visible on screen (`>= 2x2px`, `opacity > 0.1`) at both `1280px` and `375px`, and front-page stories must appear in monotonic visual reading order without overlapping (`<= 25%`).
+6. **`layout`:** Every story, comment, and data field must be visible (`>= 2x2px`, `opacity > 0.1`) at both `1280px` and `375px`, with no text cut off or hidden in a sideways scroller, every font must load, and front-page stories must appear in monotonic visual reading order without overlapping (`<= 25%`).
 
 Exits `0` when all six checks pass, `1` otherwise.
 
@@ -58,9 +59,10 @@ Compares a manually captured snapshot of real `news.ycombinator.com` HTML agains
 #### `candidate --n <i> --run <runId> [--data data/latest.json] [--rounds 6] [--candidates 16] [--out runs/<runId>/cand-<i>.json]`
 Runs one candidate's generate-and-repair loop inside an isolated scratch directory (`COPY_LAKE=1` copies `.lake` so the Lean library doesn't recompile):
 1. Builds a byte-identical cached system prefix shared across all 16 candidates: instructions, read-only `HnFormal/*.lean` sources, and the fixed plain worked example (`examples/Render.v0.lean` and `examples/style.v0.css`).
-2. Assigns a rotating design brief from `src/prompts.ts` (`BRIEFS`, 20 total), automatically placing up to 4 recent winning briefs from `releases/index.json` on cooldown so 16 distinct active briefs map 1-to-1 across the 16 daily slots.
+2. Assigns a rotating design brief from `src/prompts.ts` (`BRIEFS`, 24 total), automatically placing up to 4 recent winning briefs from `releases/index.json` on cooldown; the 16 daily slots always get 16 different briefs.
 3. Streams structured JSON `{ renderLean, styleCss, designNotes }` from `claude-haiku-5-5` (default effort `xhigh`, stepping down one level if `max_tokens` is hit). Each repair round is a fresh single-turn request carrying the previous files and the failing stage's output (`css-lint`, `lake-build`, `axioms`, `selftest`, `render`, `tier2:*`, or soft `structure`/`brief` checks during the first 2 rounds).
 4. Once both Tier 1 and Tier 2 pass, captures screenshots (`index-1280.png`, `index-375.png`, `item-1280.png`, and `preview.png`) and scores the design with the vision judge. Always exits `0` unless the process itself crashed; candidate failures are recorded in `cand-<i>.json`.
+5. With budget for three more calls, sends the judge's notes back for one stylesheet-only revision (`src/polish.ts`) and keeps it only if it passes every check again and beats the original.
 
 #### `judge --site out/ --out judge.json [--shots <dir>]`
 Standalone screenshot and vision-scoring command against an already-rendered directory. Never throws; a failed judge call records `score: null`.
@@ -106,7 +108,9 @@ CI jobs hold no stored Anthropic API key. Each job exchanges a freshly minted Gi
 - **Repository variables (not secrets):** `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, and `ANTHROPIC_WORKSPACE_ID`. Locally, the SDK falls back to `ANTHROPIC_API_KEY` or standard local credentials. Error logs pass through a key redactor.
 
 ### 3. Workflow cadences
-- **`refresh.yml`** runs every 15 minutes (`*/15 * * * *`) and on manual dispatch, updating the `data` branch cache, running `scripts/build-site.sh`, and deploying to GitHub Pages.
+- **`refresh.yml`** updates the `data` branch cache, runs `scripts/build-site.sh`, and deploys to GitHub Pages. When it finishes it starts **`refresh-tick.yml`**, which waits on the `refresh-wait` environment's timer and dispatches `refresh.yml` again. GitHub often runs the `*/15` cron hours late, so it only restarts a broken chain.
+  - One-time setup, needed before the chain can run: `gh api -X PUT repos/<owner>/<repo>/environments/refresh-wait -F wait_timer=15`. Without the timer the tick fails instead of looping, and only the cron refreshes the site.
+  - To stop the chain, commit `KILL_SWITCH` or disable `refresh-tick.yml`.
 - **`redesign.yml`** runs once daily (`17 3 * * *`) and on manual dispatch (with configurable `candidates` and `rounds` inputs). On a release, it pushes the bot commit, cuts a GitHub Release for watchers, and triggers `refresh.yml`.
 - **`ci.yml`** runs on every push and PR, checking `Render.lean`, `examples/Render.v0.lean`, axioms, `selftest`, `css-lint`, TypeScript types, unit tests, and `path-guard.sh`.
 - **`baseline.yml`** is manual-only (run once per spec version bump).
@@ -162,6 +166,7 @@ npm run cli -- spend --month
 | `CANDIDATE_CAP_USD`, `MAX_CALLS_PER_CANDIDATE` | `(RUN_CAP_USD - FINALS_CAP_USD) / N`, `ceil(MAX_CALLS / N)` | Per-candidate budget share |
 | `GENERATE_RESERVE_USD`, `JUDGE_RESERVE_USD` | `0.025`, `0.005` | Pre-call headroom checked before starting an API call |
 | `STRUCTURE_ROUNDS` | `2` (`0` in mock) | Early rounds where CSS-only restyles or missing brief moves trigger soft repair |
+| `POLISH_ROUNDS`, `POLISH_MIN_USD` | `1`, `0.04` | Set `POLISH_ROUNDS=0` to skip the judge-driven stylesheet revision; budget that must be left before one starts |
 | `JUDGE_FINALS` | enabled | Set to `0` to skip the pairwise finals bracket and use scalar scores only |
 
 ### Data fetching, paths, & stage commands

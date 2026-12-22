@@ -96,6 +96,7 @@ export function buildRunRecord(
       novelty: c.judgeDetail?.novelty ?? null,
       briefOk: c.briefOk ?? null,
       domChanged: c.domChanged ?? null,
+      polish: c.polish ? { kept: c.polish.kept, judgeBefore: c.polish.judgeBefore, judgeAfter: c.polish.judgeAfter, costUsd: c.polish.costUsd } : null,
       lastError: c.lastError.slice(0, 2000),
     })),
   };

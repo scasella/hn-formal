@@ -264,7 +264,7 @@ theorem linkOk_of_href (p : Page) (a : Dom)
 theorem textOk_fixed (p : Page) (t : String) (h : fixedText.any (· == trimS t) = true) :
     textOk p t = true := by
   simp only [textOk, Bool.or_eq_true]
-  exact Or.inl (Or.inr h)
+  exact Or.inl (Or.inl (Or.inr h))
 
 theorem textOk_derived (p : Page) (i : Item) (t : String)
     (hi : i ∈ p.items) (ht : t ∈ derivedText p.fetchedAt i) : textOk p t = true := by
@@ -273,7 +273,34 @@ theorem textOk_derived (p : Page) (i : Item) (t : String)
 
 theorem textOk_empty (p : Page) (t : String) (h : (trimS t).isEmpty = true) : textOk p t = true := by
   simp only [textOk, Bool.or_eq_true]
-  exact Or.inl (Or.inl h)
+  exact Or.inl (Or.inl (Or.inl h))
+
+theorem textOk_truncated (t : Thread) (h : t.truncated = true) :
+    textOk (.thread t) truncatedText = true := by
+  simp only [textOk, Bool.or_eq_true]
+  refine Or.inl (Or.inr ?_)
+  simp only [noticeText, h, ite_true]
+  decide +kernel
+
+/-! ## Attributes -/
+
+theorem attrOk_free (p : Page) (k v : String) (h : freeAttrs.contains k = true) :
+    attrOk p (k, v) = true := by
+  unfold attrOk; simp only [h, Bool.true_or]
+
+theorem attrOk_fixed (p : Page) (k v : String)
+    (h : fixedAttrs.any (fun f => f.1 == k && f.2.contains v) = true) : attrOk p (k, v) = true := by
+  unfold attrOk; simp only [h, Bool.true_or, Bool.or_true]
+
+theorem attrOk_text (p : Page) (k v : String) (hk : textAttrs.contains k = true)
+    (hv : textOk p v = true) : attrOk p (k, v) = true := by
+  unfold attrOk; simp only [hk, hv, Bool.and_self, Bool.true_or, Bool.or_true]
+
+theorem attrOk_datetime (p : Page) (i : Item) (t : Nat) (hi : i ∈ p.items) (ht : i.time = some t) :
+    attrOk p ("datetime", ageDuration p.fetchedAt t) = true := by
+  unfold attrOk
+  simp only [Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true]
+  exact Or.inr ⟨rfl, i, hi, by simp [ht]⟩
 
 /-! ## Stories -/
 
@@ -469,42 +496,43 @@ theorem itemHrefs_body (s : Item) (u : String) (h : u ∈ hrefsIn (itemBody s)) 
 /-- One predicate that implies the three all-nodes conjuncts of `Common`. -/
 def commonP (p : Page) (n : Dom) : Bool :=
   nodeOk n && (!isEl "a" n || (linkOk p n && anchorNamed n)) && (!isEl "link" n || linkTagOk n) &&
-  textNodeOk (textOk p) n
+  textNodeOk (textOk p) n && attrsOk p n
 
 theorem all_commonP (p : Page) (d : Dom) (h : (nodes d).all (commonP p) = true) :
     (nodes d).all nodeOk = true ∧ ((byTag "a" d).all (linkOk p)) = true ∧
     ((byTag "a" d).all anchorNamed) = true ∧
-    ((byTag "link" d).all linkTagOk) = true ∧ (texts d).all (textOk p) = true := by
+    ((byTag "link" d).all linkTagOk) = true ∧ (texts d).all (textOk p) = true ∧
+    (nodes d).all (attrsOk p) = true := by
   have h' := List.all_eq_true.1 h
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact List.all_eq_true.2 fun n hn => by
-      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.1.1.1
+      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.1.1.1.1
   · exact all_byTag_of_nodes "a" _ d (List.all_eq_true.2 fun n hn => by
       have := h' n hn; simp only [commonP, Bool.and_eq_true, Bool.or_eq_true] at this
-      rcases this.1.1.2 with h1 | h1
+      rcases this.1.1.1.2 with h1 | h1
       · simp [h1]
       · simp [h1.1])
   · exact all_byTag_of_nodes "a" _ d (List.all_eq_true.2 fun n hn => by
       have := h' n hn; simp only [commonP, Bool.and_eq_true, Bool.or_eq_true] at this
-      rcases this.1.1.2 with h1 | h1
+      rcases this.1.1.1.2 with h1 | h1
       · simp [h1]
       · simp [h1.2])
   · exact all_byTag_of_nodes "link" _ d (List.all_eq_true.2 fun n hn => by
-      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.1.2)
+      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.1.1.2)
   · exact all_texts_of_nodes _ d (List.all_eq_true.2 fun n hn => by
-      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.2)
+      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.1.2)
+  · exact List.all_eq_true.2 fun n hn => by
+      have := h' n hn; simp only [commonP, Bool.and_eq_true] at this; exact this.2
 
 @[simp] theorem nodeOk_el_eq (t : String) (at_ : List (String × String)) (cs : List Dom) :
     nodeOk (.el t at_ cs) =
-      (allowedTags.contains t && at_.all attrOk &&
+      (allowedTags.contains t &&
        (!Html.voidTags.contains t || cs.isEmpty) &&
        (!(t == "p") || !(cs.any isBlockTag)) &&
        (!(t == "a") || !(cs.any noNestedAnchor)) &&
        (!(t == "details") || detailsOk at_ cs)) := rfl
 
 @[simp] theorem nodeOk_text_eq (s : String) : nodeOk (.text s) = true := rfl
-
-@[simp] theorem attrOk_mk (k v : String) : attrOk (k, v) = attrNameOk k := rfl
 
 @[simp] theorem isBlockTag_text (s : String) : isBlockTag (.text s) = false := rfl
 @[simp] theorem isBlockTag_el (t : String) (a : List (String × String)) (cs : List Dom) :
@@ -527,13 +555,13 @@ theorem isEl_el (k t : String) (a : List (String × String)) (cs : List Dom) :
   induction xs <;> simp [*]
 
 @[simp] theorem commonP_text (p : Page) (s : String) : commonP p (.text s) = textOk p s := by
-  simp [commonP, nodeOk, isEl, tag, textNodeOk]
+  simp [commonP, nodeOk, isEl, tag, textNodeOk, attrsOk]
 
 @[simp] theorem commonP_el (p : Page) (t : String) (at_ : List (String × String)) (cs : List Dom) :
     commonP p (.el t at_ cs) = (nodeOk (.el t at_ cs)
       && (!(t == "a") || (hrefOkOpt p (at_.lookup "href") && anchorNamed (.el t at_ cs)))
-      && (!(t == "link") || linkTagOk (.el t at_ cs))) := by
-  simp [commonP, isEl, tag, textNodeOk, linkOk, attr, hrefOkOpt]
+      && (!(t == "link") || linkTagOk (.el t at_ cs)) && at_.all (attrOk p)) := by
+  simp [commonP, isEl, tag, textNodeOk, linkOk, attr, hrefOkOpt, attrsOk]
   cases at_.lookup "href" <;> simp
 
 /-- All-nodes of a `List.map` over items with a membership hypothesis. -/
@@ -606,6 +634,10 @@ macro_rules
       | assumption
       | exact True.intro
       | hn_decide
+      | (apply attrOk_free; hn_decide)
+      | (apply attrOk_fixed; hn_decide)
+      | (apply attrOk_text; hn_decide; hn_leaf)
+      | (apply attrOk_datetime <;> assumption)
       | omega
       | (apply textOk_empty; hn_decide)
       | (apply textOk_fixed; hn_decide)
@@ -642,7 +674,7 @@ macro_rules
         List.map_nil, List.map_cons, Option.toList, List.all_append, List.all_cons, List.all_nil,
         List.any_nil, List.any_cons, List.any_append,
         List.nil_append, List.cons_append, List.append_nil, List.append_assoc,
-        commonP_text, commonP_el, nodeOk_el_eq, nodeOk_text_eq, attrOk_mk,
+        commonP_text, commonP_el, nodeOk_el_eq, nodeOk_text_eq,
         Html.voidTags, blockTags, List.contains_cons, List.contains_nil,
         isBlockTag_text, isBlockTag_el, noNestedAnchor_text, noNestedAnchor_el,
         detailsOk_nil, detailsOk_cons, isEl_text, isEl_el,
@@ -836,5 +868,42 @@ theorem body_commonP (p : Page) (i : Item) (hi : i ∈ p.items) :
           exact ⟨.el "a" [("href", u), ("rel", "nofollow")] cs, hn, by simp [isEl, tag, attr, List.lookup]⟩
         hn_auto
       · simp at ha
+
+/-! ## The truncation notice -/
+
+/-- What a thread page must show when the fetcher cut the thread short, and
+nothing otherwise. Put it anywhere in `main` and style `[data-hn="truncated"]`. -/
+def truncationNotice (t : Thread) : List Dom :=
+  if t.truncated then
+    [.el "a" [("href", hnItemHref t.story.id), ("data-hn", "truncated")] [.text truncatedText]]
+  else []
+
+theorem truncationNotice_ok (t : Thread) :
+    (nodesList (truncationNotice t)).all (commonP (.thread t)) = true := by
+  unfold truncationNotice
+  cases h : t.truncated with
+  | false => rfl
+  | true =>
+    have ht := textOk_truncated t h
+    have hs : t.story ∈ (Page.thread t).items := by simp [Page.items]
+    have hr : hrefOk (.thread t) (hnItemHref t.story.id) = true :=
+      hrefOk_item _ _ _ hs (by simp [itemHrefs])
+    simp only [ite_true]
+    hn_auto
+
+theorem truncationNotice_mem (t : Thread) (h : t.truncated = true) :
+    (nodesList (truncationNotice t)).any (isTruncationNotice t) = true := by
+  simp [truncationNotice, h, nodes, nodesList, isTruncationNotice, isEl, tag, hasAttr,
+    List.lookup, textContent, texts, textsList, concat]
+
+@[simp] theorem truncationNotice_storyMarkers (t : Thread) :
+    storyMarkersList (truncationNotice t) = [] := by
+  unfold truncationNotice
+  cases t.truncated <;> simp [storyMarkers, storyMarkersList, List.lookup]
+
+@[simp] theorem truncationNotice_commentTree (t : Thread) :
+    commentTreeList (truncationNotice t) = [] := by
+  unfold truncationNotice
+  cases t.truncated <;> simp [commentTree, commentTreeList, List.lookup]
 
 end HnFormal

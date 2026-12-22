@@ -56,11 +56,14 @@ structure Front where
   stories : List Item
   deriving Repr, Inhabited
 
-/-- A discussion page: one top item and its comment forest. -/
+/-- A discussion page: one top item and its comment forest. `truncated` is
+the fetcher's word that it stopped at its size cap, so HN has comments this
+page does not. -/
 structure Thread where
   fetchedAt : Nat
   story : Item
   comments : List CTree
+  truncated : Bool := false
   deriving Repr, Inhabited
 
 inductive Page

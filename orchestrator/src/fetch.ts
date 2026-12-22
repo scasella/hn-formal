@@ -18,6 +18,9 @@ export function validateData(d: DataJson): void {
     const it = d.items[String(id)];
     if (!it) throw new Error(`top id ${id} missing from items`);
   }
+  if (d.truncated !== undefined && !(Array.isArray(d.truncated) && d.truncated.every((id) => d.top.includes(id)))) {
+    throw new Error("truncated must list ids from top");
+  }
   for (const [k, it] of Object.entries(d.items)) {
     if (String(it.id) !== k) throw new Error(`items[${k}].id mismatch`);
     if (!["job", "story", "comment", "poll", "pollopt"].includes(it.type)) throw new Error(`items[${k}].type invalid`);

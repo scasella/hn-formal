@@ -10,7 +10,7 @@ import { ensureDir, exists, log, writeFileAtomic } from "./util.js";
  * (CONTRACT "Site layout on Pages"):
  *   /feed.xml      Atom feed, one entry per release (newest first)
  *   /sitemap.xml   the front page and the dashboard only (item pages churn
- *                  every 15 minutes and are a mirror of HN comments)
+ *                  on every refresh and are a mirror of HN comments)
  *   /preview.png   the current release's social-card screenshot, the fixed
  *                  URL Spec.previewHref points og:image at
  * Like the README section, the text here is orchestrator-generated (ids,
@@ -49,7 +49,7 @@ export function releaseSummary(r: ReleaseReport): string {
 }
 
 /** Atom feed of releases. `updated` is the newest release's time, so the
- * output is a pure function of the index (builds every 15 minutes must not
+ * output is a pure function of the index (frequent rebuilds must not
  * churn the file). */
 export function renderFeed(reports: ReleaseReport[], siteUrl = SITE_URL): string {
   const newest = reports[0]?.createdAt ?? 0;

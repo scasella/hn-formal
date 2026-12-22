@@ -135,6 +135,7 @@ def renderThread (t : Thread) : Dom :=
       topNav,
       .el "main" [] [
         storyHeader t.fetchedAt t.story,
+        .el "div" [("class", "notice")] (truncationNotice t),
         .el "ol" [("class", "comments")] (renderComments t.fetchedAt t.comments)],
       footer]]
 
@@ -314,6 +315,7 @@ theorem thread_ok (t : Thread) : ThreadOk t (renderThread t) := by
     exact ⟨textOk_derived _ _ _ hsmem (derived_displayTitle _ _), by apply textOk_fixed; hn_decide,
       by apply textOk_fixed; hn_decide⟩
   have hstory := storyHeader_ok (.thread t) t.fetchedAt t.story hsmem rfl
+  have hnotice := truncationNotice_ok t
   have hall : (nodes (renderThread t)).all (commonP (.thread t)) = true := by
     unfold renderThread; hn_auto
   obtain ⟨hnodes, hlinks, hnamed, hlinkTags, htexts⟩ := all_commonP _ _ hall
@@ -321,7 +323,7 @@ theorem thread_ok (t : Thread) : ThreadOk t (renderThread t) := by
     (wrapShape t.fetchedAt) (fun c ds _ hds => wrap_noStory _ c ds hds) t.comments (fun _ _ => trivial)
   have htrees := CTree.treesOk_of_wrap t.fetchedAt (wrapShape t.fetchedAt) (wrap_tree t.fetchedAt)
     (wrap_fidelity t.fetchedAt) (wrap_marker t.fetchedAt) t.comments
-  refine ⟨⟨⟨rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hnodes, hnamed, hlinkTags⟩, hlinks, htexts⟩, ?_, ?_⟩
+  refine ⟨⟨⟨rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hnodes, hnamed, hlinkTags⟩, hlinks, htexts⟩, ?_, ?_, ?_⟩
   · simp [renderThread, pageHead, topNav, nodes, nodesList, isEl]
   · simp [renderThread, pageHead, nodes, nodesList, isEl, textContent, texts, textsList, concat]
     left; apply Nat.lt_add_left; decide +kernel
@@ -345,6 +347,8 @@ theorem thread_ok (t : Thread) : ThreadOk t (renderThread t) := by
       all_goals simp [commentTree, commentTreeList, List.lookup]
     rw [this]
     exact htrees.2
+  · intro h
+    simp [renderThread, nodes, nodesList, truncationNotice_mem t h]
 
 /-- THE THEOREM. -/
 theorem render_ok : ∀ p : Page, Spec p (render p)

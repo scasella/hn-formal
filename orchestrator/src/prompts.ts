@@ -2,7 +2,9 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { SystemBlocks } from "./anthropic.js";
+import type { JudgeDetail } from "./types.js";
 import { CACHE_TTL } from "./anthropic.js";
+import { fontGuide } from "./fonts.js";
 import { EDITABLE_FILES, fromRepo } from "./paths.js";
 import { exists, log, tail } from "./util.js";
 
@@ -84,6 +86,15 @@ function commentsAre(tag: string): Brief["check"] {
     return c >= n ? null : `expected every comment container (data-hn-comment) on the thread page to be a <${tag}>; found ${c} of ${n}`;
   };
 }
+/** On the thread page, every attributed comment's author sits in a <tag>. */
+function authorsIn(tag: string): Brief["check"] {
+  return (_idx, item) => {
+    // The story's own author carries the same marker and need not follow suit.
+    const n = (item.match(/\sdata-hn="by"/g) ?? []).length - 1;
+    const c = tagCount(item, tag);
+    return c >= n ? null : `expected each comment's author in a <${tag}> on the thread page; found ${c} of ${n}`;
+  };
+}
 function all(...checks: Brief["check"][]): Brief["check"] {
   return (idx, item) => {
     for (const c of checks) {
@@ -105,7 +116,7 @@ export const BRIEFS: Brief[] = [
   {
     key: "dashboard",
     title: "compact dashboard",
-    text: "An operations console: tight rows, zebra striping, numbers right-aligned in fixed columns, title cells that truncate rather than wrap, a dense 13px-14px scale with generous horizontal rules. Think a trading terminal that happens to show links.",
+    text: "An operations console: tight rows, zebra striping, numbers right-aligned in fixed columns, titles that wrap tightly and are never cut off, a dense 13px-14px scale with generous horizontal rules. Think a trading terminal that happens to show links.",
     move: "stories are <tr> rows of a <table> (headers optional)",
     check: storiesAre("tr"),
   },
@@ -235,6 +246,34 @@ export const BRIEFS: Brief[] = [
     move: "points and comment counts are wrapped in <strong>; each title is an <h2> or <h3>",
     check: all(perStory("strong", "bold display numbers"), (idx) => (tagCount(idx, "h2") + tagCount(idx, "h3") >= Math.max(1, storyCount(idx)) ? null : "expected a heading per story")),
   },
+  {
+    key: "specimen",
+    title: "type specimen",
+    text: "A foundry's specimen sheet: the typeface is the whole design. The lead title is set enormous, the next few step down in size and change weight or width, and the rest run small, so the page reads as a scale from display to caption. One family, one ink, one paper; metadata is the caption line under each sample.",
+    move: "the front page is split into at least 3 <section> tiers by type size, and every story title is an <h2>",
+    check: all(atLeast("section", 3, "size tiers"), perStory("h2", "an <h2> per story")),
+  },
+  {
+    key: "dictionary",
+    title: "dictionary page",
+    text: "A page from a printed dictionary: each story is an entry with its title as a bold headword, the domain in italics where the pronunciation would go, and points, author, age and comments run on as the definition. Hanging indents, two columns' worth of density in one measure, a text serif throughout. Comments read as numbered senses and citations.",
+    move: "the whole front page is one <dl>; each story is a <div> in it, holding a <dt> for the title and a <dd> for the rest",
+    check: all(storiesAre("div"), perStory("dt", "a headword per story"), (idx) => (tagCount(idx, "dl") === 1 ? null : `expected a single <dl> holding every story, found ${tagCount(idx, "dl")}`)),
+  },
+  {
+    key: "screenplay",
+    title: "screenplay",
+    text: "A shooting script in typewriter face: each story is a scene, its title the slug line and its metadata the action line beneath. On the thread page the comments are dialogue: the author centered above as the character cue, the comment set in the narrow dialogue column, replies indented as the exchange deepens. White page, black type, wide margins, no ornament.",
+    move: "each story is a <section> with an <h2> title; on the thread page every comment's author is inside a <cite>",
+    check: all(storiesAre("section"), perStory("h2", "a slug line per story"), authorsIn("cite")),
+  },
+  {
+    key: "fieldguide",
+    title: "field guide",
+    text: "A naturalist's pocket guide: each story is a species account with a display-serif name, the domain as its habitat, and a ruled strip at the foot carrying points, author, age and comments like measurements. Leaf green, bark brown and cream, with one flower color saved for links. Comments are field notes.",
+    move: "each story is an <article> with its own <footer> holding the metadata",
+    check: all(storiesAre("article"), perStory("footer", "a measurements strip per story")),
+  },
 ];
 
 /** Collect up to `max` distinct recent winning briefs (preserving newest-first order). */
@@ -350,15 +389,18 @@ Both files are written verbatim. Output the whole file every time, never a diff 
 
 ## Hard requirements for style.css (tier 2, checked in a browser)
 
-- No \`content:\` with text (empty \`content: ""\` is allowed). No \`url(\` except under \`/hn-formal/fonts/\` (self-hosted fonts only; none exist yet, so in practice no \`url(\` at all). No \`@import\`. No external origins of any kind.
-- Curated cross-platform font stacks (no external font loads):
-  - Editorial / Serif / Broadside: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
-  - Swiss / Grotesque / Modernist: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
-  - Terminal / Spreadsheet / Catalog / BBS Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
-  - High-contrast / Large-type / Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
+- The stylesheet may not print text. \`content\` takes only \`""\`, \`none\` or \`normal\`; \`list-style\` only \`none\`, \`disc\`, \`circle\`, \`square\`, \`decimal\`, \`decimal-leading-zero\`, \`lower-roman\`, \`upper-roman\` (with \`inside\`/\`outside\`); no CSS counters, no \`var()\` in either, no backslash escapes. At-rules are limited to \`@media\`, \`@supports\`, \`@container\`, \`@layer\`, \`@keyframes\`, \`@font-face\`. No \`url(\` except the font files listed next. No external origins of any kind.
+- Typefaces: type carries most of a design's character, so choose it for the brief. These fonts are hosted with the site. Use one or two families; every file you use is a download for the reader. They cover Latin only, so end each stack with a system fallback.
+${fontGuide()}
+- System stacks, for fallbacks or for briefs that want raw system type:
+  - Serif: \`"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif\`
+  - Sans: \`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif\`
+  - Monospace: \`ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace\`
+  - Hyperlegible: \`Verdana, "Segoe UI", system-ui, -apple-system, Arial, sans-serif\`
 - Every text node must have contrast >= 4.5:1 against its effective background (3:1 for text >= 24px, or bold >= 18.66px). Avoid text over gradients or images: the checker cannot compute contrast there and fails it.
-- At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words, URLs and code must wrap or be clipped with overflow-wrap / overflow-x on the element.
-- Tier-2 \`layout\` visibility & order check (at both 1280px and 375px): every \`[data-hn-story]\`, \`[data-hn="title"]\`, \`[data-hn="about"]\`, and \`[data-hn-comment]\` must remain visible (\`display !== none\`, \`visibility !== hidden\`, effective \`opacity > 0.1\`, bounding box \`>= 2x2px\`). On \`index.html\`, stories in DOM order must flow in monotonic top-to-bottom (and left-to-right within a row) visual reading order with <= 25% bounding-box overlap; never use CSS \`order\`, \`flex-direction: *-reverse\`, \`column-count\`, or overlapping \`position: absolute\` story boxes.
+- At a 375px viewport the page must not scroll horizontally (document.scrollWidth <= 375). Long words and URLs must wrap (\`overflow-wrap: anywhere\`); only \`pre\` may scroll sideways.
+- Every \`[data-hn]\` field (title, score, author, age, domain, comments link, comment text) must be fully readable at both widths without scrolling sideways. Putting the layout in an \`overflow-x: auto\` box, or cutting text with \`overflow: hidden\`, \`text-overflow\` or \`line-clamp\`, fails the \`layout\` check. A table that is too wide for 375px must restack its cells at that width.
+- Tier-2 \`layout\` visibility & order check (at both 1280px and 375px): every \`[data-hn-story]\`, \`[data-hn-comment]\` and \`[data-hn]\` field must remain visible (\`display !== none\`, \`visibility !== hidden\`, effective \`opacity > 0.1\`, bounding box \`>= 2x2px\`). On \`index.html\`, stories in DOM order must flow in monotonic top-to-bottom (and left-to-right within a row) visual reading order with <= 25% bounding-box overlap; never use CSS \`order\`, \`flex-direction: *-reverse\`, \`column-count\`, or overlapping \`position: absolute\` story boxes.
 - vnu (the W3C validator) must report zero errors; axe-core must report zero serious/critical violations.
 - Links inside running text (comment bodies and story text under \`[data-hn="text"]\`, and any \`a\` inside a \`p\`) must be distinguishable without color: keep \`text-decoration: underline\` on them. axe rule link-in-text-block fails otherwise; removing those underlines cost several candidates a repair round.
 - No JavaScript at all. The site ships with CSP script-src 'none'.
@@ -375,12 +417,14 @@ Free: everything else. Layout, typography, color, spacing, ordering of metadata 
 - The title field is an \`a\` with href \`titleHref s\` and text exactly \`displayTitle s\`; the by field is an \`a\` with href \`userHref u\` and text \`displayUser u\`; score/descendants/age/domain fields have text \`toString n\`, \`ageString now t\`, \`domainOf u\` respectively; the comments field is an \`a\` to \`itemHref s.id\` (absent for jobs, see \`commentsExpected\`); the text field's children are exactly \`Sanitize.body txt\` (story) or \`commentBody c\` (comment).
 - Content gate: every text node, after trimming, must be whitespace, a string in \`Spec.fixedText\`, or a value in \`Spec.derivedText\` for an item on the page. NEVER concatenate strings in a text node: write \`[.text (displayTitle s), .text " | ", .text "HN, formally"]\` as adjacent text nodes (same bytes, each node checkable).
 - About sentence: every page carries an element with \`data-hn="about"\` whose only text node is exactly \`Spec.aboutText\` (placement and styling are free; keep it as one text node).
-- Spec v4 HTML5 structural rules (\`Spec.nodeOk\`):
+- HTML5 structural rules (\`Spec.nodeOk\`):
   - Void tags (\`br\`, \`meta\`, \`link\`, \`hr\`, \`img\`, \`input\`, \`wbr\`) must have empty children \`[]\`.
   - \`<p>\` must have NO block-level direct children (\`div\`, \`p\`, \`section\`, \`article\`, \`aside\`, \`header\`, \`footer\`, \`main\`, \`nav\`, \`ol\`, \`ul\`, \`li\`, \`table\`, \`thead\`, \`tbody\`, \`tr\`, \`th\`, \`td\`, \`blockquote\`, \`pre\`, \`dl\`, \`dt\`, \`dd\`, \`hr\`, \`details\`, \`summary\`, \`h1\`..\`h6\`).
   - \`<a>\` must have NO direct \`<a>\` or \`<details>\` child.
   - \`<details>\` MUST carry \`("open", "")\` (so zero data is hidden on initial render) and its FIRST child MUST be \`<summary>\`. Never put \`<a>\` inside \`<summary>\` (axe \`nested-interactive\` fails); place the author \`<a>\` outside \`<summary>\` and put allowlisted non-interactive labels (\`"toggle"\`, \`"collapse"\`, \`"replies"\`, or age/deleted spans) in \`<summary>\`.
-- Links: every \`a\` href must be in \`Spec.fixedHrefs\` or \`Spec.itemHrefs i\` for an item on the page; every \`a\` must have non-blank text (or aria-label). Only tags in \`Spec.allowedTags\`; attribute names per \`attrNameOk\` (no \`style\`, no \`on*\`); the one stylesheet link; the CSP meta with \`cspContent\`; the description, \`og:image\` and \`twitter:card\` metas exactly as \`isDescriptionMeta\`/\`isPreviewMeta\`/\`isCardMeta\` require (copy the worked example's \`pageHead\` verbatim; it satisfies all of them); \`html[lang=en]\`; a \`main\`; a non-empty \`title\`.
+- Links: every \`a\` href must be in \`Spec.fixedHrefs\` or \`Spec.itemHrefs i\` for an item on the page; every \`a\` must have non-blank text (or aria-label). Only tags in \`Spec.allowedTags\`; the one stylesheet link; the CSP meta with \`cspContent\`; the description, \`og:image\` and \`twitter:card\` metas exactly as \`isDescriptionMeta\`/\`isPreviewMeta\`/\`isCardMeta\` require (copy the worked example's \`pageHead\` verbatim; it satisfies all of them); \`html[lang=en]\`; a \`main\`; a non-empty \`title\`.
+- Attributes (\`Spec.attrOk\`) are a closed list. Free values: \`class\`, \`id\`, \`href\`, \`rel\`, \`name\`, \`property\`, \`data-hn\`, \`data-hn-story\`, \`data-hn-comment\`, \`aria-labelledby\`, \`aria-describedby\`. Only the values in \`Spec.fixedAttrs\`: \`lang\`, \`charset\`, \`open\`, \`tabindex\`, \`http-equiv\`, \`scope\`, \`colspan\`, \`rowspan\`, \`aria-current\`, \`role\`. Text that passes the content gate, so a \`fixedText\` string or item data: \`aria-label\`, \`title\`, \`abbr\`. Meta \`content\` takes either. \`datetime\` is only ever \`ageDuration now t\`: \`.el "time" [("data-hn", "age"), ("datetime", ageDuration now t)] [.text (ageString now t)]\`. Nothing else exists: no \`style\`, \`start\`, \`value\`, \`hidden\`, \`aria-hidden\`, other \`data-*\`, or \`on*\`.
+- Truncation notice: when \`t.truncated\`, the thread page must carry the link \`isTruncationNotice\` describes; on any other page its text is refused. Use the library's \`truncationNotice t : List Dom\` as a container's children inside \`main\`, next to the comments, and style \`[data-hn="truncated"]\` as a visible note. The worked example shows the three proof lines it needs (\`truncationNotice_ok\`, \`truncationNotice_mem\`, and the last bullet of \`thread_ok\`).
 
 ## The worked example is the proof pattern, not the design
 
@@ -391,7 +435,7 @@ How a release is chosen: among candidates that pass the kernel and the browser s
 ## Proof recipe (this is how the worked example does it; copy the shape of the proof, not the design)
 
 - Start Render.lean with \`set_option maxHeartbeats 2000000\` and \`set_option maxRecDepth 4096\` (the proofs are big case splits; these lines are required).
-- All-nodes properties (allowed tags, link targets, anchor names, text gate, Spec v4 HTML5 rules) are proved per block with the library tactic \`hn_auto\` after \`unfold\`-ing the block and doing \`cases h : s.field\` on every optional field it uses (score, author, time, descendants, url, text) and \`rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]\` where the block branches on jobs. \`hn_auto\` needs a hypothesis \`hi : s ∈ p.items\` in context. Blocks are assembled with \`have\` + \`hn_auto\` (it closes sub-goals by \`assumption\`), lists of stories with \`all_nodesList_map\`, and the page-level facts come from \`all_commonP\`.
+- All-nodes properties (allowed tags, link targets, anchor names, text and attribute gates, HTML5 rules) are proved per block with the library tactic \`hn_auto\` after \`unfold\`-ing the block and doing \`cases h : s.field\` on every optional field it uses (score, author, time, descendants, url, text) and \`rcases Decidable.em (s.type = .job) with hj | hj <;> simp only [hj, ite_true, ite_false]\` where the block branches on jobs. \`hn_auto\` needs a hypothesis \`hi : s ∈ p.items\` in context. Blocks are assembled with \`have\` + \`hn_auto\` (it closes sub-goals by \`assumption\`), lists of stories with \`all_nodesList_map\`, and the page-level facts come from \`all_commonP\`.
 - Multi-tier story layouts (such as \`editorial magazine\` with lead + secondary + wire sections): slice \`f.stories\` with \`f.stories.take 1\`, \`(f.stories.drop 1).take 4\`, \`f.stories.drop 5\` and discharge \`front_ok\` with \`Lemmas\`'s \`storiesOk_take_drop\` / \`storiesOk_take_drop3\`, \`storyMarkers_take_drop\` / \`storyMarkers_take_drop3\`, \`all_nodesList_take\`, \`all_nodesList_drop\`, \`mem_of_mem_take\`, \`mem_of_mem_drop\`.
 - Fidelity (\`StoryOk\`, \`CommentOk\`) is proved by \`unfold\` + the same case splits + \`simp [findOwn, ownNodes, ownNodesList, isMarker, hasAttr, List.lookup, textContent, texts, textsList, concat, titleHref, byExpected, *]\`. Keep each marker's own fields outside nested markers; \`findOwn\` does not look inside nested markers.
 - Comments: define \`wrap now c kids : Dom\` and the mutual pair \`renderComment\`/\`renderComments\` exactly as the example, then use \`CTree.nodes_all_of_wrap\`, \`CTree.treesOk_of_wrap\`, \`storyMarkersList_eq_nil\` with \`WrapShape\`; those lemmas do the induction. Sanitized bodies have lemmas \`body_commonP\`, \`sbody_findOwn\`, \`sbody_commentTree\`, \`sbody_storyMarkers\`; never unfold \`Sanitize.body\`.
@@ -441,6 +485,46 @@ export interface RoundContext {
   failure?: { stage: string; output: string };
   /** base64 PNG of the current live site's front page (round 1 only): what NOT to resemble. */
   currentSitePng?: string;
+}
+
+/**
+ * The stylesheet-only revision of a design that already passed. Only the
+ * renderer's definitions are sent: they name every class and tag to style, and
+ * the proofs below them would push the prompt toward the price cliff.
+ */
+export function polishMessages(ctx: {
+  renderLean: string;
+  styleCss: string;
+  critique: string;
+  detail?: JudgeDetail;
+  /** base64 PNGs of the candidate's front page. */
+  index1280: string;
+  index375: string;
+}): Anthropic.MessageParam[] {
+  const defs = ctx.renderLean.split(/\n(?:@\[[^\]]*\] )?theorem /)[0]!;
+  const png = (data: string): Anthropic.ImageBlockParam => ({ type: "image", source: { type: "base64", media_type: "image/png", data } });
+  const scores = ctx.detail ? ` (adherence ${ctx.detail.adherence}, novelty ${ctx.detail.novelty}, craft ${ctx.detail.craft})` : "";
+  return [
+    {
+      role: "user",
+      content: [
+        { type: "text", text: "Your design passed the proof and every browser check, and a reviewer has looked at it. This is its front page at 1280px, then at 375px." },
+        png(ctx.index1280),
+        png(ctx.index375),
+        {
+          type: "text",
+          text:
+            `The reviewer's notes${scores}:\n<notes>\n${ctx.critique}\n</notes>\n\n` +
+            `Revise the stylesheet to answer the notes. The HTML is proven and stays exactly as it is, so skip any note that needs different HTML. ` +
+            `Keep the concept and push it further: hierarchy, spacing, type, color, and the 375px layout are where the gains usually are. Every stylesheet rule still applies. ` +
+            `The revision ships only if it beats this version side by side; otherwise this version does, so a timid edit gains nothing and a careless one costs nothing.\n\n` +
+            `The renderer's definitions, for the tags and classes you can style:\n<file path="${EDITABLE_FILES.renderLean}">\n${defs}\n</file>\n\n` +
+            `The current stylesheet:\n<file path="${EDITABLE_FILES.styleCss}">\n${ctx.styleCss}\n</file>\n\n` +
+            `Respond with the JSON object only: "styleCss" is the complete new stylesheet, "designNotes" says what you changed, and "renderLean" is just the word UNCHANGED.`,
+        },
+      ],
+    },
+  ];
 }
 
 /**

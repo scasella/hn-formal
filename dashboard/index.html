@@ -89,7 +89,7 @@
     <section class="panel" aria-labelledby="pipeline-title">
       <div class="panel-head">
         <h2 id="pipeline-title">Inside a nightly run</h2>
-        <p class="panel-note">One redesign loop per night, plus live story refreshes every 15 minutes from the compiled Lean binary.</p>
+        <p class="panel-note">One redesign loop per night, plus story refreshes around the clock from the compiled Lean binary.</p>
       </div>
       <ol class="pipeline">
         <li class="stage">
@@ -110,7 +110,7 @@
         <li class="stage">
           <span class="stage-num">Step 4</span>
           <h3>Visual finals &amp; live deploy</h3>
-          <p>A vision model scores passing designs against the current live site so repeats lose, then pits the top four finalists against each other side by side. The winner commits straight to <code>main</code>, and every 15 minutes the compiled binary renders fresh zero-JS HTML.</p>
+          <p>A vision model scores passing designs against the current live site so repeats lose, and its notes go back for one stylesheet revision, kept only if it wins side by side. The top four finalists then compete the same way. The winner commits straight to <code>main</code>, and the compiled binary keeps rendering fresh zero-JS HTML.</p>
         </li>
       </ol>
     </section>
@@ -209,7 +209,8 @@
           <li><strong>All stories in order:</strong> Every front-page item renders in API rank order with its title, link, domain, score, author, age, discussion link, and the "More" link.</li>
           <li><strong>Full comment trees:</strong> Discussion threads render to arbitrary depth with exact parent-child nesting, assembled by a total, cycle-cutting tree builder proven never to loop or duplicate comments.</li>
           <li><strong>All 5 HN item types:</strong> Covers stories, job postings (which lack scores and comment threads), comments, polls, and poll options, including deleted and dead items.</li>
-          <li><strong>No hallucinated copy:</strong> Every text node on the page must come verbatim from the API payload or from a small fixed list of UI labels and ranks (1–30).</li>
+          <li><strong>No hallucinated copy:</strong> Every text node on the page must come verbatim from the API payload or from a small fixed list of UI labels and ranks (1–30), including the labels screen readers announce.</li>
+          <li><strong>No silent cuts:</strong> A thread longer than the fetch limit must say so and link to the full discussion.</li>
           <li><strong>Safe HTML &amp; links:</strong> Raw comment HTML passes through a verified allowlist parser that strips scripts and attributes, unwraps nested links, validates URL hosts and ports, and falls back to the item page when an upstream URL is malformed.</li>
           <li><strong>Sound serialization:</strong> Void tags are childless so nothing is dropped on disk, paragraphs cannot contain block tags that browsers auto-split, collapsible <code>&lt;details open&gt;</code> threads start expanded, and all text and attributes are escaped.</li>
         </ul>
@@ -218,11 +219,11 @@
         <h3><span class="tag tag-checked">Tier 2</span> Checked per release in Chromium</h3>
         <p class="claim-sub">Tested on real rendered pages with Playwright before a candidate can ship. Never called "proven".</p>
         <ul>
-          <li><strong>Visible &amp; in order:</strong> Every story, title, notice, and comment must have a visible on-screen box at both 1280px and 375px, with no overlapping cards and top-to-bottom visual positions matching HN's ranking.</li>
+          <li><strong>Visible &amp; in order:</strong> Every story, comment, and data field must be visible at both 1280px and 375px, with no text cut off or hidden in a sideways scroller, no overlapping cards, and top-to-bottom visual positions matching HN's ranking.</li>
           <li><strong>Readable contrast:</strong> Every visible text node must meet WCAG contrast ratios (4.5:1 for body copy, 3:1 for large display type), with no text painted over gradients or images.</li>
           <li><strong>Mobile fit:</strong> Zero horizontal scrolling on a 375px phone screen.</li>
           <li><strong>Valid &amp; accessible HTML:</strong> Zero W3C HTML5 validator errors across all 31 pages and zero serious or critical <code>axe-core</code> accessibility violations.</li>
-          <li><strong>Locked-down CSS &amp; CSP:</strong> Static lint and runtime checks ban scripts, external assets, <code>@import</code>, and words or digits inside CSS <code>content:</code> pseudo-elements.</li>
+          <li><strong>Locked-down CSS &amp; CSP:</strong> Static lint and runtime checks ban scripts, external assets, <code>@import</code>, and any CSS that could print text of its own, beyond standard list markers.</li>
         </ul>
         <h3 class="mt"><span class="tag tag-trusted">Trusted</span> Assumed correct, not proven</h3>
         <ul>
@@ -236,7 +237,7 @@
     <section class="panel two-col" id="wild-and-verify" aria-labelledby="wild-title">
       <div class="panel-head span">
         <h2 id="wild-title">Bugs caught in the wild &amp; how to verify locally</h2>
-        <p class="panel-note">What happened when formal proofs met messy internet data across 65+ autonomous runs.</p>
+        <p class="panel-note">What happened when formal proofs met messy internet data across 80+ autonomous runs.</p>
       </div>
       <div class="claim">
         <h3>Real surprises caught by the proof and loop</h3>
