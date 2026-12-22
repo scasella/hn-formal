@@ -83,7 +83,7 @@ export function parseHnFront(html: string): HnStory[] {
     const t = body.match(/<span class="titleline"><a href="[^"]*"[^>]*>([\s\S]*?)<\/a>/);
     if (!t) continue;
     const site = body.match(/<span class="sitestr">([\s\S]*?)<\/span>/);
-    const by = body.match(/<a href="user\?id=[^"]*" class="hnuser">([\s\S]*?)<\/a>/);
+    const by = body.match(/<a href="user\?id=[^"]*"[^>]*>([\s\S]*?)<\/a>/);
     const subtext = body.slice(body.indexOf('class="subtext"'));
     const hasCommentsLink = /<a href="item\?id=\d+">(?:\d+&nbsp;comments?|discuss)<\/a>/.test(subtext);
     out.push({ id, title: textOf(t[1]!), site: site ? textOf(site[1]!) : null, by: by ? textOf(by[1]!) : null, hasCommentsLink });
@@ -185,6 +185,9 @@ export function compareFront(hn: HnStory[], ours: OurStory[]): Finding[] {
     if (o.title !== h.title) f.push({ level: "fail", check: "title", id: h.id, message: `title: HN "${h.title}" vs ours "${o.title}"` });
     if (h.by !== null) {
       if (o.by !== h.by) f.push({ level: "fail", check: "by", id: h.id, message: `author: HN "${h.by}" vs ours "${o.by}"` });
+    } else if (h.hasCommentsLink) {
+      // Only job rows lack an author, and they have no comments link either.
+      f.push({ level: "fail", check: "parse", id: h.id, message: "no author found in the fixture's row; HN's markup may have changed" });
     } else if (o.by !== null) f.push({ level: "warn", check: "by", id: h.id, message: `HN shows no author (job row) but ours shows "${o.by}"` });
     if (h.hasCommentsLink !== o.hasCommentsLink) {
       f.push({ level: "fail", check: "comments-link", id: h.id, message: `comments link: HN ${h.hasCommentsLink} vs ours ${o.hasCommentsLink}` });

@@ -447,6 +447,8 @@ test("baseline: HN and our parsers, and the verdict classes", async () => {
     { id: 2, title: "Hiring (YC W26)", site: "jobs.test", by: null, hasCommentsLink: false },
     { id: 3, title: "Ask HN: x", site: null, by: "bob", hasCommentsLink: true },
   ]);
+  // HN dropped the class from author links in late 2026.
+  assert.deepEqual(parseHnFront(front.replaceAll(' class="hnuser"', "")), hn);
   assert.equal(decodeEntities("a&nbsp;b&#39;c&#x27;d&quot;"), "a b'c'd\"");
 
   const comtr = (id: number, indent: number) =>
@@ -467,6 +469,9 @@ test("baseline: HN and our parsers, and the verdict classes", async () => {
   assert.equal(of[2]!.domain, null);
   const ff = compareFront(hn, of);
   assert.deepEqual(ff.map((f) => `${f.level}:${f.check}:${f.id}`), ["warn:by:2"]);
+
+  // An author we cannot find is a parser problem, not a pass.
+  assert.deepEqual(compareFront([{ ...hn[0]!, by: null }], of).map((f) => `${f.level}:${f.check}:${f.id}`), ["fail:parse:1"]);
 
   // Verdicts: title differs (fail), multi-user host (warn), comments link (fail), missing story (fail).
   const hn2 = [

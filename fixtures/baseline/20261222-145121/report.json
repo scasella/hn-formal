@@ -1,6 +1,6 @@
 {
   "fixtures": "fixtures/baseline/20261222-145121",
-  "comparedAt": 1797951187,
+  "comparedAt": 1797951360,
   "specVersion": 5,
   "stories": 30,
   "threads": 30,
@@ -8,31 +8,7 @@
     {
       "level": "info",
       "check": "live-order",
-      "message": "30/30 fixture stories are in the live top 30 now (order is not compared; it drifts)"
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51006486,
-      "message": "HN shows no author (job row) but ours shows \"jgoyvaerts\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51002442,
-      "message": "HN shows no author (job row) but ours shows \"hoodied\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51006911,
-      "message": "HN shows no author (job row) but ours shows \"Topfi\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51005157,
-      "message": "HN shows no author (job row) but ours shows \"n03dic0de3\""
+      "message": "29/30 fixture stories are in the live top 30 now (order is not compared; it drifts)"
     },
     {
       "level": "warn",
@@ -42,171 +18,15 @@
     },
     {
       "level": "warn",
-      "check": "by",
-      "id": 51004044,
-      "message": "HN shows no author (job row) but ours shows \"pif\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50999227,
-      "message": "HN shows no author (job row) but ours shows \"ubutler\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51000839,
-      "message": "HN shows no author (job row) but ours shows \"0xbadcafebee\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51002983,
-      "message": "HN shows no author (job row) but ours shows \"Can_K\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51002896,
-      "message": "HN shows no author (job row) but ours shows \"fnoef\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51000756,
-      "message": "HN shows no author (job row) but ours shows \"tocariimaa\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50988579,
-      "message": "HN shows no author (job row) but ours shows \"chaosprint\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50995718,
-      "message": "HN shows no author (job row) but ours shows \"_hmj\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50999634,
-      "message": "HN shows no author (job row) but ours shows \"acossta\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50996047,
-      "message": "HN shows no author (job row) but ours shows \"MonLiH\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51002321,
-      "message": "HN shows no author (job row) but ours shows \"thelastgallon\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51004507,
-      "message": "HN shows no author (job row) but ours shows \"xlii\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51000903,
-      "message": "HN shows no author (job row) but ours shows \"epsteingpt\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50987780,
-      "message": "HN shows no author (job row) but ours shows \"janmo\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51004152,
-      "message": "HN shows no author (job row) but ours shows \"8lamaster8\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50982754,
-      "message": "HN shows no author (job row) but ours shows \"theanonymousone\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50970088,
-      "message": "HN shows no author (job row) but ours shows \"bookofjoe\""
-    },
-    {
-      "level": "warn",
       "check": "domain-subdomain",
       "id": 50970088,
       "message": "HN site \"bespoke-discovery.com\" strips the subdomain of our domain \"masters.bespoke-discovery.com\""
     },
     {
-      "level": "warn",
-      "check": "by",
-      "id": 50993391,
-      "message": "HN shows no author (job row) but ours shows \"warthog\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51002970,
-      "message": "HN shows no author (job row) but ours shows \"y1zhou\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51006467,
-      "message": "HN shows no author (job row) but ours shows \"trelane\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51005287,
-      "message": "HN shows no author (job row) but ours shows \"bearbin\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50989360,
-      "message": "HN shows no author (job row) but ours shows \"surprisetalk\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50994007,
-      "message": "HN shows no author (job row) but ours shows \"xnx\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 50973891,
-      "message": "HN shows no author (job row) but ours shows \"classichasclass\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51000025,
-      "message": "HN shows no author (job row) but ours shows \"mesmertech\""
-    },
-    {
-      "level": "warn",
-      "check": "by",
-      "id": 51001011,
-      "message": "HN shows no author (job row) but ours shows \"jonathanmkeegan\""
-    },
-    {
       "level": "info",
       "check": "comments-extra",
       "id": 51006486,
-      "message": "4 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "9 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -236,7 +56,13 @@
       "level": "info",
       "check": "comments-extra",
       "id": 51005157,
-      "message": "6 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "7 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 51005157,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
     },
     {
       "level": "info",
@@ -272,13 +98,13 @@
       "level": "warn",
       "check": "comments-missing",
       "id": 51000839,
-      "message": "59 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51006619, 51006284, 51005990, ..."
+      "message": "60 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51006619, 51006284, 51005990, ..."
     },
     {
       "level": "info",
       "check": "comments-extra",
       "id": 51000839,
-      "message": "16 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "17 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -290,7 +116,7 @@
       "level": "info",
       "check": "comments-extra",
       "id": 51002983,
-      "message": "18 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "19 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -302,7 +128,7 @@
       "level": "info",
       "check": "comments-extra",
       "id": 51002896,
-      "message": "38 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "39 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -314,7 +140,7 @@
       "level": "info",
       "check": "comments-extra",
       "id": 51000756,
-      "message": "11 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "12 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -326,13 +152,13 @@
       "level": "warn",
       "check": "comments-missing",
       "id": 50995718,
-      "message": "934 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51007428, 51006992, 51005837, ..."
+      "message": "935 comment(s) HN shows that we lack (deleted since, or the per-story cap): 51007428, 51006992, 51005837, ..."
     },
     {
       "level": "info",
       "check": "comments-extra",
       "id": 50995718,
-      "message": "38 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "39 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -345,6 +171,12 @@
       "check": "comments-extra",
       "id": 50999634,
       "message": "8 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+    },
+    {
+      "level": "info",
+      "check": "comment-order",
+      "id": 50999634,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
     },
     {
       "level": "info",
@@ -378,6 +210,12 @@
     },
     {
       "level": "info",
+      "check": "comment-order",
+      "id": 50987780,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
       "check": "comments-extra",
       "id": 51004152,
       "message": "2 comment(s) we have that HN lacks (posted since, or hidden by HN)"
@@ -408,6 +246,12 @@
     },
     {
       "level": "info",
+      "check": "comment-order",
+      "id": 51002970,
+      "message": "1 sibling group(s) in a different order (vote ranking drifted since the fetch)"
+    },
+    {
+      "level": "info",
       "check": "comments-extra",
       "id": 51006467,
       "message": "1 comment(s) we have that HN lacks (posted since, or hidden by HN)"
@@ -422,7 +266,7 @@
       "level": "info",
       "check": "comments-extra",
       "id": 50989360,
-      "message": "5 comment(s) we have that HN lacks (posted since, or hidden by HN)"
+      "message": "6 comment(s) we have that HN lacks (posted since, or hidden by HN)"
     },
     {
       "level": "info",
@@ -451,8 +295,8 @@
   ],
   "counts": {
     "fail": 0,
-    "warn": 35,
-    "info": 39
+    "warn": 5,
+    "info": 43
   },
   "ok": true
 }
