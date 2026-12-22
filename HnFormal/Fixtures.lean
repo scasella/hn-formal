@@ -1,10 +1,11 @@
-import HnFormal.Item
+import HnFormal.Spec
 /-!
 # Built-in fixtures for `hnformal selftest`
 
 Cover the API's corners: jobs (no author/score/descendants), polls with
 `parts`, Ask HN with a text body, missing url, blank title and author,
-deleted and dead comments, a deep thread, hostile HTML, entities.
+deleted and dead comments, a deep thread, a truncated thread, hostile HTML,
+entities.
 -/
 namespace HnFormal
 namespace Fixtures
@@ -71,11 +72,25 @@ def thread5 : Page := .thread { fetchedAt := now, story := badUrl5, comments := 
 
 def threadDeep : Page := .thread { fetchedAt := now, story := job2, comments := [deep 60 1000] }
 
+/-- The same thread after the fetcher hit its cap. -/
+def threadCapped : Page :=
+  .thread { fetchedAt := now, story := story1, comments := thread1Comments, truncated := true }
+
 def emptyFront : Page := .front { fetchedAt := now, stories := [] }
 
 def all : List (String × Page) :=
   [("front", front), ("thread1", thread1), ("thread3", thread3), ("thread5", thread5),
-   ("threadDeep", threadDeep), ("emptyFront", emptyFront)]
+   ("threadDeep", threadDeep), ("threadCapped", threadCapped), ("emptyFront", emptyFront)]
+
+/-! What the attribute gate refuses, checked by the kernel when this file builds. -/
+
+example : [("aria-label", "Retracted by the author"), ("title", "Sponsored"),
+    ("content", "0;url=https://example.com"), ("content", "noindex"), ("http-equiv", "refresh"),
+    ("datetime", "2020-01-01"), ("data-note", "x"), ("start", "7"), ("aria-hidden", "true"),
+    ("hidden", ""), ("lang", "fr"), ("onclick", "x"), ("style", "x"), ("srcdoc", "x")].any
+    (Spec.attrOk emptyFront) = false := by decide +kernel
+
+example : Spec.textOk emptyFront Spec.truncatedText = false := by decide +kernel
 
 end Fixtures
 end HnFormal

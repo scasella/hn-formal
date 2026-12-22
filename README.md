@@ -114,7 +114,8 @@ A mathematical proof over a DOM tree does not by itself prove that CSS didn't pa
 Before a renderer can compile, it must prove `render_ok` against [`HnFormal/Spec.lean`](HnFormal/Spec.lean) using only Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`—no `sorry`, no custom axioms, and no `native_decide`):
 
 - **Complete data fidelity:** Every story on the front page appears in exact API order with its title, link, domain, score, author, relative age, and discussion link. Every thread renders the story and its full comment forest to arbitrary depth with parent-child nesting intact—covering all five HN item types (`story`, `job`, `comment`, `poll`, `pollopt`), including deleted and dead items.
-- **No hallucinated text (the content gate):** Every text node on the page is proven to come verbatim from the API payload or from a small fixed list of navigation and footer words (`"points"`, `"comments"`, `"by"`, `"More"`, story ranks `1–30`, and the one-sentence site description). The AI cannot invent headlines, editorialize, or sneak in hidden prompts.
+- **No hallucinated text (the content gate):** Every text node on the page is proven to come verbatim from the API payload or from a small fixed list of navigation and footer words (`"points"`, `"comments"`, `"by"`, `"More"`, story ranks `1–30`, and the one-sentence site description). The same gate covers attributes a reader sees or hears, such as `aria-label` and `title`. The AI cannot invent headlines, editorialize, or sneak in hidden prompts.
+- **No silent cuts:** The fetcher stops at 400 comments or 50 levels per story. A thread that was cut must say so and link to the full discussion on HN.
 - **No link spoofing or HTML injection:** Every link must point to a known HN route, an internal thread page, or the item's validated URL. Raw HTML fragments in HN comments pass through a verified allowlist parser ([`HnFormal/Sanitize.lean`](HnFormal/Sanitize.lean)) that keeps only safe formatting (`p`, `br`, `i`, `a`, `code`, `pre`), unwraps nested links, validates URL hosts and ports, and falls back cleanly when a user posts a malformed URL.
 - **Exact HTML serialization:** Void tags (`<br>`, `<hr>`, `<meta>`, `<link>`) are proven childless so serialization never silently drops content, `<p>` elements cannot contain block tags that an HTML5 parser would split apart, every `<details>` thread ships `open` by default, and all text and attributes are escaped ([`HnFormal/Html.lean`](HnFormal/Html.lean)). Comment forests are assembled by a total, cycle-cutting builder ([`HnFormal/Tree.lean`](HnFormal/Tree.lean)) proven never to loop or duplicate nodes.
 
@@ -130,9 +131,9 @@ We trust the Lean 4 kernel (`v4.34.1`) to check the proof, the Lean compiler and
 
 ---
 
-## Lessons from 65+ autonomous runs
+## Lessons from 80+ autonomous runs
 
-Between October and December 2026, the loop executed **66 runs (920 candidates)** for roughly **\$78 in total API spend** (~**\$1.30 per full 16-candidate run**). Over **99.5%** of candidates closed their Lean 4 proofs; **59 distinct generations** shipped with zero human edits. Running formal proofs against live, messy internet data surfaced bugs that neither unit tests nor static types would have caught:
+Between October and December 2026, the loop executed **82 runs (1,175 candidates)** for roughly **\$99 in total API spend** (~**\$1.35 per full 16-candidate run**). Over **99.5%** of candidates closed their Lean 4 proofs; **75 generations** shipped with zero human edits. Running formal proofs against live, messy internet data surfaced bugs that neither unit tests nor static types would have caught:
 
 1. **Messy real-world URLs broke four nightly runs in a row.** Four early runs saw all 16 candidates pass their Lean proofs and then fail W3C HTML validation in lockstep. The culprit wasn't the AI—it was real links posted on Hacker News, including `https://1234.5` (an invalid numeric top-level domain), URLs with two `#` fragment delimiters (`...#adoption#overall`), and `http://\*.localhost`. Because the old spec required linking verbatim to the story's URL, every candidate was *mathematically forced* to emit invalid HTML. Spec v4 moved full host/port/TLD URL validation into Lean and specified an automatic fallback to the story's discussion page.
 2. **Blank titles and empty comment links.** Live HN data occasionally contains stories with whitespace-only titles or user comments containing `<a href="..."></a>` with no clickable text—both of which fail screen-reader accessibility rules. Writing the accessibility theorem forced explicit fallbacks (`"untitled"`, `"anonymous"`, and `"link"`).
@@ -170,8 +171,8 @@ npm --prefix orchestrator test
 
 ## Further reading
 
-- **[`DESIGN.md`](DESIGN.md)** — Why the system is architected this way: the verification boundary, anti-collapse mechanics, budget math, accepted tradeoffs, and how the spec evolved from v1 to v4.
-- **[`CONTRACT.md`](CONTRACT.md)** — Exact file boundaries, JSON schemas, CLI exit codes, and the 8-stage candidate evaluation protocol.
+- **[`DESIGN.md`](DESIGN.md)** — Why the system is architected this way: the verification boundary, anti-collapse mechanics, budget math, accepted tradeoffs, and how the spec evolved from v1 to v5.
+- **[`CONTRACT.md`](CONTRACT.md)** — Exact file boundaries, JSON schemas, CLI exit codes, and the candidate evaluation protocol.
 - **[`orchestrator/README.md`](orchestrator/README.md)** — Practical reference for running, testing, and operating the TypeScript loop, including keyless OIDC authentication, spend caps, the kill switch, and one-command rollbacks.
 
 License: [Apache-2.0](LICENSE).

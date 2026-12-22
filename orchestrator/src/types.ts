@@ -27,6 +27,8 @@ export interface DataJson {
   fetchedAt: number;
   top: number[];
   items: Record<string, HnItem>;
+  /** Top items whose thread was cut at the fetcher's cap; their pages must say so (Spec v5). */
+  truncated?: number[];
 }
 
 export interface Tier1Record {

@@ -158,6 +158,8 @@ ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
   ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
 }
 
+.notice a { display: block; margin: 0.5rem 0; padding: 0.5rem; border: 1px dashed var(--rule); }
+
 footer {
   max-width: 60rem;
   margin: 0 auto;

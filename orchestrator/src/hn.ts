@@ -132,11 +132,12 @@ export class HnClient {
 
   /**
    * Breadth-first walk of `kids` from a top item, capped by count and depth.
-   * Returns every reachable item (including the root) that the API returned.
+   * Collects every reachable item (including the root) that the API returned;
+   * resolves to true when a cap left some of the thread out.
    */
-  async tree(rootId: number, into: Map<number, HnItem>): Promise<void> {
+  async tree(rootId: number, into: Map<number, HnItem>): Promise<boolean> {
     const root = await this.item(rootId, true);
-    if (!root) return;
+    if (!root) return false;
     into.set(root.id, root);
     // Poll options are not comments but must be present for the renderer.
     const seeds: number[] = [...(root.kids ?? []), ...(root.parts ?? [])];
@@ -170,6 +171,7 @@ export class HnClient {
       }
     }
     if (capped) this.stats.cappedStories++;
+    return capped;
   }
 }
 
@@ -190,8 +192,8 @@ export async function fetchFrontPage(opts: FetchOptions): Promise<{ data: DataJs
     for (let i = 0; i < slice.length; i++) if (roots[i]) top.push(slice[i]!);
   }
   if (top.length < opts.topN) log(`warning: only ${top.length} live top items`);
-  await Promise.all(top.map((id) => client.tree(id, items)));
-  const out: DataJson = { fetchedAt: nowSec(), top, items: {} };
+  const capped = await Promise.all(top.map((id) => client.tree(id, items)));
+  const out: DataJson = { fetchedAt: nowSec(), top, items: {}, truncated: top.filter((_, i) => capped[i]) };
   for (const id of [...items.keys()].sort((a, b) => a - b)) out.items[String(id)] = items.get(id)!;
   return { data: out, stats: client.stats };
 }

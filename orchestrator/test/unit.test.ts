@@ -137,8 +137,37 @@ test("validateData enforces the CONTRACT shape", () => {
     items[String(i)] = { id: i, type: "story" };
   }
   validateData({ fetchedAt: 1, top, items });
+  validateData({ fetchedAt: 1, top, items, truncated: [3] });
+  assert.throws(() => validateData({ fetchedAt: 1, top, items, truncated: [31] }));
   assert.throws(() => validateData({ fetchedAt: 1, top: top.slice(0, 29), items }));
   assert.throws(() => validateData({ fetchedAt: 1, top, items: { ...items, "31": { id: 32, type: "story" } } }));
+});
+
+test("fetch: a thread cut at a cap is reported, a complete one is not", async () => {
+  const { HnClient, fetchOptionsFromEnv } = await import("../src/hn.js");
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const cache = await fs.mkdtemp(path.join(os.tmpdir(), "hn-cache-"));
+  // Story 1 has three comments, one of them a reply: 1 -> 2 -> 4, 1 -> 3.
+  const now = Math.floor(Date.now() / 1000);
+  const items = [
+    { id: 1, type: "story", kids: [2, 3] },
+    { id: 2, type: "comment", kids: [4], time: now },
+    { id: 3, type: "comment", time: now },
+    { id: 4, type: "comment", time: now },
+  ];
+  for (const item of items) await fs.writeFile(path.join(cache, `${item.id}.json`), JSON.stringify({ fetchedAt: now, item }));
+  const walk = async (over: object) => {
+    const into = new Map();
+    const capped = await new HnClient({ ...fetchOptionsFromEnv(cache), ...over }).tree(1, into);
+    return [capped, into.size];
+  };
+  assert.deepEqual(await walk({}), [false, 4]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 3 }), [false, 4]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 2 }), [true, 3]);
+  assert.deepEqual(await walk({ maxCommentsPerStory: 1 }), [true, 2]);
+  assert.deepEqual(await walk({ maxDepth: 1 }), [true, 3]);
 });
 
 test("SITE_PREFIX normalization and request mapping", async () => {
@@ -230,7 +259,7 @@ test("roundMessages: a structure failure asks for a new tree, not a fix", () => 
 
 test("specVersion comes from Spec.lean", async () => {
   const { specVersion } = await import("../src/release.js");
-  assert.equal(await specVersion(), 4);
+  assert.equal(await specVersion(), 5);
 });
 
 test("README generation section: current screenshot, previous thumbnails, no judge notes", async () => {
@@ -560,6 +589,29 @@ test("budget: strict <= $3.00/day across 16 parallel candidates + finals, float 
     }
     await fs.rm(tmp, { recursive: true, force: true });
   }
+});
+
+test("prompt: the attribute lists and brief tags match Spec.lean", async () => {
+  const { fromRepo } = await import("../src/paths.js");
+  const fs = await import("node:fs/promises");
+  const spec = await fs.readFile(fromRepo("HnFormal", "Spec.lean"), "utf8");
+  const def = (name: string) => spec.match(new RegExp(`^def ${name} [\\s\\S]*?(?=\\n\\n)`, "m"))![0];
+  const strings = (s: string) => [...s.matchAll(/"([^"]*)"/g)].map((m) => m[1]!);
+  const free = strings(def("freeAttrs"));
+  const fixed = [...def("fixedAttrs").matchAll(/\("([a-z-]+)", \[/g)].map((m) => m[1]!);
+  const text = strings(def("textAttrs"));
+
+  const { buildSystemPrefix } = await import("../src/prompts.js");
+  const { system } = await buildSystemPrefix();
+  const bullet = system[0]!.text.match(/- Attributes \(`Spec\.attrOk`\).*/)![0];
+  const [, a, b, c] = bullet.match(/Free values:(.*?)\. Only the values in `Spec\.fixedAttrs`:(.*?)\. Text that passes.*?:(.*?)\. Meta `content` takes either/)!;
+  const names = (s: string) => [...s.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]!).sort();
+  assert.deepEqual(names(a!), [...free].sort());
+  assert.deepEqual([...names(b!), "content"].sort(), [...fixed].sort());
+  assert.deepEqual([...names(c!), "content"].sort(), [...text].sort());
+
+  const tags = new Set(strings(def("allowedTags")));
+  for (const brief of BRIEFS) for (const m of brief.move.matchAll(/<([a-z0-9]+)>/g)) assert.ok(tags.has(m[1]!), `${brief.key} asks for <${m[1]}>`);
 });
 
 test("fonts: the list the model sees matches site/fonts, and its rules pass the linter", async () => {

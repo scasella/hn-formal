@@ -15,7 +15,7 @@ HnFormal/              Frozen Lean 4 library:
   Dom.lean               Inductive HTML DOM representation and marker queries
   Html.lean              DOM-to-HTML serializer and no-discard / escaping theorems
   Sanitize.lean          Verified allowlist parser for raw HN HTML + URL validator
-  Spec.lean              Human-authored formal specification (currently v4)
+  Spec.lean              Human-authored formal specification (currently v5)
   Lemmas.lean            Reusable proof library, slicing combinators, and `hn_auto` tactic
   Check.lean             Executable Bool mirror of Spec for runtime sanity checks
   Fixtures.lean          Built-in edge-case fixtures for `hnformal selftest`
@@ -50,6 +50,7 @@ Produced by `orchestrator fetch` and consumed by `hnformal render` and `hnformal
 {
   "fetchedAt": 1796650831,
   "top": [50712345, 50712001, "..."],
+  "truncated": [50712001],
   "items": {
     "50712345": {
       "id": 50712345,
@@ -77,6 +78,7 @@ Produced by `orchestrator fetch` and consumed by `hnformal render` and `hnformal
 
 - **Schema rules:** Mirrors the [HN Firebase API](https://github.com/HackerNews/API) verbatim. `top` contains 30 live story IDs in API rank order. Every item has `id` (`Nat`) and `type` (`"story" | "job" | "comment" | "poll" | "pollopt"`); all other fields (`by`, `time`, `text`, `dead`, `deleted`, `parent`, `kids`, `url`, `score`, `title`, `descendants`, `parts`) are optional.
 - **Missing children:** `items` includes the 30 top stories and all reachable descendants up to the fetcher's per-story count and depth caps (`MAX_COMMENTS_PER_STORY = 400`, `MAX_DEPTH = 50`). Child IDs listed in `kids` that were not fetched (due to cap or API `null`) are simply absent from `items` and skipped cleanly by `Tree.buildForest`.
+- **Cut threads:** `truncated` lists the top stories whose comments were cut at one of those caps. Each becomes a `Thread` with `truncated := true`, and its page must carry the notice `Spec.isTruncationNotice` describes. A missing field means none; an ID outside `top` is rejected.
 
 ---
 
@@ -129,7 +131,7 @@ Contains `Render.lean`, `style.css`, `report.json`, `index-1280.png`, `index-375
 {
   "id": "20261207-140129-4ff4f9b",
   "runId": "20261207-133938",
-  "specVersion": 4,
+  "specVersion": 5,
   "tier1": { "lakeBuild": "ok", "axioms": ["propext", "Classical.choice", "Quot.sound"], "selftest": "ok" },
   "tier2": { "vnu": 0, "axe": 0, "contrastMin": 4.28, "reflowWidth": 375, "csp": "ok", "layout": "ok" },
   "judge": { "score": 77, "adherence": 78, "novelty": 82, "craft": 72, "notes": "..." },

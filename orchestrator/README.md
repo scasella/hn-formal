@@ -34,7 +34,8 @@ npm --prefix orchestrator run cli -- <command> [options]
 
 #### `fetch --out data/latest.json [--cache orchestrator/.cache/items]`
 Fetches the first 30 live items from `/v0/topstories.json` on the public Hacker News Firebase API (skipping any `null` entries so `top` always has 30 items) and walks each story's comment tree (`kids` and poll `parts`) breadth-first up to `MAX_COMMENTS_PER_STORY` (`400`) and `MAX_DEPTH` (`50`).
-- Uses an on-disk per-item TTL cache (`15m` for active stories and comments under 24h old, `4h` for comments 1–7 days old, `24h` for older comments) so 15-minute site refreshes are mostly delta requests.
+- Uses an on-disk per-item TTL cache (`15m` for active stories and comments under 24h old, `4h` for comments 1–7 days old, `24h` for older comments) so frequent site refreshes are mostly delta requests.
+- Lists stories whose comments were cut at a cap in `truncated`, so their pages carry a notice.
 - Runs at concurrency 16 with exponential backoff on `429`, `5xx`, and transient network failures.
 
 #### `tier2 --site out/ --out report.json [--all-pages]`
