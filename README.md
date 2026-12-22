@@ -81,7 +81,7 @@ flowchart LR
         T1 -->|Pass| T2["Tier 2: Headless Chromium Suite"]
         T1 -->|Compiler error| C
         T2 -->|Browser error| C
-        T2 -->|Pass| J["Vision Scoring + Top-4 Head-to-Head Finals"]
+        T2 -->|Pass| J["Vision Scoring + One Restyle + Top-4 Head-to-Head Finals"]
         J --> R["Ship Winner to main (zero human review)"]
     end
 
@@ -98,7 +98,8 @@ Once a day, GitHub Actions spins up 16 parallel jobs using `claude-haiku-5-5` in
 
 - **Distinct structural briefs:** Each candidate gets a different design brief—a dense trading-desk table, a Swiss modernist grid, a library card catalog, a two-tone poster, warm book paper, a retro BBS, an editorial magazine. Every brief requires a real structural change in HTML (such as `<table>` rows, `<article>` cards, `<dl>` definition lists, or `<blockquote>` comments), and the last four winning styles go on cooldown so the site doesn't repeat itself.
 - **Compiler-guided repair:** Each candidate may edit only two files: [`HnFormal/Render.lean`](HnFormal/Render.lean) and [`site/style.css`](site/style.css). When a proof fails to compile or a browser check fails, the error output is fed back to the model for up to 6 repair rounds.
-- **Head-to-head finals:** Every candidate that clears both the Lean kernel and the browser suite is scored by a vision model against the current live site. The top four finalists then compete in a pairwise visual bracket to pick the design that ships. If nothing passes, the previous day's build stays live and the failed run is logged publicly.
+- **One answer to the critique:** A design that passes is scored by a vision model, and its notes go back for one revision of the stylesheet. The revision replaces the original only if it passes every browser check again and wins side by side.
+- **Head-to-head finals:** Every candidate that clears both the Lean kernel and the browser suite is scored against the current live site. The top four finalists then compete in a pairwise visual bracket to pick the design that ships. If nothing passes, the previous day's build stays live and the failed run is logged publicly.
 
 ### 2. The 15-minute refresh
 Every 15 minutes, a separate workflow fetches the current top 30 stories and their comment threads from the public Hacker News Firebase API, runs the **compiled Lean binary**—the exact program whose proof the kernel verified—and deploys pure static HTML and CSS to GitHub Pages. Comment threads collapse and expand natively using `<details open>` and `<summary>`, with zero JavaScript anywhere on the rendered pages.

@@ -9,6 +9,7 @@ import { judgeSite, takeScreenshots } from "./judge.js";
 import { EDITABLE_FILES, fromRepo, repoRoot } from "./paths.js";
 import { cssLint } from "../../scripts/css-lint.mjs";
 import { ALLOWED_AXIOMS, briefBlock, briefFor, buildSystemPrefix, recentCooldownBriefs, roundMessages, type Brief, type RoundContext } from "./prompts.js";
+import { polish } from "./polish.js";
 import { readReleasesIndex } from "./release.js";
 import { firstFailingCheck, runTier2 } from "./tier2.js";
 import { copyDir, ensureDir, envInt, envStr, exists, log, nowSec, runShell, stripFence, tail, writeFileAtomic, writeJsonAtomic } from "./util.js";
@@ -487,6 +488,26 @@ export async function cmdCandidate(args: CandidateArgs): Promise<CandidateRecord
       roundLog.durationMs = Date.now() - t0;
       log(`cand-${args.n} round ${round}: PASSED (judge ${rec.judge}${pass.domChanged === false ? ", CSS-only" : ""}${pass.briefOk === false ? ", brief structure missing" : ""})`);
       await save();
+
+      // The candidate has shipped as far as this job is concerned; leftover
+      // budget goes to one revision from the judge's notes (CONTRACT step 9).
+      const polished = await polish({
+        rec,
+        brief,
+        system: [...system, briefBlock(brief, recent)],
+        effort,
+        budget,
+        siteDir: pipeline.outDir,
+        artifactDir,
+        currentSitePng,
+      });
+      if (polished) {
+        if (polished.kept) {
+          const { styleCss, designNotes, ...judged } = polished.kept;
+          applyPass(rec, { ...pass, ...judged, files: { ...files, styleCss, designNotes } });
+        }
+        rec.polish = polished.record;
+      }
       break;
     }
   } catch (e) {

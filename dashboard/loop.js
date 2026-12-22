@@ -194,6 +194,7 @@
     else if (rel.domChanged === false) badges.push(pill('muted', 'CSS-only restyle'));
     if (rel.briefOk === true) badges.push(pill('ok', 'Brief move verified'));
     else if (rel.briefOk === false) badges.push(pill('warn', 'Brief fallback'));
+    if (rel.polished === true) badges.push(pill('ok', 'Restyled from judge notes'));
     if (isNum(rel.specVersion)) badges.push(pill('muted', 'Spec v' + rel.specVersion));
 
     var judgeCell = [scoreNode(rel.judge)];

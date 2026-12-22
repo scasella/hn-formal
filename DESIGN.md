@@ -84,6 +84,9 @@ Four mechanisms keep nightly designs genuinely varied:
 3. **Winner cooldown rotation:** The 4 most recent distinct winning briefs from `releases/index.json` sit out on cooldown. With 20 total briefs minus 4 on cooldown, the remaining 16 briefs map one-to-one across the 16 candidate slots every night.
 4. **Head-to-head finals bracket:** After individual vision screening (`40%` brief adherence, `30%` novelty against the live site, `30%` craft), `aggregate` runs a single-elimination **pairwise visual comparison** (`judgePairwise`) among the top four passers so finalists are judged side by side—including mobile `375px` legibility—before crowning a winner.
 
+### Letting candidates answer the critique
+Most candidates pass on their first round with most of their budget unspent. One revision goes to acting on the judge's notes. It may change only the stylesheet: the proof stays valid without another build, and layout, type and color are what the notes are usually about. Two scalar scores a few points apart are mostly noise, so a revision must also win a side-by-side comparison against its own original, with neither score shown. A revision that fails anything is dropped and the original stands.
+
 ---
 
 ## 5. Budget, data caching, and operational guardrails

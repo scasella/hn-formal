@@ -2,6 +2,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { SystemBlocks } from "./anthropic.js";
+import type { JudgeDetail } from "./types.js";
 import { CACHE_TTL } from "./anthropic.js";
 import { EDITABLE_FILES, fromRepo } from "./paths.js";
 import { exists, log, tail } from "./util.js";
@@ -442,6 +443,46 @@ export interface RoundContext {
   failure?: { stage: string; output: string };
   /** base64 PNG of the current live site's front page (round 1 only): what NOT to resemble. */
   currentSitePng?: string;
+}
+
+/**
+ * The stylesheet-only revision of a design that already passed. Only the
+ * renderer's definitions are sent: they name every class and tag to style, and
+ * the proofs below them would push the prompt toward the price cliff.
+ */
+export function polishMessages(ctx: {
+  renderLean: string;
+  styleCss: string;
+  critique: string;
+  detail?: JudgeDetail;
+  /** base64 PNGs of the candidate's front page. */
+  index1280: string;
+  index375: string;
+}): Anthropic.MessageParam[] {
+  const defs = ctx.renderLean.split(/\n(?:@\[[^\]]*\] )?theorem /)[0]!;
+  const png = (data: string): Anthropic.ImageBlockParam => ({ type: "image", source: { type: "base64", media_type: "image/png", data } });
+  const scores = ctx.detail ? ` (adherence ${ctx.detail.adherence}, novelty ${ctx.detail.novelty}, craft ${ctx.detail.craft})` : "";
+  return [
+    {
+      role: "user",
+      content: [
+        { type: "text", text: "Your design passed the proof and every browser check, and a reviewer has looked at it. This is its front page at 1280px, then at 375px." },
+        png(ctx.index1280),
+        png(ctx.index375),
+        {
+          type: "text",
+          text:
+            `The reviewer's notes${scores}:\n<notes>\n${ctx.critique}\n</notes>\n\n` +
+            `Revise the stylesheet to answer the notes. The HTML is proven and stays exactly as it is, so skip any note that needs different HTML. ` +
+            `Keep the concept and push it further: hierarchy, spacing, type, color, and the 375px layout are where the gains usually are. Every stylesheet rule still applies. ` +
+            `The revision ships only if it beats this version side by side; otherwise this version does, so a timid edit gains nothing and a careless one costs nothing.\n\n` +
+            `The renderer's definitions, for the tags and classes you can style:\n<file path="${EDITABLE_FILES.renderLean}">\n${defs}\n</file>\n\n` +
+            `The current stylesheet:\n<file path="${EDITABLE_FILES.styleCss}">\n${ctx.styleCss}\n</file>\n\n` +
+            `Respond with the JSON object only: "styleCss" is the complete new stylesheet, "designNotes" says what you changed, and "renderLean" is just the word UNCHANGED.`,
+        },
+      ],
+    },
+  ];
 }
 
 /**

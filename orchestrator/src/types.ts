@@ -100,6 +100,16 @@ export interface RoundLog {
   durationMs: number;
 }
 
+/** The stylesheet-only revision made from the judge's notes (CONTRACT step 9). */
+export interface PolishRecord {
+  /** The revision replaced the original. */
+  kept: boolean;
+  judgeBefore: number;
+  judgeAfter: number | null;
+  reason: string;
+  costUsd: number;
+}
+
 /** runs/<runId>/cand-<n>.json */
 export interface CandidateRecord {
   runId: string;
@@ -135,6 +145,8 @@ export interface CandidateRecord {
    * false = CSS-only restyle. Absent when the check did not run.
    */
   domChanged?: boolean;
+  /** Absent when the round did not run (no judge notes, or no budget left). */
+  polish?: PolishRecord;
 }
 
 export interface PerCandidateSummary {
@@ -146,6 +158,7 @@ export interface PerCandidateSummary {
   novelty?: number | null;
   briefOk?: boolean | null;
   domChanged?: boolean | null;
+  polish?: Omit<PolishRecord, "reason"> | null;
   lastError: string;
 }
 
@@ -182,6 +195,8 @@ export interface ReleaseReport {
   brief?: string;
   briefOk?: boolean;
   domChanged?: boolean;
+  /** The judge's notes led to a better stylesheet, and that one shipped. */
+  polished?: boolean;
   createdAt?: number;
 }
 

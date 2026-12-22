@@ -61,6 +61,7 @@ Runs one candidate's generate-and-repair loop inside an isolated scratch directo
 2. Assigns a rotating design brief from `src/prompts.ts` (`BRIEFS`, 20 total), automatically placing up to 4 recent winning briefs from `releases/index.json` on cooldown so 16 distinct active briefs map 1-to-1 across the 16 daily slots.
 3. Streams structured JSON `{ renderLean, styleCss, designNotes }` from `claude-haiku-5-5` (default effort `xhigh`, stepping down one level if `max_tokens` is hit). Each repair round is a fresh single-turn request carrying the previous files and the failing stage's output (`css-lint`, `lake-build`, `axioms`, `selftest`, `render`, `tier2:*`, or soft `structure`/`brief` checks during the first 2 rounds).
 4. Once both Tier 1 and Tier 2 pass, captures screenshots (`index-1280.png`, `index-375.png`, `item-1280.png`, and `preview.png`) and scores the design with the vision judge. Always exits `0` unless the process itself crashed; candidate failures are recorded in `cand-<i>.json`.
+5. With budget for three more calls, sends the judge's notes back for one stylesheet-only revision (`src/polish.ts`) and keeps it only if it passes every check again and beats the original.
 
 #### `judge --site out/ --out judge.json [--shots <dir>]`
 Standalone screenshot and vision-scoring command against an already-rendered directory. Never throws; a failed judge call records `score: null`.
@@ -162,6 +163,7 @@ npm run cli -- spend --month
 | `CANDIDATE_CAP_USD`, `MAX_CALLS_PER_CANDIDATE` | `(RUN_CAP_USD - FINALS_CAP_USD) / N`, `ceil(MAX_CALLS / N)` | Per-candidate budget share |
 | `GENERATE_RESERVE_USD`, `JUDGE_RESERVE_USD` | `0.025`, `0.005` | Pre-call headroom checked before starting an API call |
 | `STRUCTURE_ROUNDS` | `2` (`0` in mock) | Early rounds where CSS-only restyles or missing brief moves trigger soft repair |
+| `POLISH_ROUNDS`, `POLISH_MIN_USD` | `1`, `0.04` | Set `POLISH_ROUNDS=0` to skip the judge-driven stylesheet revision; budget that must be left before one starts |
 | `JUDGE_FINALS` | enabled | Set to `0` to skip the pairwise finals bracket and use scalar scores only |
 
 ### Data fetching, paths, & stage commands

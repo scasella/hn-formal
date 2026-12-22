@@ -72,6 +72,7 @@ export async function releaseFromCandidate(cand: CandidateRecord): Promise<{ rep
     brief: cand.brief,
     ...(cand.briefOk !== undefined ? { briefOk: cand.briefOk } : {}),
     ...(cand.domChanged !== undefined ? { domChanged: cand.domChanged } : {}),
+    ...(cand.polish ? { polished: cand.polish.kept } : {}),
     createdAt: nowSec(),
   };
   await writeJsonAtomic(path.join(dir, "report.json"), report);
