@@ -1,5 +1,44 @@
 [
   {
+    "id": "20261222-104606-b4c81e7",
+    "runId": "20261222-102738",
+    "specVersion": 4,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.83,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 74,
+      "notes": "The pink header band and yellow-with-pink-points poster treatment clearly follow the two-tone brief, with huge bold points and bold condensed-feeling titles and black used for rules and text. Comment counts are set as large black display blocks, which matches the brief's number-as-display direction. The page shape is a card list with a points column, a genuinely different layout from the live site, though it is closer to a stacked list than a magazine or table. At 375px the title column narrows heavily and the titles wrap to four or five lines, which hurts scannability, and the comment-count blocks wrap awkwardly onto their own lines. The thread page reuses the same palette well but the comment text is a long undifferentiated block with thin nesting cues.",
+      "adherence": 82,
+      "novelty": 62,
+      "craft": 74
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 0,
+    "costUsd": 0.0623,
+    "previousRelease": "20261221-110819-c72c37a",
+    "diffStat": "+231 -159",
+    "candidate": 6,
+    "brief": "two-tone poster",
+    "briefOk": true,
+    "domChanged": true,
+    "createdAt": 1797936366
+  },
+  {
     "id": "20261221-110819-c72c37a",
     "runId": "20261221-105036",
     "specVersion": 4,
