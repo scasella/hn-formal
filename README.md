@@ -71,7 +71,7 @@ Browse all 75 shipped designs—with screenshots, Lean proofs, stylesheets, and 
 
 ## How it works
 
-Two automated loops keep the site running: one reinvents the design once a day, and the other refreshes the stories every fifteen minutes.
+Two automated loops keep the site running: one reinvents the design once a day, and the other keeps the stories fresh around the clock.
 
 ```mermaid
 flowchart LR
@@ -85,7 +85,7 @@ flowchart LR
         J --> R["Ship Winner to main (zero human review)"]
     end
 
-    subgraph Refresh["Every 15 Minutes"]
+    subgraph Refresh["Around the Clock"]
         API["Hacker News Firebase API (top 30 + comment trees)"] --> BIN["Compiled Lean Binary"]
         BIN --> PAGES["Static HTML + CSS on GitHub Pages"]
     end
@@ -101,8 +101,8 @@ Once a day, GitHub Actions spins up 16 parallel jobs using `claude-haiku-5-5` in
 - **One answer to the critique:** A design that passes is scored by a vision model, and its notes go back for one revision of the stylesheet. The revision replaces the original only if it passes every browser check again and wins side by side.
 - **Head-to-head finals:** Every candidate that clears both the Lean kernel and the browser suite is scored against the current live site. The top four finalists then compete in a pairwise visual bracket to pick the design that ships. If nothing passes, the previous day's build stays live and the failed run is logged publicly.
 
-### 2. The 15-minute refresh
-Every 15 minutes, a separate workflow fetches the current top 30 stories and their comment threads from the public Hacker News Firebase API, runs the **compiled Lean binary**—the exact program whose proof the kernel verified—and deploys pure static HTML and CSS to GitHub Pages. Comment threads collapse and expand natively using `<details open>` and `<summary>`, with zero JavaScript anywhere on the rendered pages.
+### 2. The refresh
+A separate workflow, which starts its next run 15 minutes after each one finishes, fetches the current top 30 stories and their comment threads from the public Hacker News Firebase API, runs the **compiled Lean binary**—the exact program whose proof the kernel verified—and deploys pure static HTML and CSS to GitHub Pages. Comment threads collapse and expand natively using `<details open>` and `<summary>`, with zero JavaScript anywhere on the rendered pages.
 
 ---
 

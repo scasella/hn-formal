@@ -32,7 +32,7 @@ releases/              Immutable archive of every shipped generation + `releases
 runs/                  Log of every redesign run + monthly spend ledgers + `runs/index.json`
 fixtures/baseline/     Timestamped manual parity snapshots against `news.ycombinator.com`
 scripts/               `css-lint.mjs` (run by `css-lint.sh`), `axiom-check.sh`, `path-guard.sh`, `build-site.sh`
-.github/workflows/     `redesign.yml`, `refresh.yml`, `ci.yml`, `baseline.yml`
+.github/workflows/     `redesign.yml`, `refresh.yml`, `refresh-tick.yml`, `ci.yml`, `baseline.yml`
 ```
 
 ### Automated commit boundary

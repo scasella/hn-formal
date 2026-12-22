@@ -1,0 +1,48 @@
+# The clock behind refresh.yml. GitHub's cron runs a 15-minute schedule every
+# few hours in practice (median 4.9 h over 300 runs, Oct-Dec 2026), so each
+# refresh starts this workflow when it finishes, and this one starts the next
+# refresh after a wait.
+#
+# The wait is the `refresh-wait` environment's timer, which holds the job
+# without occupying a runner. Create it once, or the chain stops here:
+#
+#   gh api -X PUT repos/scasella/hn-formal/environments/refresh-wait -F wait_timer=15
+name: refresh-tick
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  tick:
+    name: Wait, then start the next refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: refresh-wait
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          created="$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+
+          # GitHub creates a missing environment on first use, without a timer.
+          # Unchecked, that would refresh and deploy back to back all day.
+          waited=$(( $(date +%s) - $(date -d "$created" +%s) ))
+          if [ "$waited" -lt 600 ]; then
+            echo "::error::refresh-wait has no wait timer (waited ${waited}s), so no refresh was started. See the command at the top of refresh-tick.yml."
+            exit 1
+          fi
+
+          # A release, the cron or a manual run may have refreshed meanwhile.
+          # That run starts its own clock, so this one retires: one chain, however
+          # many things start a refresh.
+          newer="$(gh api -X GET "repos/$GH_REPO/actions/workflows/refresh.yml/runs" -f "created=>$created" -f per_page=1 --jq .total_count)"
+          if [ "$newer" -gt 0 ]; then
+            echo "a newer refresh is already keeping time; nothing to do"
+            exit 0
+          fi
+          gh workflow run refresh.yml --ref main

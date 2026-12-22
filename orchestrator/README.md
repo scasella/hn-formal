@@ -107,7 +107,9 @@ CI jobs hold no stored Anthropic API key. Each job exchanges a freshly minted Gi
 - **Repository variables (not secrets):** `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, and `ANTHROPIC_WORKSPACE_ID`. Locally, the SDK falls back to `ANTHROPIC_API_KEY` or standard local credentials. Error logs pass through a key redactor.
 
 ### 3. Workflow cadences
-- **`refresh.yml`** runs every 15 minutes (`*/15 * * * *`) and on manual dispatch, updating the `data` branch cache, running `scripts/build-site.sh`, and deploying to GitHub Pages.
+- **`refresh.yml`** updates the `data` branch cache, runs `scripts/build-site.sh`, and deploys to GitHub Pages. When it finishes it starts **`refresh-tick.yml`**, which waits on the `refresh-wait` environment's timer and dispatches `refresh.yml` again. GitHub often runs the `*/15` cron hours late, so it only restarts a broken chain.
+  - One-time setup, needed before the chain can run: `gh api -X PUT repos/<owner>/<repo>/environments/refresh-wait -F wait_timer=15`. Without the timer the tick fails instead of looping, and only the cron refreshes the site.
+  - To stop the chain, commit `KILL_SWITCH` or disable `refresh-tick.yml`.
 - **`redesign.yml`** runs once daily (`17 3 * * *`) and on manual dispatch (with configurable `candidates` and `rounds` inputs). On a release, it pushes the bot commit, cuts a GitHub Release for watchers, and triggers `refresh.yml`.
 - **`ci.yml`** runs on every push and PR, checking `Render.lean`, `examples/Render.v0.lean`, axioms, `selftest`, `css-lint`, TypeScript types, unit tests, and `path-guard.sh`.
 - **`baseline.yml`** is manual-only (run once per spec version bump).

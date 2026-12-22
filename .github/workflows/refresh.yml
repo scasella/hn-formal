@@ -1,8 +1,11 @@
-# Refresh the site every 15 minutes (best effort; GitHub schedules are often
-# late). Fetches HN data into the `data` branch (the item cache lives there,
-# not in actions/cache), renders with the proven Lean binary, deploys to Pages.
-# workflow_dispatch runs the same pipeline, so it doubles as the manual
-# "redeploy now" button used by redesign.yml after a release.
+# Refresh the site. Fetches HN data into the `data` branch (the item cache
+# lives there, not in actions/cache), renders with the proven Lean binary,
+# deploys to Pages. workflow_dispatch runs the same pipeline, so it doubles as
+# the manual "redeploy now" button used by redesign.yml after a release.
+#
+# Each run starts refresh-tick.yml, which starts the next run 15 minutes later.
+# The cron only restarts that chain if it breaks (GitHub runs it every few
+# hours). A KILL_SWITCH stops the chain; the cron picks it up again afterwards.
 #
 # Requires: Pages source set to "GitHub Actions" in the repo settings.
 name: refresh
@@ -118,3 +121,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Also after a failed run, so one bad fetch does not stop the refreshes.
+  next:
+    name: Schedule the next refresh
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.build.outputs.paused != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run refresh-tick.yml --ref main
