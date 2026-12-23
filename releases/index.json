@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261223-104337-33d9757",
+    "runId": "20261223-102304",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 8.24,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 76,
+      "notes": "The front page delivers a clear display-to-caption scale: an enormous lead title, a tier of medium condensed headings in two columns, then small body-size list rows, with metadata as caption lines under each sample. One family in one ink on one paper is largely honored, though the mixed condensed and wide faces slightly dilute the single-family idea. The lead title reflows well at 375px, but the mobile list is a long single column with little visual rhythm between stories, and the bottom of the desktop page has a large empty area. The thread page carries the same type-specimen grammar with nesting shown by indentation rules, which reads well.",
+      "adherence": 78,
+      "novelty": 80,
+      "craft": 68
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.1,
+    "previousRelease": "20261222-104606-b4c81e7",
+    "diffStat": "+172 -257",
+    "candidate": 6,
+    "brief": "type specimen",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": false,
+    "createdAt": 1798022617
+  },
+  {
     "id": "20261222-104606-b4c81e7",
     "runId": "20261222-102738",
     "specVersion": 4,

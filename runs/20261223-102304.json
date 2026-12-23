@@ -1,0 +1,286 @@
+{
+  "runId": "20261223-102304",
+  "startedAt": 1798021437,
+  "finishedAt": 1798022617,
+  "candidates": 16,
+  "passedTier1": 16,
+  "passedTier2": 16,
+  "released": "20261223-104337-33d9757",
+  "costUsd": 1.4748,
+  "calls": 86,
+  "stopReason": "released",
+  "perCandidate": [
+    {
+      "n": 0,
+      "rounds": 1,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 56,
+      "novelty": 45,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": true,
+        "judgeBefore": 52,
+        "judgeAfter": 56,
+        "costUsd": 0.010232869999999998
+      },
+      "lastError": ""
+    },
+    {
+      "n": 1,
+      "rounds": 3,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 49,
+      "novelty": 40,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": true,
+        "judgeBefore": 48,
+        "judgeAfter": 49,
+        "costUsd": 0.006007529999999997
+      },
+      "lastError": ""
+    },
+    {
+      "n": 2,
+      "rounds": 1,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 62,
+      "novelty": 45,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 62,
+        "judgeAfter": 58,
+        "costUsd": 0.009696870000000003
+      },
+      "lastError": ""
+    },
+    {
+      "n": 3,
+      "rounds": 1,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 62,
+      "novelty": 45,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": true,
+        "judgeBefore": 57,
+        "judgeAfter": 62,
+        "costUsd": 0.009561930000000003
+      },
+      "lastError": ""
+    },
+    {
+      "n": 4,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 40,
+      "novelty": 30,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": true,
+        "judgeBefore": 31,
+        "judgeAfter": 40,
+        "costUsd": 0.006865930000000006
+      },
+      "lastError": ""
+    },
+    {
+      "n": 5,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 59,
+      "novelty": 45,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 59,
+        "judgeAfter": 57,
+        "costUsd": 0.004663170000000008
+      },
+      "lastError": ""
+    },
+    {
+      "n": 6,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 76,
+      "novelty": 80,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 76,
+        "judgeAfter": 67,
+        "costUsd": 0.004389670000000012
+      },
+      "lastError": ""
+    },
+    {
+      "n": 7,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 54,
+      "novelty": 62,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 54,
+        "judgeAfter": 49,
+        "costUsd": 0.004313369999999997
+      },
+      "lastError": ""
+    },
+    {
+      "n": 8,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 76,
+      "novelty": 74,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 76,
+        "judgeAfter": 65,
+        "costUsd": 0.0038868700000000006
+      },
+      "lastError": ""
+    },
+    {
+      "n": 9,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 47,
+      "novelty": 40,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 47,
+        "judgeAfter": 46,
+        "costUsd": 0.004430870000000003
+      },
+      "lastError": ""
+    },
+    {
+      "n": 10,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 60,
+      "novelty": 58,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 60,
+        "judgeAfter": null,
+        "costUsd": 0.0034070900000000015
+      },
+      "lastError": ""
+    },
+    {
+      "n": 11,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 76,
+      "novelty": 74,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 76,
+        "judgeAfter": null,
+        "costUsd": 0.0037590900000000066
+      },
+      "lastError": ""
+    },
+    {
+      "n": 12,
+      "rounds": 3,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 67,
+      "novelty": 74,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 67,
+        "judgeAfter": 65,
+        "costUsd": 0.0048031699999999955
+      },
+      "lastError": ""
+    },
+    {
+      "n": 13,
+      "rounds": 3,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 69,
+      "novelty": 82,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": true,
+        "judgeBefore": 65,
+        "judgeAfter": 69,
+        "costUsd": 0.006704130000000003
+      },
+      "lastError": ""
+    },
+    {
+      "n": 14,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 71,
+      "novelty": 62,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 71,
+        "judgeAfter": 66,
+        "costUsd": 0.005407869999999995
+      },
+      "lastError": ""
+    },
+    {
+      "n": 15,
+      "rounds": 2,
+      "tier1": "ok",
+      "tier2": "ok",
+      "judge": 67,
+      "novelty": 74,
+      "briefOk": true,
+      "domChanged": true,
+      "polish": {
+        "kept": false,
+        "judgeBefore": 67,
+        "judgeAfter": 56,
+        "costUsd": 0.004206169999999995
+      },
+      "lastError": ""
+    }
+  ]
+}
