@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261224-105746-b6c2766",
+    "runId": "20261224-103747",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.92,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 80,
+      "notes": "The front page reads clearly as a library catalog: each story is a manila index card with a red or tan top tab, uppercase sans labels (SCORE, AUTHOR, AGE, DOMAIN, COMMENTS, THREAD) and typewriter values, with a single rubber-stamp red for the discuss links. The grid of cards is a genuinely different page shape from the live list, and the 375px view stacks cleanly into a single column. Weaknesses: the card grid makes the 30 stories a long scroll with uneven card heights and empty space in short cards, and the labels are very small and light, so the metadata is quieter than ideal. The thread page keeps the card for the story header but the comment tree is only lightly differentiated by a left rule, so nesting depth is less legible than the brief implies.",
+      "adherence": 84,
+      "novelty": 82,
+      "craft": 72
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.1051,
+    "previousRelease": "20261223-104337-33d9757",
+    "diffStat": "+258 -207",
+    "candidate": 13,
+    "brief": "library catalog",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": true,
+    "createdAt": 1798109866
+  },
+  {
     "id": "20261223-104337-33d9757",
     "runId": "20261223-102304",
     "specVersion": 5,
