@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261225-110208-ada3372",
+    "runId": "20261225-104552",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 6.78,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 75,
+      "notes": "The front page delivers a serif editorial lead: a very large headline with a metadata deck line, a secondary tier of four stories in a two-column grid, and a compact stack in a narrower indented column, with generous margins and a restrained single-accent palette. The thread page uses blockquote-styled comments with nested left rules and bylines, reading close to pull quotes, though the top comment's italic oversized type competes with the body and the nested comments lose some hierarchy. At 375px the lead and stack reflow cleanly without overflow, but the secondary tier is stacked as a plain list rather than standing apart, and the accent color is barely used, so the lead-to-stack contrast reads somewhat flat.",
+      "adherence": 78,
+      "novelty": 72,
+      "craft": 74
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.1093,
+    "previousRelease": "20261224-105746-b6c2766",
+    "diffStat": "+78 -298",
+    "candidate": 11,
+    "brief": "editorial magazine",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": true,
+    "createdAt": 1798196528
+  },
+  {
     "id": "20261224-105746-b6c2766",
     "runId": "20261224-103747",
     "specVersion": 5,
