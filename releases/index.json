@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261226-103848-946bf3d",
+    "runId": "20261226-101604",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.84,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 83,
+      "notes": "The front page delivers a clear vertical spine with red nodes and the age set as the largest, boldest text beside each title, matching the timeline brief closely. The thread page nests comments on indented spines with node markers, as requested. Metadata is set in small monospace and stays subordinate to titles, and the 375px view reflows cleanly with no overflow. Minor issues: the nav bar is a dark band that sits off the timeline grid, and the title-to-age order on the spine is less scannable where the age wraps alongside long titles.",
+      "adherence": 88,
+      "novelty": 85,
+      "craft": 74
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 2,
+    "costUsd": 0.1109,
+    "previousRelease": "20261225-110208-ada3372",
+    "diffStat": "+187 -60",
+    "candidate": 14,
+    "brief": "timeline",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": false,
+    "createdAt": 1798281528
+  },
+  {
     "id": "20261225-110208-ada3372",
     "runId": "20261225-104552",
     "specVersion": 5,

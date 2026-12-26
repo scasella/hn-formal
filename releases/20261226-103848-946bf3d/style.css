@@ -1,0 +1,134 @@
+@font-face { font-family: "Archivo"; src: url("/hn-formal/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/hn-formal/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #f3efe4; color: #161616; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: #0b3d91; }
+a:visited { color: #5b2a86; }
+a:hover { text-decoration: underline; }
+a:focus-visible { outline: 3px solid #d4421b; outline-offset: 2px; }
+
+header { background: #161616; color: #f3efe4; }
+header nav { max-width: 56rem; margin: 0 auto; padding: 0.7rem 1rem; font-weight: 700; font-size: 0.95rem; }
+header a, header a:visited { color: #f3efe4; text-decoration: none; }
+header a:hover { text-decoration: underline; }
+
+main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+
+/* Front page: the spine. */
+ol.spine { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 3px solid #d4421b; }
+ol.spine > li { position: relative; padding: 0 0 1.75rem; }
+ol.spine > li::before, article[data-hn-story]::before {
+  content: ""; position: absolute; top: 0.45rem; width: 0.9rem; height: 0.9rem;
+  border-radius: 50%; background: #d4421b; box-shadow: 0 0 0 3px #f3efe4;
+}
+ol.spine > li::before { left: -2.05rem; }
+
+time {
+  display: block;
+  font-family: "Archivo", system-ui, Arial, sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #a83214;
+  margin-bottom: 0.2rem;
+}
+
+a[data-hn="title"] { color: #161616; font-weight: 700; font-size: 1.2rem; line-height: 1.25; text-decoration: none; }
+a[data-hn="title"]:visited { color: #161616; }
+a[data-hn="title"]:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+.subline, .chead {
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #4d4a44;
+}
+.subline { margin-top: 0.3rem; }
+.subline a, .subline a:visited, .chead a, .chead a:visited { color: #4d4a44; text-decoration: none; }
+.subline a:hover, .chead a:hover { text-decoration: underline; }
+span[data-hn="domain"] { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem; color: #4d4a44; }
+
+.more { padding: 0.5rem 0 0 1.5rem; }
+.more a { font-weight: 700; }
+
+/* Thread page: the story is the first node, comments nest on their own spines. */
+article[data-hn-story] {
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 0 0 1rem 1.5rem;
+  border-left: 3px solid #d4421b;
+}
+article[data-hn-story]::before { left: -0.55rem; }
+article[data-hn-story] a[data-hn="title"] { font-size: 1.5rem; }
+
+ol.comments, ol.kids {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  border-left: 2px solid #c9b59c;
+}
+ol.kids { margin-top: 0.5rem; }
+li[data-hn-comment] { position: relative; padding: 0.6rem 0 0.2rem; }
+li[data-hn-comment]::before {
+  content: ""; position: absolute; left: -1.4rem; top: 0.8rem;
+  width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #161616;
+}
+ol.kids ol.kids ol.kids ol.kids ol.kids { padding-left: 0; border-left: 0; }
+ol.kids ol.kids ol.kids ol.kids ol.kids > li::before { display: none; }
+
+.chead time { display: inline; font-size: 1rem; margin: 0 0.4rem 0 0; }
+
+[data-hn="text"] { margin: 0.35rem 0 0; overflow-wrap: anywhere; }
+[data-hn="text"] p { margin: 0.4rem 0; }
+[data-hn="text"] a { color: #0b3d91; text-decoration: underline; }
+[data-hn="text"] a:visited { color: #5b2a86; }
+
+code, pre {
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85rem;
+  background: #e6dfcf;
+}
+code { padding: 0 0.2em; }
+pre { margin: 0.5rem 0; padding: 0.5rem 0.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre code { padding: 0; background: none; }
+
+.notice a {
+  display: block; margin: 0.6rem 0; padding: 0.6rem 0.8rem;
+  border: 2px dashed #161616; color: #161616; text-decoration: underline;
+}
+
+footer {
+  padding: 1rem;
+  background: #e6dfcf;
+  border-top: 3px solid #161616;
+  color: #3d3a35;
+  font-size: 0.85rem;
+}
+footer p { margin: 0 0 0.5rem; }
+footer a { color: #0b3d91; text-decoration: underline; }
+
+@media (min-width: 48rem) {
+  main { padding-top: 2.25rem; }
+  ol.spine { padding-left: 2.25rem; }
+  ol.spine > li::before { left: -2.8rem; }
+  time { font-size: 2.8rem; }
+  a[data-hn="title"] { font-size: 1.4rem; }
+  article[data-hn-story] a[data-hn="title"] { font-size: 1.9rem; }
+  ol.comments, ol.kids { padding-left: 1.25rem; }
+  li[data-hn-comment]::before { left: -1.7rem; }
+}
