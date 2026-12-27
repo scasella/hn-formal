@@ -1,0 +1,40 @@
+{
+  "id": "20261227-104953-1886002",
+  "runId": "20261227-102911",
+  "specVersion": 5,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.79,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 73,
+    "notes": "The amber-on-black palette, blocky uppercase headings, menu-bar nav and box-drawn story frames read clearly as retro BBS, and metadata values sit in keyboard-style chips as the brief requires. The thread page shows only the story header with no comment tree, so nesting depth is not demonstrated, and the status-line footer is a prose banner rather than a status bar. At 375px the headings wrap heavily and the story boxes become tall, though nothing overflows; the large empty black area on the thread page weakens its composition.",
+    "adherence": 82,
+    "novelty": 72,
+    "craft": 62
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.0794,
+  "previousRelease": "20261226-103848-946bf3d",
+  "diffStat": "+151 -150",
+  "candidate": 14,
+  "brief": "retro BBS",
+  "briefOk": true,
+  "domChanged": true,
+  "polished": false,
+  "createdAt": 1798368593
+}
