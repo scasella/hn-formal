@@ -1,0 +1,40 @@
+{
+  "id": "20261228-121804-8232167",
+  "runId": "20261228-114925",
+  "specVersion": 5,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.82,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 73,
+    "notes": "The front page follows the type-specimen brief well: an enormous lead title, a step-down tier of four mid-size headlines in a condensed weight, and a small caption-scale list below, with metadata as caption lines under each sample. The front page reads as a scale from display to caption, and the page shape differs sharply from the boxed live list. Weaknesses: the lead title's domain label and the parenthetical domains are tiny and nearly illegible, and at 375px the mid-tier and list titles get long and wrap heavily, so the 30-story scan is slower. The thread page's enormous title is striking but it pushes comments far down the page, leaving a large empty area below the footer.",
+    "adherence": 78,
+    "novelty": 74,
+    "craft": 66
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.108,
+  "previousRelease": "20261227-104953-1886002",
+  "diffStat": "+155 -143",
+  "candidate": 1,
+  "brief": "type specimen",
+  "briefOk": true,
+  "domChanged": true,
+  "polished": false,
+  "createdAt": 1798460284
+}
