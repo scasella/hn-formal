@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261229-115229-05f6806",
+    "runId": "20261229-111701",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 4.05,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 79,
+      "notes": "The two-tone red and yellow header band with bold condensed uppercase titles and huge red point and comment numerals closely follows the poster brief, and the numbers read as display elements beside smaller titles. The palette stays within two colors plus black, as asked. At 375px the layout holds without overflow, though the stacked numbers and metadata wrap somewhat unevenly and the comments label drops to its own line. The thread page keeps nesting visible with colored rules, but its body text is a long undifferentiated block in plain sans, which weakens the poster feel there.",
+      "adherence": 84,
+      "novelty": 80,
+      "craft": 72
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.0868,
+    "previousRelease": "20261228-121804-8232167",
+    "diffStat": "+85 -174",
+    "candidate": 0,
+    "brief": "two-tone poster",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": false,
+    "createdAt": 1798545149
+  },
+  {
     "id": "20261228-121804-8232167",
     "runId": "20261228-114925",
     "specVersion": 5,
