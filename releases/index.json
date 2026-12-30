@@ -1,5 +1,45 @@
 [
   {
+    "id": "20261230-111828-fc7c3f8",
+    "runId": "20261230-105508",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.22,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 79,
+      "notes": "The candidate strongly realizes the library catalog brief: each story is an index card with uppercase sans labels (DOMAIN, POINTS, BY, AGE, COMMENTS, THREAD) and typewriter values, plus manila palette and a single rubber-stamp red for points. The card grid at 1280px is a genuinely different page shape from the live list, and the 375px view stacks cleanly without overflow. Weaknesses: the labels are very small and low-contrast, cards have uneven empty bottoms, and the thread page's comment blocks lose some of the card metaphor, though the dl structure is consistent.",
+      "adherence": 84,
+      "novelty": 78,
+      "craft": 72
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 1,
+    "costUsd": 0.094,
+    "previousRelease": "20261229-115229-05f6806",
+    "diffStat": "+194 -70",
+    "candidate": 7,
+    "brief": "library catalog",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": true,
+    "createdAt": 1798629508
+  },
+  {
     "id": "20261229-115229-05f6806",
     "runId": "20261229-111701",
     "specVersion": 5,
