@@ -1,0 +1,40 @@
+{
+  "id": "20261231-113426-c9b958f",
+  "runId": "20261231-111502",
+  "specVersion": 5,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 6.77,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 74,
+    "notes": "The front page follows the editorial brief well: a large serif lead headline with its metadata as a deck line, a two-column secondary tier, and a narrower compact stack below with a single red accent. The thread page reads as indented comments with a left rule and author bylines, but the comments are not clearly styled as pull quotes with large display treatment. At 375px the lead and stack stack cleanly, though the lead metadata wraps awkwardly and the nested thread on desktop gets deep and narrow.",
+    "adherence": 78,
+    "novelty": 74,
+    "craft": 68
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.1211,
+  "previousRelease": "20261230-111828-fc7c3f8",
+  "diffStat": "+107 -261",
+  "candidate": 5,
+  "brief": "editorial magazine",
+  "briefOk": true,
+  "domChanged": true,
+  "polished": true,
+  "createdAt": 1798716866
+}
