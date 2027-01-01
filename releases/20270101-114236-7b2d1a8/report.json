@@ -1,0 +1,40 @@
+{
+  "id": "20270101-114236-7b2d1a8",
+  "runId": "20270101-112239",
+  "specVersion": 5,
+  "tier1": {
+    "lakeBuild": "ok",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "selftest": "ok"
+  },
+  "tier2": {
+    "vnu": 0,
+    "axe": 0,
+    "contrastMin": 5.68,
+    "reflowWidth": 375,
+    "csp": "ok",
+    "layout": "ok"
+  },
+  "judge": {
+    "score": 79,
+    "notes": "The front page genuinely reads as a vertical timeline: a green spine with node circles, ages set large and bold on the left as the dominant metadata, and titles branching right. The thread page uses nested spines with nodes for comments, matching the brief. Weaknesses: at 375px the ages column and spine squeeze titles into narrow lines and metadata wraps awkwardly, and the thread page's top-level comment spine is faint. Ages appear as the most prominent element as requested.",
+    "adherence": 84,
+    "novelty": 80,
+    "craft": 72
+  },
+  "model": "claude-haiku-5-5",
+  "repairRounds": 1,
+  "costUsd": 0.1101,
+  "previousRelease": "20261231-113426-c9b958f",
+  "diffStat": "+162 -119",
+  "candidate": 8,
+  "brief": "timeline",
+  "briefOk": true,
+  "domChanged": true,
+  "polished": false,
+  "createdAt": 1798803756
+}
