@@ -11,18 +11,24 @@ Here, the AI does not generate HTML templates. It writes a **Lean 4 renderer alo
 > *Unofficial read-only mirror, not affiliated with Y Combinator. Interactive actions (voting, replying, logging in) link back to [news.ycombinator.com](https://news.ycombinator.com).*
 
 <!-- generation:start -->
-## Live right now: "timeline"
+## Live right now: "cards on a grid"
 
-[![Front page of generation 20270101-114236-7b2d1a8 at 1280px](releases/20270101-114236-7b2d1a8/index-1280.png)](https://scasella.github.io/hn-formal/)
+[![Front page of generation 20270102-105433-45e5966 at 1280px](releases/20270102-105433-45e5966/index-1280.png)](https://scasella.github.io/hn-formal/)
 
-**Shipped:** Jan 1, 2027 at 11:42 UTC · **Judge:** 79/100 (brief 84, novelty 80, craft 72) · **Build:** Spec v5, new HTML structure · **Loop:** 1 repair round, $0.11 API cost
+**Shipped:** Jan 2, 2027 at 10:54 UTC · **Judge:** 81/100 (brief 88, novelty 78, craft 76) · **Build:** Spec v5, new HTML structure · **Loop:** 0 repair rounds, $0.07 API cost
 
-**Inspect this release:** [Lean 4 proof (`Render.lean`)](releases/20270101-114236-7b2d1a8/Render.lean) · [Stylesheet (`style.css`)](releases/20270101-114236-7b2d1a8/style.css) · [Mobile view (`375px`)](releases/20270101-114236-7b2d1a8/index-375.png) · [Discussion thread view](releases/20270101-114236-7b2d1a8/item-1280.png) · [Release report (`20270101-114236-7b2d1a8`)](releases/20270101-114236-7b2d1a8/report.json)
+**Inspect this release:** [Lean 4 proof (`Render.lean`)](releases/20270102-105433-45e5966/Render.lean) · [Stylesheet (`style.css`)](releases/20270102-105433-45e5966/style.css) · [Mobile view (`375px`)](releases/20270102-105433-45e5966/index-375.png) · [Discussion thread view](releases/20270102-105433-45e5966/item-1280.png) · [Release report (`20270102-105433-45e5966`)](releases/20270102-105433-45e5966/report.json)
 
 ### Recent designs
 
 <table>
   <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="releases/20270101-114236-7b2d1a8/"><img src="releases/20270101-114236-7b2d1a8/index-375.png" width="150" alt="Generation 20270101-114236-7b2d1a8 (timeline), score 79"></a><br>
+      <strong>timeline</strong><br>
+      <sub>Jan 1, 2027 · 79/100 · $0.11</sub><br>
+      <sub><a href="releases/20270101-114236-7b2d1a8/Render.lean">Proof</a> · <a href="releases/20270101-114236-7b2d1a8/style.css">CSS</a> · <a href="releases/20270101-114236-7b2d1a8/index-1280.png">Desktop</a> · <a href="releases/20270101-114236-7b2d1a8/item-1280.png">Thread</a></sub>
+    </td>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261231-113426-c9b958f/"><img src="releases/20261231-113426-c9b958f/index-375.png" width="150" alt="Generation 20261231-113426-c9b958f (editorial magazine), score 74"></a><br>
       <strong>editorial magazine</strong><br>
@@ -35,14 +41,14 @@ Here, the AI does not generate HTML templates. It writes a **Lean 4 renderer alo
       <sub>Dec 30, 2026 · 79/100 · $0.09</sub><br>
       <sub><a href="releases/20261230-111828-fc7c3f8/Render.lean">Proof</a> · <a href="releases/20261230-111828-fc7c3f8/style.css">CSS</a> · <a href="releases/20261230-111828-fc7c3f8/index-1280.png">Desktop</a> · <a href="releases/20261230-111828-fc7c3f8/item-1280.png">Thread</a></sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261229-115229-05f6806/"><img src="releases/20261229-115229-05f6806/index-375.png" width="150" alt="Generation 20261229-115229-05f6806 (two-tone poster), score 79"></a><br>
       <strong>two-tone poster</strong><br>
       <sub>Dec 29, 2026 · 79/100 · $0.09</sub><br>
       <sub><a href="releases/20261229-115229-05f6806/Render.lean">Proof</a> · <a href="releases/20261229-115229-05f6806/style.css">CSS</a> · <a href="releases/20261229-115229-05f6806/index-1280.png">Desktop</a> · <a href="releases/20261229-115229-05f6806/item-1280.png">Thread</a></sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="releases/20261228-121804-8232167/"><img src="releases/20261228-121804-8232167/index-375.png" width="150" alt="Generation 20261228-121804-8232167 (type specimen), score 73"></a><br>
       <strong>type specimen</strong><br>
@@ -55,16 +61,10 @@ Here, the AI does not generate HTML templates. It writes a **Lean 4 renderer alo
       <sub>Dec 27, 2026 · 73/100 · $0.08</sub><br>
       <sub><a href="releases/20261227-104953-1886002/Render.lean">Proof</a> · <a href="releases/20261227-104953-1886002/style.css">CSS</a> · <a href="releases/20261227-104953-1886002/index-1280.png">Desktop</a> · <a href="releases/20261227-104953-1886002/item-1280.png">Thread</a></sub>
     </td>
-    <td align="center" valign="top" width="33%">
-      <a href="releases/20261226-103848-946bf3d/"><img src="releases/20261226-103848-946bf3d/index-375.png" width="150" alt="Generation 20261226-103848-946bf3d (timeline), score 83"></a><br>
-      <strong>timeline</strong><br>
-      <sub>Dec 26, 2026 · 83/100 · $0.11</sub><br>
-      <sub><a href="releases/20261226-103848-946bf3d/Render.lean">Proof</a> · <a href="releases/20261226-103848-946bf3d/style.css">CSS</a> · <a href="releases/20261226-103848-946bf3d/index-1280.png">Desktop</a> · <a href="releases/20261226-103848-946bf3d/item-1280.png">Thread</a></sub>
-    </td>
   </tr>
 </table>
 
-Browse all 85 shipped designs—with screenshots, Lean proofs, stylesheets, and failed runs—on the **[interactive loop page](https://scasella.github.io/hn-formal/loop/)** or under [`releases/`](releases/). *(This section updates automatically whenever a new design ships.)*
+Browse all 86 shipped designs—with screenshots, Lean proofs, stylesheets, and failed runs—on the **[interactive loop page](https://scasella.github.io/hn-formal/loop/)** or under [`releases/`](releases/). *(This section updates automatically whenever a new design ships.)*
 <!-- generation:end -->
 
 ---

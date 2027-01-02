@@ -1,5 +1,45 @@
 [
   {
+    "id": "20270102-105433-45e5966",
+    "runId": "20270102-103427",
+    "specVersion": 5,
+    "tier1": {
+      "lakeBuild": "ok",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "selftest": "ok"
+    },
+    "tier2": {
+      "vnu": 0,
+      "axe": 0,
+      "contrastMin": 5.58,
+      "reflowWidth": 375,
+      "csp": "ok",
+      "layout": "ok"
+    },
+    "judge": {
+      "score": 81,
+      "notes": "The front page delivers the brief closely: every story is a bordered card with an orange top edge, a domain tag, a heading title, and metadata along the bottom, arranged in a 3-across grid at 1280px that collapses to one column at 375px. The thread page nests comments as bordered cards with visible indentation, though the nesting is shallow in places and the card-level metadata is quieter than ideal. Craft is solid, with clear title-over-metadata hierarchy, but some cards have uneven heights leaving gaps in the grid and the bottom of the page is a large empty area. The brief's required article elements are implied but not verifiable from the screenshots alone.",
+      "adherence": 88,
+      "novelty": 78,
+      "craft": 76
+    },
+    "model": "claude-haiku-5-5",
+    "repairRounds": 0,
+    "costUsd": 0.0696,
+    "previousRelease": "20270101-114236-7b2d1a8",
+    "diffStat": "+105 -149",
+    "candidate": 2,
+    "brief": "cards on a grid",
+    "briefOk": true,
+    "domChanged": true,
+    "polished": true,
+    "createdAt": 1798887273
+  },
+  {
     "id": "20270101-114236-7b2d1a8",
     "runId": "20270101-112239",
     "specVersion": 5,
